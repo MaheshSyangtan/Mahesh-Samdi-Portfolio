@@ -214,7 +214,21 @@ test("liquid backdrop drifts and pauses from the footer toggle", async ({ page }
   await toggle.click();
   await expect(page.getByRole("button", { name: "Play background motion" })).toBeVisible();
   await expect(page.locator("[data-liquid-backdrop]")).toHaveAttribute("data-paused", "true");
-  const pausedAt = await blob.evaluate((el) => getComputedStyle(el).transform);
+  // The pause lands on the next animation-timeline flush, which can lag
+  // under parallel test load. Sample until two reads agree, then verify
+  // the value stays frozen.
+  let pausedAt = await blob.evaluate((el) => getComputedStyle(el).transform);
+  await expect
+    .poll(
+      async () => {
+        const next = await blob.evaluate((el) => getComputedStyle(el).transform);
+        const stable = next === pausedAt;
+        pausedAt = next;
+        return stable;
+      },
+      { timeout: 5000 },
+    )
+    .toBe(true);
   await page.waitForTimeout(900);
   const pausedLater = await blob.evaluate((el) => getComputedStyle(el).transform);
   expect(pausedLater).toBe(pausedAt);
