@@ -13,7 +13,7 @@
     "typecheck": "bun check",
     "test:e2e": "playwright test",
     "lighthouse": "bun run build && node scripts/lighthouse.mjs",
-    "deploy": "bun run build && wrangler pages deploy dist --project-name=mahesh-portfolio --branch=main --commit-dirty=true"
+    "deploy": "bun run build && wrangler pages deploy dist --project-name=mahesh-portfolio --branch=main --commit-dirty=true --force"
   },
   "dependencies": {
     "glisse": "1.0.2",
