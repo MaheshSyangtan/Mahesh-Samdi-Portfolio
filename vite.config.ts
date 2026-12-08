@@ -41,6 +41,30 @@ function stripGlisseEmbeddedCss(): Plugin {
   };
 }
 
-export default defineConfig({
+// Client-only chunk split: react/react-dom/scheduler and glisse get
+// their own hashed files, so editing site content does not bust the
+// ~320 KB of framework+library code in returning visitors' caches.
+// First load is unchanged (the entry modulepreloads both chunks).
+// The SSR build stays single-file for scripts/prerender.mjs.
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [stripGlisseEmbeddedCss(), react(), babel({ presets: [reactCompilerPreset()] })],
-});
+  build:
+    isSsrBuild === true
+      ? {}
+      : {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: "react-vendor",
+                    test: /node_modules[\\/](react(-dom)?|scheduler)[\\/]/,
+                    priority: 20,
+                  },
+                  { name: "glisse-vendor", test: /node_modules[\\/]glisse[\\/]/, priority: 10 },
+                ],
+              },
+            },
+          },
+        },
+}));

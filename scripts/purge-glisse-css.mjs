@@ -38,13 +38,9 @@ const DROP_PREFIXES = [
 
 const assetsDir = path.join("dist", "assets");
 const cssFiles = (await readdir(assetsDir)).filter((file) => file.endsWith(".css"));
-if (cssFiles.length !== 1) {
-  throw new Error(
-    `purge-glisse-css: expected exactly one built CSS file, found ${cssFiles.length}`,
-  );
+if (cssFiles.length === 0) {
+  throw new Error("purge-glisse-css: no built CSS files found in dist/assets");
 }
-const cssPath = path.join(assetsDir, cssFiles[0]);
-const original = await readFile(cssPath, "utf8");
 
 // --- CSS scanner: string/comment aware, recurses into group rules. ---
 
@@ -184,7 +180,19 @@ function filterCss(text, stats) {
 }
 
 const stats = { dropped: 0 };
-const purged = filterCss(original, stats);
+let purgedAll = "";
+let totalBefore = 0;
+let totalAfter = 0;
+for (const file of cssFiles) {
+  const cssPath = path.join(assetsDir, file);
+  const original = await readFile(cssPath, "utf8");
+  const purged = filterCss(original, stats);
+  totalBefore += original.length;
+  totalAfter += purged.length;
+  purgedAll += purged;
+  await writeFile(cssPath, purged);
+  console.log(`purge-glisse-css: ${file} ${original.length} -> ${purged.length} bytes`);
+}
 
 // Safety net: used-component anchors must survive. If a future Glisse
 // renames these, fail the build instead of shipping unstyled UI.
@@ -196,13 +204,12 @@ for (const anchor of [
   ".lg-toolbar",
   ".lg-input",
 ]) {
-  if (!purged.includes(anchor)) {
+  if (!purgedAll.includes(anchor)) {
     throw new Error(`purge-glisse-css: required selector ${anchor} missing after purge. Aborting.`);
   }
 }
 
-await writeFile(cssPath, purged);
 console.log(
   `purge-glisse-css: dropped ${stats.dropped} unused-component selectors, ` +
-    `${original.length} -> ${purged.length} bytes in ${cssFiles[0]}`,
+    `${totalBefore} -> ${totalAfter} bytes total`,
 );
