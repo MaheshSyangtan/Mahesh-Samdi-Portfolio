@@ -198,14 +198,6 @@ export const education: EducationItem[] = [
       "Currently studying Computer Science and Network Technology, focused on systems security, network architecture, web technologies, and security practices.",
   },
   {
-    title: "Professional Training and Labs",
-    organisation: "TCM Security / Hack The Box / TryHackMe",
-    period: "2022 – Present",
-    location: "",
-    summary:
-      "Hands-on laboratories in ethical hacking, threat hunting, secure software architecture, and vulnerability research.",
-  },
-  {
     title: "Higher Secondary Education (+2 Science)",
     organisation: "Sanothimi Campus",
     period: "2022 – 2024",
