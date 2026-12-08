@@ -34,6 +34,7 @@ export interface EducationItem {
   period: string;
   location: string;
   summary: string;
+  website?: string;
 }
 
 export interface CertificationItem {
@@ -192,6 +193,7 @@ export const education: EducationItem[] = [
   {
     title: "BCS.CS.NT (Computer Science and Network Technology)",
     organisation: "Lincoln International College",
+    website: "https://licnepal.edu.np/",
     period: "Nov 2025 – Present",
     location: "Kathmandu, Nepal",
     summary:

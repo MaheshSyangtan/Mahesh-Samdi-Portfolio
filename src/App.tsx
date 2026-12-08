@@ -663,7 +663,20 @@ export default function App() {
                   <Glass className={styles.glassCard}>
                     <p className={styles.periodBadge}>{item.period}</p>
                     <h4 className={styles.timelineTitle}>{item.title}</h4>
-                    <p className={styles.timelineMeta}>{item.organisation}</p>
+                    <p className={styles.timelineMeta}>
+                      {item.website ? (
+                        <a
+                          href={item.website}
+                          rel="noopener noreferrer"
+                          className={styles.inlineLink}
+                        >
+                          {item.organisation}
+                          <ArrowUpRightIcon />
+                        </a>
+                      ) : (
+                        item.organisation
+                      )}
+                    </p>
                     {item.location ? (
                       <p className={styles.timelineLocation}>
                         <span className={styles.locationIcon} aria-hidden="true">
