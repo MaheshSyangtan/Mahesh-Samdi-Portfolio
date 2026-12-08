@@ -70,16 +70,6 @@ function MailIcon() {
   );
 }
 
-function MonitorIcon() {
-  return (
-    <StrokeIcon>
-      <rect x="3" y="4" width="18" height="12.5" rx="2" />
-      <path d="M9 20.5h6" />
-      <path d="M12 16.5v4" />
-    </StrokeIcon>
-  );
-}
-
 function SunIcon() {
   return (
     <StrokeIcon>
@@ -206,32 +196,27 @@ function SkillGroupIcon({ title }: { title: string }) {
   return <CodeIcon />;
 }
 
+// Icon-only segments. The visually hidden text keeps each segment's
+// accessible name ("Light" / "Dark") without showing any words. With no
+// stored choice the page follows the system scheme and neither segment is
+// selected (value is null below).
 const themeItems = [
-  {
-    value: "system",
-    label: (
-      <span className={styles.iconLabel}>
-        <MonitorIcon />
-        System
-      </span>
-    ),
-  },
   {
     value: "light",
     label: (
-      <span className={styles.iconLabel}>
+      <>
         <SunIcon />
-        Light
-      </span>
+        <span className="visually-hidden">Light</span>
+      </>
     ),
   },
   {
     value: "dark",
     label: (
-      <span className={styles.iconLabel}>
+      <>
         <MoonIcon />
-        Dark
-      </span>
+        <span className="visually-hidden">Dark</span>
+      </>
     ),
   },
 ];
@@ -333,10 +318,11 @@ function Header({
               aria-label="Theme"
               size="sm"
               items={themeItems}
-              value={theme}
+              value={theme === "system" ? null : theme}
               onValueChange={(value) => {
-                if (value === "system" || value === "light" || value === "dark")
-                  onThemeChange(value);
+                // Clicking the active icon again returns to the system theme.
+                if (value === theme) onThemeChange("system");
+                else if (value === "light" || value === "dark") onThemeChange(value);
               }}
             />,
           ]}

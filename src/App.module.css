@@ -74,12 +74,6 @@
   color: var(--ink);
 }
 
-.iconLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
 .inlineLink {
   display: inline-flex;
   align-items: center;

@@ -75,9 +75,16 @@ test("skip link is first tab stop and lands on main", async ({ page }, testInfo)
   await expect(page.locator("#content")).toBeFocused();
 });
 
-test("theme control persists light and dark overrides, system clears", async ({ page }) => {
+test("theme icons default to system and persist overrides", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
+
+  // No System segment: fresh visits follow the OS scheme, nothing stored,
+  // and neither icon is selected.
+  await expect(page.getByRole("radio", { name: "System" })).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
 
   await page.getByRole("radio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -94,8 +101,9 @@ test("theme control persists light and dark overrides, system clears", async ({ 
   await page.getByRole("radio", { name: "Light" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  await page.getByRole("radio", { name: "System" }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  // Clicking the active icon again returns to the system theme.
+  await page.getByRole("radio", { name: "Light" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
 });
 
