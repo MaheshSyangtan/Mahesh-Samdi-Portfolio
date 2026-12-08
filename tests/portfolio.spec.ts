@@ -118,10 +118,11 @@ test("contact and profile links are real destinations", async ({ page }) => {
   expect(hrefs).toContain(
     "https://licnepal.edu.np/course/bachelor-of-computer-science-cyber-security-network-technology-bcs-csnt/",
   );
+  expect(hrefs).toContain("https://ops-pilot-ai.lanamahesh128.workers.dev/");
+  expect(hrefs).toContain("https://tourism.lanamahesh128.workers.dev/");
   expect(hrefs).toContain("https://github.com/MaheshSyangtan");
   expect(hrefs).toContain("https://www.linkedin.com/in/mahesh-syangtan-34989441a/");
-  // The source site's project repo URLs returned 404 (checked 2026-12-08),
-  // so they are deliberately not linked from this site yet.
+  // The previous projects and their dead repo links are gone entirely.
   for (const project of ["threat-hunter", "vuln-assessment", "cloud-security-dash"]) {
     expect(
       hrefs.some((href) => href.includes(project)),
@@ -134,19 +135,13 @@ test("project search filters by name and stack", async ({ page }) => {
   const errors = trackConsoleErrors(page);
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "Search projects" });
-  await search.fill("cloud");
-  await expect(
-    page.getByRole("heading", { name: "Cloud Security Posture Dashboard" }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Automated Threat Hunting Script" })).toHaveCount(
-    0,
-  );
+  await search.fill("nepal");
+  await expect(page.getByRole("heading", { name: "Discover Nepal" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "OpsPilot AI" })).toHaveCount(0);
   await search.fill("zzzz-no-match");
   await expect(page.getByText(/No projects match/)).toBeVisible();
   await search.fill("");
-  await expect(
-    page.getByRole("heading", { name: "Automated Threat Hunting Script" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "OpsPilot AI" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

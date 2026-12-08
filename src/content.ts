@@ -131,37 +131,28 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
-// The source site linked GitHub repos for these projects, but all three URLs
-// returned 404 when checked on 2026-12-08 (private or moved), so no project
-// links are rendered until public URLs exist. The GitHub profile link works.
+// Live demo links supplied by the owner on 2026-12-08. No repository links
+// are listed because no public repo URLs were supplied for these projects.
 export const projects: Project[] = [
   {
-    name: "Automated Threat Hunting Script",
+    name: "OpsPilot AI",
     problem:
-      "I wanted a practice project for collecting threat indicators and correlating security events, without manually repeating the same steps.",
-    role: "Built as a practice project while learning threat hunting automation.",
-    stack: ["Python", "Splunk API", "STIX/TAXII", "REST APIs", "Threat Intelligence"],
+      "Small businesses can see their numbers in tools, yet still have to work out what changed and what to do next.",
+    role: "Built the workspace, dashboard, and advisor flow.",
+    stack: ["React", "Next.js", "Bun", "Supabase", "PostgreSQL"],
     result:
-      "Connects OSINT-style indicators to Splunk through its REST API and drafts structured incident-response reports for the collected events.",
-    links: [],
+      "Records income and expenses into a dashboard that explains changes in plain language, turns findings into suggestions the owner can approve, edit, or dismiss, and exports reports as CSV.",
+    links: [{ label: "Live demo", href: "https://ops-pilot-ai.lanamahesh128.workers.dev/" }],
   },
   {
-    name: "Network Vulnerability Assessment Practice",
-    problem: "I wanted to practice a full internal-network assessment in a lab setting.",
-    role: "Practiced an internal network penetration test in a lab environment.",
-    stack: ["Nmap", "Nessus", "Metasploit", "BloodHound", "Active Directory"],
+    name: "Discover Nepal",
+    problem:
+      "People planning a Nepal trip have to piece together history, places, routes, and practical details from many sources.",
+    role: "Built the interactive site and trip planner.",
+    stack: ["Cloudflare Workers"],
     result:
-      "Practiced finding common issues such as Kerberoasting paths and unpatched CVEs, and wrote up remediation steps for each finding.",
-    links: [],
-  },
-  {
-    name: "Cloud Security Posture Dashboard",
-    problem: "I wanted to practice checking AWS misconfigurations in one place.",
-    role: "Built as a practice project while learning cloud security.",
-    stack: ["Python", "AWS", "Boto3", "IAM", "CloudTrail", "Terraform"],
-    result:
-      "Prototype dashboard that checks S3 ACLs, IAM privilege escalation paths, CloudTrail gaps, and Security Group settings with Boto3, and presents risk-scored findings in a web UI.",
-    links: [],
+      "An interactive guide covering Nepal's history, UNESCO heritage, Himalayan peaks and trekking routes, festivals, food, and wildlife, with a custom trip planner.",
+    links: [{ label: "Live demo", href: "https://tourism.lanamahesh128.workers.dev/" }],
   },
 ];
 
