@@ -36,7 +36,7 @@ All personal facts live in `src/content.ts`. The current content was filtered fr
 
 Project entries accept an optional `image` with `src`, optional `srcSet`/`sizes`, `width`, `height`, and `alt`. No project images exist yet, so none are rendered.
 
-The production URL is `siteUrl` in `src/content.ts`, currently `https://mahesh-portfolio-4rt.pages.dev` (the plain `mahesh-portfolio.pages.dev` subdomain belongs to a different project). Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` is still empty.
+The production URL is `siteUrl` in `src/content.ts`, currently `https://mahesh-portfolio-4rt.pages.dev` (the plain `mahesh-portfolio.pages.dev` subdomain belongs to a different project). Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` points at `/og.jpg` (1200×630 JPEG, generated in `public/`).
 
 ## Deployment
 
@@ -46,7 +46,7 @@ The site is deployed to Cloudflare Pages with Wrangler as project `mahesh-portfo
 bun run deploy
 ```
 
-That builds the site and uploads `dist/` with `wrangler pages deploy`. It needs a Wrangler login (`bunx wrangler login`) or a Cloudflare API token in the environment; GitHub Actions CI does not deploy. If the production domain differs from `siteUrl` in `src/content.ts`, change it there first so canonical, Open Graph, and sitemap output point at the right place.
+That requires a clean git tree (the script runs `git diff --exit-code` first), builds the site, and uploads `dist/` with `wrangler pages deploy`. It needs a Wrangler login (`bunx wrangler login`) or a Cloudflare API token in the environment; GitHub Actions CI does not deploy. If the production domain differs from `siteUrl` in `src/content.ts`, change it there first so canonical, Open Graph, and sitemap output point at the right place.
 
 Rollback: rebuild the previous commit and run `bun run deploy` again, or roll back to the previous deployment from the Cloudflare Pages dashboard. There is no database or server state.
 
@@ -54,9 +54,7 @@ Rollback: rebuild the previous commit and run `bun run deploy` again, or roll ba
 
 - Add a resume PDF file and link it from Contact if wanted (the old site linked `resume.pdf`, but no file was supplied here).
 - Re-add project links when the repos are public: the old site's three GitHub repo URLs returned 404 when checked on 2026-12-08, so they are omitted for now.
-- Add an Open Graph image and set `ogImage` in `src/content.ts`.
 - Add project screenshots or other real images to project entries if wanted.
-- Replace the placeholder `public/favicon.svg` mark with your own.
 - Optionally attach a custom domain to the Cloudflare Pages project (the `*.pages.dev` URL works as-is).
 
 ## Toolchain notes
@@ -67,3 +65,4 @@ Rollback: rebuild the previous commit and run `bun run deploy` again, or roll ba
 - React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
 - Prerendering uses a small custom script (`scripts/prerender.mjs`) with `react-dom/server` instead of an SSG dependency.
 - Versions are pinned exactly in `package.json`. Bump them deliberately, rerun all checks, and commit the lockfile update.
+- Bundle tradeoff accepted: Glisse ships one JS and one CSS file with every component (`sideEffects` includes the entry), so the build is ~446 KB JS / ~84 KB CSS raw with known unused bytes. Lighthouse performance varies by run (77–94 locally). Revisit only if field Core Web Vitals are poor; per-component imports do not exist upstream.
