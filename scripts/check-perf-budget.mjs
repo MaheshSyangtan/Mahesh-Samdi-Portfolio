@@ -3,8 +3,8 @@
 // Cloudflare serves is Brotli, which is smaller, so gzip is the
 // conservative measure). Run after `bun run build`.
 //
-// Budgets were set from the 2026-12-08 optimized build (JS gzip
-// 119,656 B, CSS gzip 12,745 B, HTML gzip 6,699 B) with ~8% headroom.
+// Budgets were set from the optimized build (last measured: JS gzip
+// 119,105 B, CSS gzip 13,385 B, HTML gzip 6,686 B) with headroom.
 // Raise a budget only with a deliberate change that explains why.
 
 import { readdir, readFile } from "node:fs/promises";
