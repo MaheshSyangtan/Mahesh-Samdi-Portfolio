@@ -20,7 +20,7 @@ bun run lint          # oxlint
 bun run format        # oxfmt (writes)
 bun run format:check  # oxfmt --check
 bun run typecheck     # bun check
-bun run build         # client build, CSS purge, SSR build, prerender to dist/
+bun run build         # client build, CSS purge, SSR build, prerender to dist/, perf budget
 bun run perf:budget   # fail if shipped JS/CSS/HTML gzip sizes exceed budgets
 bun run test:e2e      # Playwright (install browsers first, see below)
 ```
@@ -30,6 +30,12 @@ First Playwright run needs browser binaries:
 ```sh
 bunx playwright install chromium firefox webkit
 ```
+
+## Design system
+
+Tokens, breakpoints, component sizes, and behavior rules live in [DESIGN.md](DESIGN.md); the token definitions themselves are in `src/global.css` (`:root` — if the two disagree, tokens win). Agents and contributors must also follow [AGENTS.md](AGENTS.md). Short version: breakpoints step at 40rem / 64rem / 90rem (640 / 1024 / 1440px), one centered container (`--page-pad` 16/24/32/48px, max 1200px then 1320px), spacing only from the `--space-*` scale, fluid type tokens (`--text-display/h2/h3/body/small/caption`), button/input heights 48/44/40px with a 44px floor on touchscreens, collapsed tab-bar navigation below 1024px, bottom-sheet modal on phones. Verify layout changes across 320–2560px (sweep widths incl. in-between steps, landscape, modal open) — the E2E layout tests cover 320/360/768/1024/1440/1920 but not every step.
+
+Source map: `src/App.tsx` (the whole page, components inline), `src/content.ts` (all facts), `src/mailto.ts` (contact href), `src/App.module.css` (layout/components), `src/global.css` (tokens + base styles), `src/main.tsx` + `src/entry-server.tsx` (hydration/prerender), `scripts/` (CSS purge, prerender, perf budget, lighthouse).
 
 ## Editing content
 
@@ -67,4 +73,4 @@ Rollback: rebuild the previous commit and run `bun run deploy` again, or roll ba
 - Prerendering uses a small custom script (`scripts/prerender.mjs`) with `react-dom/server` instead of an SSG dependency.
 - Versions are pinned exactly in `package.json`. Bump them deliberately, rerun all checks, and commit the lockfile update.
 - Ambient backdrop: five static gradient fields behind the glass, over the static `body` gradients in `src/global.css`. (An animated drift + cursor glint + card sheen were removed on request; the backdrop no longer moves or reacts to the pointer.)
-- Bundle tradeoff accepted: Glisse ships one JS and one CSS file with every component (`sideEffects` includes the entry), so the build is ~374 KB JS / ~61 KB CSS raw, split into cache-stable chunks (entry ~41 KB JS + `glisse-vendor` ~114 KB JS / ~44 KB CSS + `react-vendor` ~219 KB JS; the split is client-only, the SSR/prerender build stays single-file). The JS figure is after the `stripGlisseEmbeddedCss` build plugin blanks Glisse's embedded stylesheet string (~71 KB raw duplicate of the linked `glisse/styles.css`; the empty `<style id="glisse-styles">` marker in `index.html` makes Glisse's runtime injector a no-op, and an E2E test asserts the linked sheet still lands). The CSS figure is after `scripts/purge-glisse-css.mjs` drops selectors for Glisse components this app never renders (Sidebar, Slider, Switch, Menu, and friends); `lg-sheet` rules stay because Modal reuses those classes internally. Lighthouse performance score varies by run. Revisit only if field Core Web Vitals are poor; per-component imports do not exist upstream.
+- Bundle tradeoff accepted: Glisse ships one JS and one CSS file with every component (`sideEffects` includes the entry), so the build is ~372 KB JS / ~65 KB CSS raw (gzip: JS 119,105 B, CSS 13,385 B, HTML 6,686 B at last measurement), split into cache-stable chunks (entry ~39 KB JS + `glisse-vendor` ~114 KB JS / ~44 KB CSS + `react-vendor` ~219 KB JS; the split is client-only, the SSR/prerender build stays single-file). The JS figure is after the `stripGlisseEmbeddedCss` build plugin blanks Glisse's embedded stylesheet string (~71 KB raw duplicate of the linked `glisse/styles.css`; the empty `<style id="glisse-styles">` marker in `index.html` makes Glisse's runtime injector a no-op, and an E2E test asserts the linked sheet still lands). The CSS figure is after `scripts/purge-glisse-css.mjs` drops selectors for Glisse components this app never renders (Sidebar, Slider, Switch, Menu, and friends); `lg-sheet` rules stay because Modal reuses those classes internally. Lighthouse performance score varies by run. Revisit only if field Core Web Vitals are poor; per-component imports do not exist upstream.

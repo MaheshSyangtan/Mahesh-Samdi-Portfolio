@@ -1,0 +1,100 @@
+# Design system
+
+Source of truth for values: the `:root` tokens in `src/global.css`. This file mirrors them — if they disagree, the tokens win and this file gets fixed in the same commit. Layout/component styles live in `src/App.module.css`; all personal facts live in `src/content.ts` (never restyle facts, never invent new ones).
+
+Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid Glass surfaces (Glisse) over a static aurora backdrop, system SF type, tight heading tracking, hairline section rules. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1. The backdrop is still: an earlier animated drift + cursor glint + card sheen were removed on request and must not come back without an explicit instruction. No webfonts are bundled (SF is Apple-licensed); the stack resolves to SF Pro on Apple devices, Segoe UI on Windows.
+
+## Breakpoints (mobile-first, rem-based so text zoom rescales them)
+
+| Name    | Range                     | Step               |
+| ------- | ------------------------- | ------------------ |
+| Mobile  | < 40rem (< 640px)         | base styles        |
+| Tablet  | 40–63.99rem (640–1023px)  | `min-width: 40rem` |
+| Laptop  | 64–89.99rem (1024–1439px) | `min-width: 64rem` |
+| Desktop | ≥ 90rem (1440px+)         | `min-width: 90rem` |
+
+Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (wrapped header height var + segmented width clamp) and `width < 18.75rem` (tab-bar labels hidden, icons keep accessible names).
+
+Navigation switches at laptop width: bottom tab bar below 64rem, toolbar links at/above it. There is no sidebar and no hamburger drawer; the tab bar is the collapsed navigation (all sections reachable, `aria-current` marks the visible one).
+
+## Layout
+
+- One centered container for page and header: `--page-pad` side padding (16 / 24 / 32 / 48px), `--container-max` caps width at 1200px (laptop) / 1320px (desktop). `.shell` and `.toolbar` both derive from these tokens; section edges align everywhere.
+- Sections: `padding-block: calc(var(--section-pad) / 2)` — neighbours add their half, so the space between sections is `--section-pad` (48 / 64 / 96 / 96px). Hero and footer follow the same rule.
+- Header height: `--header-height` is a measured value (12px top pad + toolbar), stepped 56 / 64 / 72px. If the toolbar height ever changes, re-measure all three steps and the ≤26.75rem wrapped value (currently 96px).
+- Safe areas: inline insets on header, shell, and tab bar; top/bottom on header, tab bar, and the phone bottom sheet.
+
+## Spacing
+
+Scale (rem = px/16): `--space-1` 4, `--space-2` 8, `--space-3` 12, `--space-4` 16, `--space-5` 20, `--space-6` 24, `--space-8` 32, `--space-12` 48, `--space-16` 64, `--space-24` 96. No other spacing values in layout code.
+
+Semantic tokens built on the scale:
+
+| Token           | Mobile | Tablet | Laptop | Desktop |
+| --------------- | ------ | ------ | ------ | ------- |
+| `--grid-gap`    | 16     | 16     | 24     | 24      |
+| `--card-pad`    | 16     | 20     | 24     | 24      |
+| `--heading-gap` | 8      | 12     | 16     | 16      |
+| `--section-pad` | 48     | 64     | 96     | 96      |
+
+Card variants derive from `--card-pad` (`+ --space-2` projects, `+ --space-4` footer, `--space-4/--space-5` compact certs). Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
+
+## Typography
+
+Font: `--font-sans` system stack. Headings: weight 700, line-height 1.2, `letter-spacing: -0.02em`, `text-wrap: balance` (display/hero tighter: 1.05 / -0.028em). Body: `--text-body` 16px, line-height 1.5, `text-wrap: pretty`, measure capped at 70ch.
+
+| Token            | Mobile | Tablet | Laptop | Desktop | Used by                                           |
+| ---------------- | ------ | ------ | ------ | ------- | ------------------------------------------------- |
+| `--text-display` | 36     | 48     | 56     | 64      | hero name (the page's single `h1`)                |
+| `--text-h2`      | 24     | 28     | 32     | 36      | section titles, footer name                       |
+| `--text-h3`      | 20     | 22     | 24     | 24      | sub-titles, project/skill/contact/footer headings |
+| `--text-body`    | 16     | 16     | 16     | 16      | body text, `h4` card titles, form text            |
+| `--text-small`   | 14     | 14     | 14     | 14      | meta labels (`dt`, Stack), hints, date badge      |
+| `--text-caption` | 12     | 12     | 12     | 12      | tab-bar labels                                    |
+
+Sizes are `clamp()` between steps (see token definitions), so they move smoothly at in-between widths. The hero role line keeps its own lead clamp (21–28px semibold) — it is a subtitle, not a heading level.
+
+## Color
+
+Apple neutrals + system blue. Tokens in `src/global.css` use `light-dark()`; filled controls always use `--accent-fill` `#0066cc` with white text (5.57:1 both schemes — the dark text accent `#2997ff` is only 3.02:1 on white and must never back white text).
+
+| Token                          | Light                 | Dark                  |
+| ------------------------------ | --------------------- | --------------------- |
+| `--bg`                         | `#f5f5f7`             | `#0a0a0f`             |
+| `--surface`                    | `#ffffff`             | `#1c1c22`             |
+| `--ink`                        | `#1d1d1f`             | `#f5f5f7`             |
+| `--muted`                      | `#515154`             | `#a1a1a6`             |
+| `--accent` / `--accent-strong` | `#0066cc` / `#004a99` | `#2997ff` / `#66b3ff` |
+| `--line`                       | `#d9d9de`             | `#2e2e36`             |
+
+Glass: `--lg-glass` white 65% / dark `rgb(38 38 46)` at 75% alpha. The dark alpha is a contrast requirement (muted text over the saturated backdrop fell to ~3.3:1 at 58%), not a style knob — lower it only with a contrast recheck. Focus ring: `--lg-ring` (`#004a99` light / white dark), 3px global `:focus-visible`.
+
+## Component sizes
+
+| Component                        | Mobile   | Tablet   | Laptop+  |
+| -------------------------------- | -------- | -------- | -------- |
+| Buttons (`--btn-h`)              | 48       | 44       | 40       |
+| Inputs (`--input-h`, 16px text)  | 48       | 44       | 40       |
+| Navbar (segmented/toolbar group) | 56 total | 64 total | 72 total |
+
+At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, theme segments, the modal close, and the back-to-top button are 44px+ at every width. Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). There are no avatars; contact icons are 48px filled discs.
+
+## Components and behavior
+
+- Header: floating glass toolbar (brand block, spacer, nav group, theme segmented control). Nav group hidden below laptop width. Current section marked with `aria-current` + tint (Glisse drops `aria-pressed` on href items — see AGENTS.md).
+- Hero: glass card, stacked lead/intro on mobile+tablet, two columns (lead | intro) on laptop+. CTA pill below the card.
+- Project cards: single column; meta grid stacks, then Problem|Role + spanning Result (tablet), then weighted 1.15/0.85/1.3 three columns (laptop+).
+- Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
+- Timeline/certifications: grid 1 → 2 columns at tablet; certs go 4-across at desktop. Equal heights per row.
+- Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill.
+- Contact form (modal): one column on mobile/tablet; Name|Email and Topic|Subject pair on laptop+, intro/hints/message span. Submit is full-width only in the phone bottom sheet.
+- Modal: bottom sheet below 640px (100% width, 24px top radius, safe-area bottom pad, `100dvh` cap), 560px tablet, 640px laptop+. Body scrolls internally; footer stays pinned.
+- No tables, images, video, sidebar, or drawer exist on this page. If images are added: fixed aspect via width/height attributes, `object-fit` inside a fixed-aspect frame, never stretched.
+
+## States and accessibility floor
+
+Every interactive element needs hover, `:focus-visible`, and `:active` feedback where relevant; Glisse components provide their own, custom links/cards add theirs in `App.module.css`. Disabled state exists only on the modal Compose button (after submit). Touch targets ≥44px on coarse pointers; inputs ≥16px text (no iOS focus zoom); semantic landmarks + labelled navs; skip link first; `prefers-reduced-motion` kills smooth scroll and transitions (`global.css`) — the backdrop itself never moves. Tested contrast: text on solid surfaces and on dark glass at 75% alpha.
+
+## Performance
+
+System fonts only (no webfont cost), no rendered images today. JS/CSS/HTML gzip budgets live in `scripts/check-perf-budget.mjs` and run inside `bun run build`. Bundle tradeoff and purge rationale: README "Toolchain notes".
