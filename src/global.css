@@ -17,6 +17,8 @@
   /* Glisse: accent for filled controls, readable foreground on glass. */
   --lg-fill: var(--accent);
   --lg-foreground: var(--ink);
+  --lg-blur: 18px;
+  --lg-glass: light-dark(rgb(250 248 242 / 0.62), rgb(20 20 18 / 0.58));
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {

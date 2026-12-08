@@ -40,7 +40,57 @@
 }
 
 .hero {
+  position: relative;
   padding-bottom: clamp(3rem, 8vw, 5.5rem);
+}
+
+/* Colourful backdrop extending behind the fixed glass header, so the
+   Liquid Glass nav has real content to bend and frost on load. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * (var(--header-height) + 2.5rem));
+  inset-inline: calc(50% - 50vw);
+  bottom: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      55rem 28rem at 12% -10%,
+      light-dark(rgb(11 107 79 / 0.38), rgb(127 209 174 / 0.26)),
+      transparent 62%
+    ),
+    radial-gradient(
+      42rem 26rem at 92% 0%,
+      light-dark(rgb(217 164 65 / 0.34), rgb(217 164 65 / 0.2)),
+      transparent 58%
+    ),
+    linear-gradient(180deg, light-dark(#efe9d6, #1b1b17), light-dark(#faf8f2, #141412) 78%);
+}
+
+.heroGlass {
+  margin-top: 2rem;
+  max-width: 44rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  color: var(--ink);
+}
+
+.iconLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.headingIcon {
+  display: inline-flex;
+  margin-right: 0.5rem;
+  color: var(--accent-strong);
+  vertical-align: -0.12em;
 }
 
 .heroName {
@@ -58,6 +108,7 @@
 .heroIntro {
   font-size: 1.125rem;
   max-width: 58ch;
+  margin: 0;
 }
 
 .availability {
@@ -67,7 +118,7 @@
 }
 
 .heroCta {
-  margin-top: 1.75rem;
+  margin: 1.25rem 0 0;
   font-size: 1.0625rem;
 }
 
