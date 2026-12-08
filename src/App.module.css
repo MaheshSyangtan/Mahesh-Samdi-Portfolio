@@ -242,3 +242,79 @@
   padding-block: 0.3rem;
   border-bottom: 1px solid var(--line);
 }
+
+.subTitle {
+  font-size: 1.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.subTitle:not(:first-child) {
+  margin-top: 2.5rem;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timelineItem {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+  max-width: 65ch;
+}
+
+.timelineItem:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.timelineTitle {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+.timelineMeta {
+  color: var(--accent-strong);
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+.timelineSummary {
+  margin: 0;
+}
+
+.certList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .certList {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.certItem {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.certName {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+.certDetail {
+  color: var(--muted);
+  margin: 0;
+}

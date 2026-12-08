@@ -1,7 +1,16 @@
 import { SegmentedControl, Toolbar, ToolbarTitle } from "glisse";
 import { useSyncExternalStore } from "react";
 import styles from "./App.module.css";
-import { bio, focusAreas, heroIntro, projects, site, skillGroups } from "./content.ts";
+import {
+  bio,
+  certifications,
+  education,
+  focusAreas,
+  heroIntro,
+  projects,
+  site,
+  skillGroups,
+} from "./content.ts";
 
 type ThemePreference = "system" | "light" | "dark";
 
@@ -250,7 +259,30 @@ export default function App() {
             <h2 id="experience-heading" className={styles.sectionTitle}>
               Experience
             </h2>
-            <TodoNote>TODO: add experience entries in src/content.ts.</TodoNote>
+            <h3 className={styles.subTitle}>Education</h3>
+            <ol className={styles.timeline}>
+              {education.map((item) => (
+                <li key={item.title} className={styles.timelineItem}>
+                  <h4 className={styles.timelineTitle}>{item.title}</h4>
+                  <p className={styles.timelineMeta}>
+                    {item.organisation} · {item.period}
+                    {item.location ? ` · ${item.location}` : ""}
+                  </p>
+                  <p className={styles.timelineSummary}>{item.summary}</p>
+                </li>
+              ))}
+            </ol>
+            <h3 className={styles.subTitle}>Certifications</h3>
+            <ul className={styles.certList}>
+              {certifications.map((cert) => (
+                <li key={cert.name} className={styles.certItem}>
+                  <p className={styles.certName}>{cert.name}</p>
+                  <p className={styles.certDetail}>
+                    {cert.detail} · {cert.issuer} · {cert.status}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section id="contact" className={styles.section} aria-labelledby="contact-heading">
