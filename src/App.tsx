@@ -100,16 +100,6 @@ function MoonIcon() {
   );
 }
 
-function CrosshairIcon() {
-  return (
-    <StrokeIcon>
-      <circle cx="12" cy="12" r="6.5" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
-    </StrokeIcon>
-  );
-}
-
 function ShieldIcon() {
   return (
     <StrokeIcon>
@@ -230,9 +220,8 @@ function LinkedinIcon() {
 }
 
 function SkillGroupIcon({ title }: { title: string }) {
-  if (title === "Offensive Security") return <CrosshairIcon />;
-  if (title === "Defensive Security") return <ShieldIcon />;
-  if (title === "Cloud and DevSecOps") return <CloudIcon />;
+  if (title.includes("Cloud")) return <CloudIcon />;
+  if (title.includes("Operating Systems")) return <ShieldIcon />;
   return <CodeIcon />;
 }
 
