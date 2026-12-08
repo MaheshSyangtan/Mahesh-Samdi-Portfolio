@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/purge-glisse-css.mjs && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
+    "build": "vite build && node scripts/purge-glisse-css.mjs && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs && node scripts/check-perf-budget.mjs",
     "preview": "vite preview",
     "lint": "oxlint .",
     "format": "oxfmt .",
