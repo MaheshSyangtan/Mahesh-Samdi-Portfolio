@@ -13,22 +13,28 @@
   --accent-fill: #0066cc;
   --on-accent: light-dark(#ffffff, #ffffff);
   --line: light-dark(#d9d9de, #2e2e36);
-  --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
+  /* Measured header bottom: 12px top padding + 52px toolbar group. */
+  --header-height: calc(4rem + env(safe-area-inset-top, 0px));
   --radius-sm: 0.5rem;
   --radius-media: 0.75rem;
   --radius-card: 1.25rem;
   --radius-panel: 1.5rem;
   --radius-control: 1rem;
 
-  --font-serif: "Iowan Old Style", Palatino, Georgia, serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Apple system type: SF Pro on Apple devices via -apple-system,
+     Segoe UI on Windows. No webfont is bundled (SF is Apple-licensed). */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Glisse: accent for filled controls, readable foreground on glass. */
   --lg-fill: var(--accent-fill);
   --lg-ring: light-dark(#004a99, #ffffff);
   --lg-foreground: var(--ink);
   --lg-blur: 22px;
-  --lg-glass: light-dark(rgb(255 255 255 / 0.65), rgb(38 38 46 / 0.58));
+  /* Dark alpha 0.75 (was 0.58): muted text on dark glass over the saturated
+     backdrop blobs fell to ~3.3:1 worst-case; 0.75 keeps it above 4.5:1. */
+  --lg-glass: light-dark(rgb(255 255 255 / 0.65), rgb(38 38 46 / 0.75));
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -95,8 +101,11 @@ body {
     var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.65;
+  /* Apple body: 17px/1.47 (apple.com + iOS default body size). */
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   accent-color: var(--accent);
 }
 
@@ -104,9 +113,10 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  line-height: 1.15;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
