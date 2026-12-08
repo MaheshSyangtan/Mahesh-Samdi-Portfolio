@@ -54,18 +54,21 @@ export interface ContactLink {
  * owner). Keep facts to what is listed there; add new facts only when they
  * are real. The source site's zeroed counters (CTF challenges, vulnerabilities
  * found, years of learning), its dead "#" write-up links, and its resume.pdf
- * link (no file supplied here) were deliberately left out.
+ * link (no file supplied here) were deliberately left out. On 2026-12-08 the
+ * owner corrected exaggerated claims from that source: he is a student who
+ * is learning and practicing, so professional-engagement wording and
+ * unverified metrics were removed in favour of practice-project framing.
  */
 export const site = {
   name: "Mahesh Syangtan",
-  role: "Cybersecurity",
-  availability: "Available for opportunities",
+  role: "Cybersecurity Student",
+  availability: "Open to internships and learning opportunities",
   // Fixed value (not computed at render) so prerendered HTML and hydration
   // always agree. Update it each January.
   copyrightYear: 2026,
-  title: "Mahesh Syangtan | Cybersecurity",
+  title: "Mahesh Syangtan | Cybersecurity Student",
   description:
-    "Mahesh Syangtan is a cybersecurity professional focused on penetration testing, application security, cloud security, and GRC.",
+    "Mahesh Syangtan is a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects.",
   // Assumed production URL for this site. Change before deploying anywhere else.
   siteUrl: "https://maheshsyangtan.com.np",
   // TODO: add an absolute or site-relative Open Graph image path when one exists.
@@ -74,26 +77,26 @@ export const site = {
 };
 
 export const heroIntro =
-  "Passionate about penetration testing, application security, and governance, risk and compliance (GRC). Building resilient defenses from the ground up. Securing architecture. Defending data.";
+  "A student learning and practicing penetration testing, application security, and governance, risk and compliance (GRC), while pursuing a bachelor's degree in computer science, cyber security, and network technology.";
 
 export const bio: string[] = [
-  "I'm a cybersecurity professional with a drive to stay ahead of evolving threats. My work spans the full security lifecycle, from proactive red-team engagements and vulnerability research to blue-team detection pipelines and governance frameworks.",
-  "I believe the best defenders think like attackers. Whether hunting advanced persistent threats, hardening cloud infrastructure, or aligning teams with compliance frameworks, I bring structured thinking and technical depth to every engagement.",
+  "I'm a cybersecurity student learning through my BCS.CSNT degree, hands-on labs, and practice projects. I'm building foundations across offensive and defensive security, cloud security, and GRC, one lab and project at a time.",
+  "I learn by practicing: setting up labs, trying security tools, and building small projects to understand how attacks and defenses actually work. I'm looking for chances to keep learning and gain real-world experience through internships and collaboration.",
 ];
 
 export const focusAreas: string[] = [
-  "Threat Hunter",
-  "Red Teamer",
-  "Blue Teamer",
+  "Threat Hunting",
+  "Penetration Testing",
+  "Blue Team",
   "Cloud Security",
-  "GRC Specialist",
-  "Bug Hunter",
+  "GRC",
+  "Application Security",
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
     title: "Offensive Security",
-    summary: "Red team and penetration testing",
+    summary: "Learning red team and penetration testing",
     items: [
       "Kali Linux",
       "Metasploit",
@@ -108,7 +111,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Defensive Security",
-    summary: "Blue team and incident response",
+    summary: "Learning blue team and incident response",
     items: [
       "Splunk SIEM",
       "Elastic Stack",
@@ -123,7 +126,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Cloud and DevSecOps",
-    summary: "Infrastructure and pipeline security",
+    summary: "Learning infrastructure and pipeline security",
     items: [
       "AWS Security",
       "Azure Sentinel",
@@ -138,7 +141,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Programming and Scripting",
-    summary: "Automation and tool development",
+    summary: "Automation and tool-development practice",
     items: [
       "Web Designing",
       "Python",
@@ -161,30 +164,29 @@ export const projects: Project[] = [
   {
     name: "Automated Threat Hunting Script",
     problem:
-      "Threat hunting meant manually ingesting OSINT indicators, correlating events in Splunk, and writing up incident reports by hand.",
-    role: "Built the threat hunting automation framework.",
+      "I wanted a practice project for collecting threat indicators and correlating security events, without manually repeating the same steps.",
+    role: "Built as a practice project while learning threat hunting automation.",
     stack: ["Python", "Splunk API", "STIX/TAXII", "REST APIs", "Threat Intelligence"],
     result:
-      "Reduced manual analysis time by 70% by correlating events in Splunk via REST API and auto-generating structured incident response reports.",
+      "Connects OSINT-style indicators to Splunk through its REST API and drafts structured incident-response reports for the collected events.",
     links: [],
   },
   {
-    name: "Network Vulnerability Assessment",
-    problem: "A mid-size enterprise needed a full-scope internal network penetration test.",
-    role: "Conducted the internal network penetration test.",
+    name: "Network Vulnerability Assessment Practice",
+    problem: "I wanted to practice a full internal-network assessment in a lab setting.",
+    role: "Practiced an internal network penetration test in a lab environment.",
     stack: ["Nmap", "Nessus", "Metasploit", "BloodHound", "Active Directory"],
     result:
-      "Identified 14 critical misconfigurations, including Kerberoasting, Pass-the-Hash paths, and unpatched CVEs, with actionable remediation guidance.",
+      "Practiced finding common issues such as Kerberoasting paths and unpatched CVEs, and wrote up remediation steps for each finding.",
     links: [],
   },
   {
     name: "Cloud Security Posture Dashboard",
-    problem:
-      "AWS misconfigurations across S3, IAM, CloudTrail, and Security Groups needed one risk-scored view.",
-    role: "Built the real-time AWS security posture dashboard.",
+    problem: "I wanted to practice checking AWS misconfigurations in one place.",
+    role: "Built as a practice project while learning cloud security.",
     stack: ["Python", "AWS", "Boto3", "IAM", "CloudTrail", "Terraform"],
     result:
-      "Outputs risk-scored findings to a web UI covering S3 ACLs, IAM privilege escalation paths, CloudTrail gaps, and Security Group misconfigurations.",
+      "Prototype dashboard that checks S3 ACLs, IAM privilege escalation paths, CloudTrail gaps, and Security Group settings with Boto3, and presents risk-scored findings in a web UI.",
     links: [],
   },
 ];
@@ -239,7 +241,7 @@ export const certifications: CertificationItem[] = [
 
 export const contact = {
   email: "lanamahesh128@gmail.com",
-  note: "Have a security challenge, a collaboration idea, or just want to talk shop? My inbox is always open.",
+  note: "I'm a student learning cybersecurity, so my inbox is open for internships, collaboration, questions, or just to talk shop.",
   links: [
     { label: "GitHub", href: "https://github.com/MaheshSyangtan" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/mahesh-syangtan-34989441a/" },

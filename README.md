@@ -1,6 +1,6 @@
 # Mahesh Syangtan - Portfolio
 
-Single-page portfolio for Mahesh Syangtan, cybersecurity professional focused on penetration testing, application security, cloud security, and GRC. Built with React, Vite, and Glisse, prerendered to static HTML.
+Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with React, Vite, and Glisse, prerendered to static HTML.
 
 ## Local setup
 
