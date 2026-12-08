@@ -115,7 +115,9 @@ test("contact and profile links are real destinations", async ({ page }) => {
   const hrefs = await page
     .locator("a[href^='http']")
     .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
-  expect(hrefs).toContain("https://licnepal.edu.np/");
+  expect(hrefs).toContain(
+    "https://licnepal.edu.np/course/bachelor-of-computer-science-cyber-security-network-technology-bcs-csnt/",
+  );
   expect(hrefs).toContain("https://github.com/MaheshSyangtan");
   expect(hrefs).toContain("https://www.linkedin.com/in/mahesh-syangtan-34989441a/");
   // The source site's project repo URLs returned 404 (checked 2026-12-08),

@@ -191,13 +191,14 @@ export const projects: Project[] = [
 
 export const education: EducationItem[] = [
   {
-    title: "BCS.CS.NT (Computer Science and Network Technology)",
+    title: "BCS.CSNT (Hons) in Computer Science, Cyber Security & Network Technology",
     organisation: "Lincoln International College",
-    website: "https://licnepal.edu.np/",
+    website:
+      "https://licnepal.edu.np/course/bachelor-of-computer-science-cyber-security-network-technology-bcs-csnt/",
     period: "Nov 2025 – Present",
     location: "Kathmandu, Nepal",
     summary:
-      "Currently studying Computer Science and Network Technology, focused on systems security, network architecture, web technologies, security practices, and cyber laws.",
+      "A 4-year, 8-semester (126 credit hours) undergraduate program blending core computing with hands-on networking and cybersecurity: programming, system administration, network protocols, secure network design, encryption, intrusion detection, ethical hacking, and cyber risk management, including Cyber Security Legal Issues & Policy Analysis, plus final-year project and industrial training.",
   },
   {
     title: "Higher Secondary Education (+2 Science)",
