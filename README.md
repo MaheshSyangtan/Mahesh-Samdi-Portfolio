@@ -47,6 +47,7 @@ Rollback: rebuild the previous commit and redeploy its `dist/`, or point the hos
 ## Remaining TODOs
 
 - Add a resume PDF file and link it from Contact if wanted (the old site linked `resume.pdf`, but no file was supplied here).
+- Re-add project links when the repos are public: the old site's three GitHub repo URLs returned 404 when checked on 2026-12-08, so they are omitted for now.
 - Add an Open Graph image and set `ogImage` in `src/content.ts`.
 - Add project screenshots or other real images to project entries if wanted.
 - Replace the placeholder `public/favicon.svg` mark with your own.

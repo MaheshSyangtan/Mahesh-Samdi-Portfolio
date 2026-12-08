@@ -150,6 +150,9 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
+// The source site linked GitHub repos for these projects, but all three URLs
+// returned 404 when checked on 2026-12-08 (private or moved), so no project
+// links are rendered until public URLs exist. The GitHub profile link works.
 export const projects: Project[] = [
   {
     name: "Automated Threat Hunting Script",
@@ -159,7 +162,7 @@ export const projects: Project[] = [
     stack: ["Python", "Splunk API", "STIX/TAXII", "REST APIs", "Threat Intelligence"],
     result:
       "Reduced manual analysis time by 70% by correlating events in Splunk via REST API and auto-generating structured incident response reports.",
-    links: [{ label: "GitHub", href: "https://github.com/MaheshSyangtan/threat-hunter" }],
+    links: [],
   },
   {
     name: "Network Vulnerability Assessment",
@@ -168,7 +171,7 @@ export const projects: Project[] = [
     stack: ["Nmap", "Nessus", "Metasploit", "BloodHound", "Active Directory"],
     result:
       "Identified 14 critical misconfigurations, including Kerberoasting, Pass-the-Hash paths, and unpatched CVEs, with actionable remediation guidance.",
-    links: [{ label: "GitHub", href: "https://github.com/MaheshSyangtan/vuln-assessment" }],
+    links: [],
   },
   {
     name: "Cloud Security Posture Dashboard",
@@ -178,7 +181,7 @@ export const projects: Project[] = [
     stack: ["Python", "AWS", "Boto3", "IAM", "CloudTrail", "Terraform"],
     result:
       "Outputs risk-scored findings to a web UI covering S3 ACLs, IAM privilege escalation paths, CloudTrail gaps, and Security Group misconfigurations.",
-    links: [{ label: "GitHub", href: "https://github.com/MaheshSyangtan/cloud-security-dash" }],
+    links: [],
   },
 ];
 

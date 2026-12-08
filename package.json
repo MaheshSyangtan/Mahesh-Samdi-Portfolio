@@ -11,7 +11,8 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "typecheck": "bun check",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse": "bun run build && node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "glisse": "1.0.2",
