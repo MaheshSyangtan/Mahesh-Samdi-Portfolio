@@ -1,7 +1,185 @@
-export default function App() {
+import { SegmentedControl, Toolbar, ToolbarTitle } from "glisse";
+import { useSyncExternalStore } from "react";
+import styles from "./App.module.css";
+import { heroIntro, site } from "./content.ts";
+
+type ThemePreference = "system" | "light" | "dark";
+
+const themeItems = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+function paintTheme(preference: ThemePreference) {
+  const root = document.documentElement;
+  if (preference === "system") {
+    delete root.dataset.theme;
+  } else {
+    root.dataset.theme = preference;
+  }
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta) meta.content = preference === "system" ? "light dark" : preference;
+}
+
+function applyTheme(preference: ThemePreference) {
+  try {
+    if (preference === "system") {
+      localStorage.removeItem("color-scheme");
+    } else {
+      localStorage.setItem("color-scheme", preference);
+    }
+  } catch {
+    // Storage can be unavailable (private mode, blocked cookies). The theme
+    // still applies for this page view via paintTheme below.
+  }
+  paintTheme(preference);
+}
+
+function storedTheme(): ThemePreference {
+  try {
+    const stored = localStorage.getItem("color-scheme");
+    return stored === "light" || stored === "dark" ? stored : "system";
+  } catch {
+    const attr = document.documentElement.dataset.theme;
+    return attr === "light" || attr === "dark" ? attr : "system";
+  }
+}
+
+function subscribeToTheme(onStoreChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== "color-scheme") return;
+    paintTheme(event.newValue === "light" || event.newValue === "dark" ? event.newValue : "system");
+    onStoreChange();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("color-scheme-change", onStoreChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("color-scheme-change", onStoreChange);
+  };
+}
+
+function getThemePreference(): ThemePreference {
+  return storedTheme();
+}
+
+function useTheme(): [ThemePreference, (next: ThemePreference) => void] {
+  const preference = useSyncExternalStore(
+    subscribeToTheme,
+    getThemePreference,
+    () => "system" as ThemePreference,
+  );
+
+  const change = (next: ThemePreference) => {
+    applyTheme(next);
+    window.dispatchEvent(new Event("color-scheme-change"));
+  };
+
+  return [preference, change];
+}
+
+const navItems = [
+  { label: "Projects", href: "#projects" },
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
+];
+
+function Header({
+  theme,
+  onThemeChange,
+}: {
+  theme: ThemePreference;
+  onThemeChange: (next: ThemePreference) => void;
+}) {
   return (
-    <main>
-      <h1>Portfolio</h1>
-    </main>
+    <header className={styles.headerWrap}>
+      <nav aria-label="Primary">
+        <Toolbar
+          className={styles.toolbar}
+          aria-label="Primary"
+          items={[
+            <ToolbarTitle key="title" title={site.name} subtitle={site.role} />,
+            "spacer",
+            navItems,
+            <SegmentedControl
+              key="theme"
+              aria-label="Theme"
+              size="sm"
+              items={themeItems}
+              value={theme}
+              onValueChange={(value) => {
+                if (value === "system" || value === "light" || value === "dark")
+                  onThemeChange(value);
+              }}
+            />,
+          ]}
+        />
+      </nav>
+    </header>
+  );
+}
+
+function TodoNote({ children }: { children: string }) {
+  return <p className={styles.todo}>{children}</p>;
+}
+
+export default function App() {
+  const [theme, setTheme] = useTheme();
+
+  return (
+    <>
+      <a className={styles.skipLink} href="#content">
+        Skip to main content
+      </a>
+      <Header theme={theme} onThemeChange={setTheme} />
+      <main id="content" tabIndex={-1} className={styles.main}>
+        <div className={styles.shell}>
+          <section className={styles.hero} data-glisse-backdrop="" aria-labelledby="hero-heading">
+            <h1 id="hero-heading" className={styles.heroName}>
+              {site.name}
+            </h1>
+            <p className={styles.heroRole}>{site.role}</p>
+            <p className={styles.heroIntro}>{heroIntro}</p>
+          </section>
+
+          <section id="projects" className={styles.section} aria-labelledby="projects-heading">
+            <h2 id="projects-heading" className={styles.sectionTitle}>
+              Projects
+            </h2>
+            <TodoNote>TODO: add 2 to 4 projects in src/content.ts.</TodoNote>
+          </section>
+
+          <section id="about" className={styles.section} aria-labelledby="about-heading">
+            <h2 id="about-heading" className={styles.sectionTitle}>
+              About
+            </h2>
+            <TodoNote>TODO: add your bio and skills in src/content.ts.</TodoNote>
+          </section>
+
+          <section id="experience" className={styles.section} aria-labelledby="experience-heading">
+            <h2 id="experience-heading" className={styles.sectionTitle}>
+              Experience
+            </h2>
+            <TodoNote>TODO: add experience entries in src/content.ts.</TodoNote>
+          </section>
+
+          <section id="contact" className={styles.section} aria-labelledby="contact-heading">
+            <h2 id="contact-heading" className={styles.sectionTitle}>
+              Contact
+            </h2>
+            <TodoNote>TODO: add a contact email or links in src/content.ts.</TodoNote>
+          </section>
+
+          <footer className={styles.footer}>
+            <p>{site.name}</p>
+            <p>
+              <a href="#content">Back to top</a>
+            </p>
+          </footer>
+        </div>
+      </main>
+    </>
   );
 }
