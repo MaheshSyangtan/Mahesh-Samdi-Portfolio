@@ -117,6 +117,49 @@ function CloudIcon() {
   );
 }
 
+function GlobeIcon() {
+  return (
+    <StrokeIcon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3c2.8 3.6 2.8 14.4 0 18" />
+      <path d="M12 3c-2.8 3.6-2.8 14.4 0 18" />
+    </StrokeIcon>
+  );
+}
+
+function MonitorIcon() {
+  return (
+    <StrokeIcon>
+      <rect x="3" y="4" width="18" height="12.5" rx="2" />
+      <path d="M9 20.5h6" />
+      <path d="M12 16.5v4" />
+    </StrokeIcon>
+  );
+}
+
+function BranchIcon() {
+  return (
+    <StrokeIcon>
+      <circle cx="6" cy="5.5" r="2.5" />
+      <circle cx="6" cy="18.5" r="2.5" />
+      <circle cx="18" cy="7.5" r="2.5" />
+      <path d="M6 8v8" />
+      <path d="M18 10v1.5c0 3.5-5 4-9.5 5" />
+    </StrokeIcon>
+  );
+}
+
+function LayersIcon() {
+  return (
+    <StrokeIcon>
+      <path d="m12 3.5 9 4.5-9 4.5-9-4.5 9-4.5Z" />
+      <path d="m3 12.5 9 4.5 9-4.5" />
+      <path d="m3 17 9 4.5 9-4.5" />
+    </StrokeIcon>
+  );
+}
+
 function CodeIcon() {
   return (
     <StrokeIcon>
@@ -220,8 +263,12 @@ function LinkedinIcon() {
 }
 
 function SkillGroupIcon({ title }: { title: string }) {
+  if (title.includes("Web")) return <GlobeIcon />;
   if (title.includes("Cloud")) return <CloudIcon />;
-  if (title.includes("Operating Systems")) return <ShieldIcon />;
+  if (title.includes("Version")) return <BranchIcon />;
+  if (title.includes("Virtualization")) return <LayersIcon />;
+  if (title.includes("Operating Systems")) return <MonitorIcon />;
+  if (title.includes("Security")) return <ShieldIcon />;
   return <CodeIcon />;
 }
 

@@ -95,19 +95,39 @@ export const focusAreas: string[] = [
 
 export const skillGroups: SkillGroup[] = [
   {
-    title: "Programming and Web Development",
-    summary: "Languages and runtimes I build with",
-    items: ["HTML", "CSS", "JavaScript", "TypeScript", "Python", "Node.js", "Bun"],
+    title: "Programming Languages",
+    summary: "Languages I write code in",
+    items: ["Python", "JavaScript", "TypeScript"],
   },
   {
-    title: "Cloud, Backend and Version Control",
-    summary: "Services and tools I use to build and ship",
-    items: ["Supabase", "Cloudflare", "Git", "GitHub"],
+    title: "Web Development",
+    summary: "Markup, styles, and runtimes for building websites",
+    items: ["HTML", "CSS", "Node.js", "Bun"],
   },
   {
-    title: "Operating Systems, Virtualization and Security",
+    title: "Cloud and Backend",
+    summary: "Services I build on",
+    items: ["Supabase", "Cloudflare"],
+  },
+  {
+    title: "Version Control",
+    summary: "Saving and sharing code",
+    items: ["Git", "GitHub"],
+  },
+  {
+    title: "Operating Systems",
     summary: "Systems I use and practice on",
-    items: ["macOS", "Windows 11", "Kali Linux", "Windows Server 2019", "VMware", "UTM", "Nmap"],
+    items: ["macOS", "Windows 11", "Kali Linux", "Windows Server 2019"],
+  },
+  {
+    title: "Virtualization",
+    summary: "Virtual machines I run",
+    items: ["VMware", "UTM"],
+  },
+  {
+    title: "Security Tools",
+    summary: "Tools I use for learning and practice",
+    items: ["Nmap"],
   },
 ];
 
