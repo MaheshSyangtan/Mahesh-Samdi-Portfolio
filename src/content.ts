@@ -198,7 +198,7 @@ export const education: EducationItem[] = [
     period: "Nov 2025 – Present",
     location: "Kathmandu, Nepal",
     summary:
-      "A 4-year, 8-semester (126 credit hours) undergraduate program blending core computing with hands-on networking and cybersecurity: programming, system administration, network protocols, secure network design, encryption, intrusion detection, ethical hacking, and cyber risk management, including Cyber Security Legal Issues & Policy Analysis, plus final-year project and industrial training.",
+      "Computer science focused on cyber security and network technology, covering programming, secure network design, encryption, intrusion detection, ethical hacking, and cyber security law.",
   },
   {
     title: "Higher Secondary Education (+2 Science)",
