@@ -172,6 +172,15 @@ function HomeIcon() {
   );
 }
 
+function ArrowUpRightIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </StrokeIcon>
+  );
+}
+
 function ArrowUpIcon() {
   return (
     <StrokeIcon>
@@ -367,6 +376,25 @@ function Header({
       </nav>
     </header>
   );
+}
+
+function displayHandle(href: string): string {
+  try {
+    const url = new URL(href);
+    const host = url.hostname.replace(/^www\./, "");
+    if (host === "github.com") return `@${url.pathname.split("/")[1] ?? ""}`;
+    const linkedInSlug = url.pathname.match(/^\/in\/([^/]+)/)?.[1];
+    if (host === "linkedin.com" && linkedInSlug) {
+      return linkedInSlug
+        .replace(/-\d.*$/, "")
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    }
+    return `${host}${url.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return href;
+  }
 }
 
 function BrandIcon({ label }: { label: string }) {
@@ -662,21 +690,47 @@ export default function App() {
             <h2 id="contact-heading" className={styles.sectionTitle}>
               Contact
             </h2>
-            <Glass className={`${styles.glassCard} ${styles.contactCard}`}>
-              <p className={styles.contactNote}>{contact.note}</p>
-              <p className={styles.contactEmail}>{contact.email}</p>
-            </Glass>
+            <p className={styles.contactNote}>{contact.note}</p>
+            <div className={styles.contactGrid}>
+              <a href={`mailto:${contact.email}`} className={styles.contactCardLink}>
+                <Glass className={`${styles.glassCard} ${styles.contactLinkCard}`}>
+                  <span className={styles.contactCardIcon} aria-hidden="true">
+                    <MailIcon />
+                  </span>
+                  <span className={styles.contactCardBody}>
+                    <span className={styles.contactCardTitle}>Email</span>
+                    <span className={styles.contactCardValue}>{contact.email}</span>
+                  </span>
+                  <span className={styles.contactCardArrow} aria-hidden="true">
+                    <ArrowUpRightIcon />
+                  </span>
+                </Glass>
+              </a>
+              {contact.links.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  rel="noopener noreferrer"
+                  className={styles.contactCardLink}
+                >
+                  <Glass className={`${styles.glassCard} ${styles.contactLinkCard}`}>
+                    <span className={styles.contactCardIcon} aria-hidden="true">
+                      <BrandIcon label={link.label} />
+                    </span>
+                    <span className={styles.contactCardBody}>
+                      <span className={styles.contactCardTitle}>{link.label}</span>
+                      <span className={styles.contactCardValue}>{displayHandle(link.href)}</span>
+                    </span>
+                    <span className={styles.contactCardArrow} aria-hidden="true">
+                      <ArrowUpRightIcon />
+                    </span>
+                  </Glass>
+                </a>
+              ))}
+            </div>
             <div className={styles.contactActions}>
               <Button variant="filled" onClick={() => setMessageOpen(true)}>
                 Send a message
-              </Button>
-              <Button
-                icon={<MailIcon />}
-                onClick={() => {
-                  window.location.href = `mailto:${contact.email}`;
-                }}
-              >
-                Email me
               </Button>
               <Menu
                 aria-label="More contact actions"
@@ -696,16 +750,6 @@ export default function App() {
                 ]}
               />
             </div>
-            <ul className={styles.contactLinks}>
-              {contact.links.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} rel="noopener noreferrer" className={styles.inlineLink}>
-                    <BrandIcon label={link.label} />
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
           </section>
 
           <footer className={styles.footer}>

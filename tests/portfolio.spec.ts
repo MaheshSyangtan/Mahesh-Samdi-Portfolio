@@ -109,8 +109,9 @@ test("theme icons default to system and persist overrides", async ({ page }) => 
 
 test("contact and profile links are real destinations", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "lanamahesh128@gmail.com" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Email me" })).toBeVisible();
+  // Contact cards: Email (mailto), GitHub, and LinkedIn are whole-card links.
+  await expect(page.locator('a[href="mailto:lanamahesh128@gmail.com"]').first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send a message" })).toBeVisible();
   const hrefs = await page
     .locator("a[href^='http']")
     .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
