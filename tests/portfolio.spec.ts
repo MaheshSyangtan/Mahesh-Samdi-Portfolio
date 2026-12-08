@@ -171,6 +171,20 @@ test("reduced motion disables smooth scrolling", async ({ page }) => {
   expect(behavior).toBe("auto");
 });
 
+// The build blanks Glisse's embedded CSS string (vite.config.ts), so the
+// linked stylesheet is the only copy. The empty marker style node is what
+// stops Glisse injecting its own at runtime; if either side breaks, glass
+// loses its positioning and this fails.
+test("glass styles load from the linked stylesheet", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#glisse-styles")).toHaveCount(1);
+  const position = await page
+    .locator(".lg-glass")
+    .first()
+    .evaluate((el) => getComputedStyle(el).position);
+  expect(position).toBe("relative");
+});
+
 test("message modal composes an email through the form", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Send a message" }).click();
