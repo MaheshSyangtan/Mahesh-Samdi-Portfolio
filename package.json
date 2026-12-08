@@ -13,6 +13,7 @@
     "typecheck": "bun check",
     "test:e2e": "playwright test",
     "lighthouse": "bun run build && node scripts/lighthouse.mjs",
+    "perf:budget": "node scripts/check-perf-budget.mjs",
     "deploy": "git diff --exit-code && git diff --cached --exit-code && bun run build && wrangler pages deploy dist --project-name=mahesh-portfolio --branch=main --force"
   },
   "dependencies": {

@@ -20,7 +20,8 @@ bun run lint          # oxlint
 bun run format        # oxfmt (writes)
 bun run format:check  # oxfmt --check
 bun run typecheck     # bun check
-bun run build         # client build, SSR build, prerender to dist/
+bun run build         # client build, CSS purge, SSR build, prerender to dist/
+bun run perf:budget   # fail if shipped JS/CSS/HTML gzip sizes exceed budgets
 bun run test:e2e      # Playwright (install browsers first, see below)
 ```
 
