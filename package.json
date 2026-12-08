@@ -1,0 +1,40 @@
+{
+  "name": "portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "lint": "oxlint .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "typecheck": "bun check",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "glisse": "1.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@rolldown/plugin-babel": "0.3.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "babel-plugin-react-compiler": "1.0.0",
+    "lighthouse": "13.7.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "engines": {
+    "bun": ">=1.4.5",
+    "node": ">=26.8.1"
+  },
+  "packageManager": "bun@1.4.5"
+}

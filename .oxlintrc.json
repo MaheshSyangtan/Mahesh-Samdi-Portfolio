@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "unicorn", "import"],
+  "env": {
+    "browser": true,
+    "es2024": true,
+    "node": true
+  },
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "eqeqeq": "error",
+    "react/self-closing-comp": "error"
+  },
+  "overrides": [
+    {
+      "files": ["tests/**/*.ts", "playwright.config.ts"],
+      "env": {
+        "node": true
+      }
+    },
+    {
+      "files": ["scripts/**/*.mjs"],
+      "env": {
+        "node": true
+      }
+    }
+  ]
+}
