@@ -4,16 +4,72 @@ import path from "node:path";
 const distDir = path.resolve("dist");
 const templatePath = path.join(distDir, "index.html");
 
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 const template = await readFile(templatePath, "utf8");
-const { render } = await import("../dist-server/entry-server.js");
+const { metadata, render } = await import("../dist-server/entry-server.js");
 const appHtml = render();
 
 if (!template.includes("<!--ssr-outlet-->")) {
   throw new Error("Prerender template is missing <!--ssr-outlet-->");
 }
 
-await writeFile(
-  templatePath,
-  template.replace("<!--ssr-outlet-->", () => appHtml),
+let html = template.replace("<!--ssr-outlet-->", () => appHtml);
+html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(metadata.title)}</title>`);
+html = html.replace(
+  /<meta name="description" content="[^"]*" \/>/,
+  `<meta name="description" content="${escapeHtml(metadata.description)}" />`,
 );
+html = html.replace('<html lang="en">', `<html lang="${escapeHtml(metadata.language)}">`);
+
+const siteUrl = metadata.siteUrl.replace(/\/$/, "");
+const headTags = [
+  '<meta property="og:type" content="website" />',
+  `<meta property="og:title" content="${escapeHtml(metadata.title)}" />`,
+  `<meta property="og:description" content="${escapeHtml(metadata.description)}" />`,
+];
+if (siteUrl) {
+  headTags.push(`<link rel="canonical" href="${escapeHtml(siteUrl)}/" />`);
+  headTags.push(`<meta property="og:url" content="${escapeHtml(siteUrl)}/" />`);
+}
+if (metadata.ogImage) {
+  const ogImage = metadata.ogImage.startsWith("http")
+    ? metadata.ogImage
+    : `${siteUrl}${metadata.ogImage.startsWith("/") ? "" : "/"}${metadata.ogImage}`;
+  headTags.push(`<meta property="og:image" content="${escapeHtml(ogImage)}" />`);
+}
+html = html.replace("</head>", `    ${headTags.join("\n    ")}\n  </head>`);
+
+await writeFile(templatePath, html);
 console.log("Prerendered dist/index.html");
+
+if (siteUrl) {
+  const lastMod = new Date().toISOString().slice(0, 10);
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${escapeHtml(siteUrl)}/</loc>
+    <lastmod>${lastMod}</lastmod>
+  </url>
+</urlset>
+`;
+  await writeFile(path.join(distDir, "sitemap.xml"), sitemap);
+  console.log("Wrote dist/sitemap.xml");
+} else {
+  console.warn("TODO: siteUrl is empty in src/content.ts; sitemap.xml skipped.");
+}
+
+const robots = [
+  "User-agent: *",
+  "Allow: /",
+  ...(siteUrl ? ["", `Sitemap: ${siteUrl}/sitemap.xml`] : []),
+  "",
+].join("\n");
+await writeFile(path.join(distDir, "robots.txt"), robots);
+console.log("Wrote dist/robots.txt");

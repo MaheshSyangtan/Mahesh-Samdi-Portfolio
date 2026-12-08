@@ -7,6 +7,7 @@ export const metadata = {
   description: site.description,
   siteUrl: site.siteUrl,
   ogImage: site.ogImage,
+  language: site.language,
 };
 
 export function render(): string {

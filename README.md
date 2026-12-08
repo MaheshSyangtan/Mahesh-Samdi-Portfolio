@@ -1,6 +1,6 @@
-# Portfolio
+# Mahesh Syangtan - Portfolio
 
-TODO: replace this introduction with a real one-sentence description once the site content in `src/content.ts` is filled in.
+Single-page portfolio for Mahesh Syangtan, cybersecurity professional focused on penetration testing, application security, cloud security, and GRC. Built with React, Vite, and Glisse, prerendered to static HTML.
 
 ## Local setup
 
@@ -21,21 +21,42 @@ bun run format        # oxfmt (writes)
 bun run format:check  # oxfmt --check
 bun run typecheck     # bun check
 bun run build         # client build, SSR build, prerender to dist/
+bun run test:e2e      # Playwright (install browsers first, see below)
+```
+
+First Playwright run needs browser binaries:
+
+```sh
+bunx playwright install chromium firefox webkit
 ```
 
 ## Editing content
 
-All personal facts live in `src/content.ts`. Fields left as `TODO` render as visible placeholders until you replace them. Do not invent metrics, testimonials, employers, or links there; add only facts you can stand behind.
+All personal facts live in `src/content.ts`. The current content was filtered from https://maheshsyangtan.com.np/ : the zeroed counters from that page, its dead "#" write-up links, and its resume link (no file supplied) were left out deliberately. Add only facts you can stand behind; do not invent metrics, testimonials, employers, or links.
+
+Project entries accept an optional `image` with `src`, optional `srcSet`/`sizes`, `width`, `height`, and `alt`. No project images exist yet, so none are rendered.
+
+The production URL is `siteUrl` in `src/content.ts`, currently assumed to be `https://maheshsyangtan.com.np`. Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` is still empty.
 
 ## Deployment
 
-TODO: hosting is not chosen yet. The build emits a static `dist/` folder that can be served by Cloudflare Pages, Vercel, GitHub Pages, or any static host. Set the production URL in `src/content.ts` (`siteUrl`) before deploying so the sitemap and Open Graph tags can be generated.
+Hosting is not chosen yet and no remote exists. The build emits a static `dist/` folder deployable to Cloudflare Pages, Vercel, GitHub Pages, or any static host; deploy the contents of `dist/` after `bun run build`. If the production domain differs from `siteUrl`, change it in `src/content.ts` first so the generated tags point at the right place.
 
-Rollback: rebuild the previous commit and redeploy its `dist/`, or point the host back at the previous deployment. No database or server state is involved.
+Rollback: rebuild the previous commit and redeploy its `dist/`, or point the host back at the previous deployment. There is no database or server state.
+
+## Remaining TODOs
+
+- Add a resume PDF file and link it from Contact if wanted (the old site linked `resume.pdf`, but no file was supplied here).
+- Add an Open Graph image and set `ogImage` in `src/content.ts`.
+- Add project screenshots or other real images to project entries if wanted.
+- Replace the placeholder `public/favicon.svg` mark with your own.
+- Choose hosting, create the remote, and push (CI on GitHub Actions runs only after a push).
 
 ## Toolchain notes
 
-- Bun replaces pnpm as package manager; `bun.lock` is committed and CI uses `bun ci` (frozen lockfile).
-- Oxc provides linting (`oxlint`, `.oxlintrc.json`) and formatting (`oxfmt`, `.oxfmtrc.jsonc`) instead of Biome.
-- Typechecking uses `bun check`, which reads `tsconfig.json`.
+- Bun is the package manager; `bun.lock` is committed and CI uses `bun ci` (frozen lockfile).
+- Oxc provides linting (`oxlint`, `.oxlintrc.json`) and formatting (`oxfmt`, `.oxfmtrc.jsonc`).
+- Typechecking uses `bun check`, which reads the strict `tsconfig.json`.
+- React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
+- Prerendering uses a small custom script (`scripts/prerender.mjs`) with `react-dom/server` instead of an SSG dependency.
 - Versions are pinned exactly in `package.json`. Bump them deliberately, rerun all checks, and commit the lockfile update.
