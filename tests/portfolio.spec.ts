@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { buildContactHref } from "../src/mailto.ts";
 
 const viewports = [
-  { width: 375, height: 667 },
+  { width: 360, height: 740 },
   { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
   { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
 ];
 
 const themes = ["light", "dark"] as const;
@@ -79,9 +82,8 @@ test("theme icons default to system and persist overrides", async ({ page }) => 
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
 
-  // No System segment: fresh visits follow the OS scheme, nothing stored,
-  // and neither icon is selected.
-  await expect(page.getByRole("radio", { name: "System" })).toHaveCount(0);
+  // Fresh visits select System: nothing stored and no forced theme.
+  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
@@ -101,8 +103,8 @@ test("theme icons default to system and persist overrides", async ({ page }) => 
   await page.getByRole("radio", { name: "Light" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  // Clicking the active icon again returns to the system theme.
-  await page.getByRole("radio", { name: "Light" }).click();
+  // The System segment returns to following the OS scheme.
+  await page.getByRole("radio", { name: "System" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
 });
@@ -131,18 +133,42 @@ test("contact and profile links are real destinations", async ({ page }) => {
   }
 });
 
-test("project search filters by name and stack", async ({ page }) => {
-  const errors = trackConsoleErrors(page);
+test("contact mailto encodes subject and body", async () => {
+  const href = buildContactHref({
+    email: "owner@example.com",
+    topic: "Security challenge",
+    name: "Test Visitor",
+    fromEmail: "visitor@example.com",
+    subject: "Hello\nInjected: yes",
+    message: "Line one\r\nLine two",
+  });
+  expect(href.startsWith("mailto:owner@example.com?subject=")).toBe(true);
+  expect(href).not.toContain("\n");
+  expect(href).not.toContain("\r");
+  expect(href).toContain("%5BSecurity%20challenge%5D%20Hello%0AInjected%3A%20yes");
+  expect(href).toContain("Name%3A%20Test%20Visitor");
+});
+
+test("external links respond", async ({ page }) => {
   await page.goto("/");
-  const search = page.getByRole("searchbox", { name: "Search projects" });
-  await search.fill("nepal");
-  await expect(page.getByRole("heading", { name: "Discover Nepal" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "OpsPilot AI" })).toHaveCount(0);
-  await search.fill("zzzz-no-match");
-  await expect(page.getByText(/No projects match/)).toBeVisible();
-  await search.fill("");
-  await expect(page.getByRole("heading", { name: "OpsPilot AI" })).toBeVisible();
-  expect(errors).toEqual([]);
+  const hrefs = await page
+    .locator("a[href^='http']")
+    .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
+  // LinkedIn serves a bot wall to automated requests, so it is excluded.
+  const unique = [...new Set(hrefs)].filter((href) => !href.includes("linkedin.com"));
+  for (const href of unique) {
+    const response = await page.request.get(href, { timeout: 20_000 });
+    expect(response.status(), href).toBeLessThan(400);
+  }
+});
+
+test("reduced motion disables smooth scrolling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const behavior = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollBehavior,
+  );
+  expect(behavior).toBe("auto");
 });
 
 test("message modal composes an email through the form", async ({ page }) => {
@@ -155,26 +181,32 @@ test("message modal composes an email through the form", async ({ page }) => {
   await dialog.getByLabel("Subject").fill("Hello");
   await dialog.getByLabel("Message").fill("A test message body.");
   await dialog.getByRole("button", { name: "Compose email" }).click();
-  await expect(dialog.getByRole("status")).toContainText("Your email app should open");
+  await expect(dialog.getByRole("status")).toContainText("Opening your email app");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
 
-test("contact menu copy action reports through a dialog", async ({ page }) => {
+test("message draft survives modal close and reopen", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Send a message" }).click();
+  const dialog = page.getByRole("dialog", { name: "Send a message" });
+  await dialog.getByLabel("Name", { exact: true }).fill("Draft Visitor");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Send a message" }).click();
+  await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue("Draft Visitor");
+});
+
+test("copy actions report through inline status", async ({ page }) => {
   try {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   } catch {
-    // Clipboard permissions are Chromium-only in Playwright; the dialog
-    // still reports success or failure either way.
+    // Clipboard permissions are Chromium-only in Playwright; the status
+    // line still reports success or failure either way.
   }
   await page.goto("/");
-  await page.getByRole("button", { name: "More contact actions" }).click();
-  await page.getByRole("menuitem", { name: "Copy email address" }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(/copied|Copy failed/);
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Copy email" }).click();
+  await expect(page.getByRole("status").last()).toContainText(/copied|Copy failed/);
 });
 
 test("mobile tab bar navigates to sections", async ({ page }) => {
@@ -193,7 +225,7 @@ test("footer has navigation, connect links, and copyright", async ({ page }) => 
   await expect(footer.getByRole("link", { name: "Home" })).toHaveAttribute("href", "#top");
   await expect(footer.getByText(/All rights reserved/)).toBeVisible();
   await expect(footer.getByText(/Built with React, Vite, and Glisse/)).toBeVisible();
-  await footer.getByRole("button", { name: "Back to top" }).scrollIntoViewIfNeeded();
+  await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
 });
 
 test("every in-page anchor has a matching target id", async ({ page }) => {
