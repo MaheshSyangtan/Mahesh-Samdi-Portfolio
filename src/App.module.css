@@ -165,15 +165,85 @@
   display: flex;
   gap: 1rem;
   align-items: flex-start;
-  color: var(--muted);
   font-size: 0.9375rem;
 }
 
 .footerCard {
   flex: 1;
   border-radius: 1.5rem;
-  padding: 1rem 1.25rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
   color: var(--ink);
+}
+
+.footerGrid {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .footerGrid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+.footerName {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.35rem;
+}
+
+.footerRole {
+  color: var(--muted);
+  margin: 0 0 0.35rem;
+}
+
+.footerAvailability {
+  color: var(--accent-strong);
+  font-weight: 600;
+  margin: 0;
+}
+
+.footerHeading {
+  font-size: 1.05rem;
+  margin: 0 0 0.85rem;
+}
+
+.footerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.footerList a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.footerList a:hover {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.footerBottom {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.footerBottom p {
+  margin: 0;
 }
 
 .footer p {

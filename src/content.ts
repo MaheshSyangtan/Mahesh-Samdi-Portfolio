@@ -59,6 +59,9 @@ export const site = {
   name: "Mahesh Syangtan",
   role: "Cybersecurity",
   availability: "Available for opportunities",
+  // Fixed value (not computed at render) so prerendered HTML and hydration
+  // always agree. Update it each January.
+  copyrightYear: 2026,
   title: "Mahesh Syangtan | Cybersecurity",
   description:
     "Mahesh Syangtan is a cybersecurity professional focused on penetration testing, application security, cloud security, and GRC.",

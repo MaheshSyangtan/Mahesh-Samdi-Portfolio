@@ -369,6 +369,12 @@ function Header({
   );
 }
 
+function BrandIcon({ label }: { label: string }) {
+  if (label === "GitHub") return <GithubIcon />;
+  if (label === "LinkedIn") return <LinkedinIcon />;
+  return null;
+}
+
 function TodoNote({ children }: { children: string }) {
   return (
     <Glass className={styles.glassCard}>
@@ -694,8 +700,7 @@ export default function App() {
               {contact.links.map((link) => (
                 <li key={link.label}>
                   <a href={link.href} rel="noopener noreferrer" className={styles.inlineLink}>
-                    {link.label === "GitHub" ? <GithubIcon /> : null}
-                    {link.label === "LinkedIn" ? <LinkedinIcon /> : null}
+                    <BrandIcon label={link.label} />
                     {link.label}
                   </a>
                 </li>
@@ -705,7 +710,56 @@ export default function App() {
 
           <footer className={styles.footer}>
             <Glass className={styles.footerCard}>
-              <p>{site.name}</p>
+              <div className={styles.footerGrid}>
+                <div>
+                  <p className={styles.footerName}>{site.name}</p>
+                  <p className={styles.footerRole}>{site.role}</p>
+                  <p className={styles.footerAvailability}>{site.availability}</p>
+                </div>
+                <nav aria-label="Footer">
+                  <h3 className={styles.footerHeading}>Navigate</h3>
+                  <ul className={styles.footerList}>
+                    <li>
+                      <a href="#top">Home</a>
+                    </li>
+                    <li>
+                      <a href="#projects">Projects</a>
+                    </li>
+                    <li>
+                      <a href="#about">About</a>
+                    </li>
+                    <li>
+                      <a href="#experience">Experience</a>
+                    </li>
+                    <li>
+                      <a href="#contact">Contact</a>
+                    </li>
+                  </ul>
+                </nav>
+                <div>
+                  <h3 className={styles.footerHeading}>Connect</h3>
+                  <ul className={styles.footerList}>
+                    <li>
+                      <a href={`mailto:${contact.email}`} className={styles.inlineLink}>
+                        <MailIcon />
+                        {contact.email}
+                      </a>
+                    </li>
+                    {contact.links.map((link) => (
+                      <li key={link.label}>
+                        <a href={link.href} rel="noopener noreferrer" className={styles.inlineLink}>
+                          <BrandIcon label={link.label} />
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className={styles.footerBottom}>
+                <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
+                <p>Built with React, Vite, and Glisse.</p>
+              </div>
             </Glass>
             <Button
               icon={<ArrowUpIcon />}

@@ -181,8 +181,20 @@ test("contact menu copy action reports through a dialog", async ({ page }) => {
 test("mobile tab bar navigates to sections", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Contact" }).click();
+  // The footer also has a Contact link; the TabBar link is last in the DOM.
+  await page.locator('a[href="#contact"]').last().click();
   await expect(page.locator("#contact-heading")).toBeInViewport();
+});
+
+test("footer has navigation, connect links, and copyright", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("heading", { name: "Navigate", level: 3 })).toBeVisible();
+  await expect(footer.getByRole("heading", { name: "Connect", level: 3 })).toBeVisible();
+  await expect(footer.getByRole("link", { name: "Home" })).toHaveAttribute("href", "#top");
+  await expect(footer.getByText(/All rights reserved/)).toBeVisible();
+  await expect(footer.getByText(/Built with React, Vite, and Glisse/)).toBeVisible();
+  await footer.getByRole("button", { name: "Back to top" }).scrollIntoViewIfNeeded();
 });
 
 test("every in-page anchor has a matching target id", async ({ page }) => {
