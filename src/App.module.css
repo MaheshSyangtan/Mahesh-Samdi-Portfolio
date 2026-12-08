@@ -60,6 +60,21 @@
   max-width: 58ch;
 }
 
+.availability {
+  color: var(--accent-strong);
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.heroCta {
+  margin-top: 1.75rem;
+  font-size: 1.0625rem;
+}
+
+.heroCta a {
+  font-weight: 600;
+}
+
 .section {
   padding-block: clamp(2.5rem, 6vw, 4rem);
   border-top: 1px solid var(--line);

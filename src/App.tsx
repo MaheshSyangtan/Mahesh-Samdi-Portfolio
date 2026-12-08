@@ -141,7 +141,11 @@ export default function App() {
               {site.name}
             </h1>
             <p className={styles.heroRole}>{site.role}</p>
+            <p className={styles.availability}>{site.availability}</p>
             <p className={styles.heroIntro}>{heroIntro}</p>
+            <p className={styles.heroCta}>
+              <a href="#projects">View projects</a>
+            </p>
           </section>
 
           <section id="projects" className={styles.section} aria-labelledby="projects-heading">
