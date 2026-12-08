@@ -1,7 +1,7 @@
 import { SegmentedControl, Toolbar, ToolbarTitle } from "glisse";
 import { useSyncExternalStore } from "react";
 import styles from "./App.module.css";
-import { heroIntro, site } from "./content.ts";
+import { heroIntro, projects, site } from "./content.ts";
 
 type ThemePreference = "system" | "light" | "dark";
 
@@ -152,7 +152,61 @@ export default function App() {
             <h2 id="projects-heading" className={styles.sectionTitle}>
               Projects
             </h2>
-            <TodoNote>TODO: add 2 to 4 projects in src/content.ts.</TodoNote>
+            {projects.length === 0 ? (
+              <TodoNote>TODO: add projects in src/content.ts.</TodoNote>
+            ) : (
+              <ol className={styles.projectList}>
+                {projects.map((project) => (
+                  <li key={project.name} className={styles.project}>
+                    <article>
+                      <h3 className={styles.projectName}>{project.name}</h3>
+                      {project.image ? (
+                        <img
+                          className={styles.projectImage}
+                          src={project.image.src}
+                          srcSet={project.image.srcSet}
+                          sizes={project.image.sizes}
+                          width={project.image.width}
+                          height={project.image.height}
+                          alt={project.image.alt}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
+                      <dl className={styles.projectMeta}>
+                        <div>
+                          <dt>Problem</dt>
+                          <dd>{project.problem}</dd>
+                        </div>
+                        <div>
+                          <dt>My role</dt>
+                          <dd>{project.role}</dd>
+                        </div>
+                        <div>
+                          <dt>Result</dt>
+                          <dd>{project.result}</dd>
+                        </div>
+                      </dl>
+                      <p className={styles.stackLabel}>Stack</p>
+                      <ul className={styles.stackList}>
+                        {project.stack.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                      {project.links.length > 0 ? (
+                        <ul className={styles.linkList}>
+                          {project.links.map((link) => (
+                            <li key={link.label}>
+                              <a href={link.href}>{link.label}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
 
           <section id="about" className={styles.section} aria-labelledby="about-heading">

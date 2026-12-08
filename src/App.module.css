@@ -110,3 +110,84 @@
 .footer p {
   margin: 0;
 }
+
+.projectList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project {
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.project:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.projectName {
+  font-size: 1.45rem;
+  margin: 0 0 1rem;
+}
+
+.projectImage {
+  border-radius: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.projectMeta {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  max-width: 65ch;
+}
+
+@media (min-width: 48rem) {
+  .projectMeta {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: none;
+  }
+}
+
+.projectMeta dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.projectMeta dd {
+  margin: 0;
+}
+
+.stackLabel {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.stackList,
+.linkList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stackList {
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.linkList {
+  font-weight: 600;
+}
