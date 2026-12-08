@@ -20,6 +20,11 @@
   --radius-card: 1.25rem;
   --radius-panel: 1.5rem;
   --radius-control: 1rem;
+  /* One spacing scale for grid gaps down the page. */
+  --space-md: 1rem;
+  --space-lg: 1.25rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
 
   /* Apple system type: SF Pro on Apple devices via -apple-system,
      Segoe UI on Windows. No webfont is bundled (SF is Apple-licensed). */
@@ -101,8 +106,8 @@ body {
     var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  /* Apple body: 17px/1.47 (apple.com + iOS default body size). */
-  font-size: 1.0625rem;
+  /* Apple body range: 17px/1.47 at phone widths, easing to 18px on desktop. */
+  font-size: clamp(1rem, 0.98rem + 0.35vw, 1.125rem);
   line-height: 1.47;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -160,6 +165,13 @@ a[aria-disabled="true"] {
 body .lg-sheet-close {
   min-width: 44px;
   min-height: 44px;
+}
+
+/* Glisse's card has a 320px min-height and %-based max-height; on short
+   landscape viewports that can exceed the screen. Cap by dvh instead. */
+body .lg-modal-card.lg-dialog-card.lg-glass {
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
 }
 
 img {

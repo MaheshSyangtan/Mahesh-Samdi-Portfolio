@@ -121,8 +121,8 @@
 }
 
 .toolbar :global(.lg-toolbar-item) {
-  height: 44px;
-  min-height: 44px;
+  height: 46px;
+  min-height: 46px;
 }
 
 .toolbar :global(.lg-toolbar-item[aria-current="true"]) {
@@ -155,7 +155,8 @@
 }
 
 .heroGlass {
-  max-width: 46rem;
+  /* No narrower cap than the shell, so the hero card's right edge lines up
+     with every section card below it at desktop widths. */
   padding: clamp(1.25rem, 3vw, 2rem);
   border-radius: var(--radius-panel);
   color: var(--ink);
@@ -196,7 +197,7 @@
 }
 
 .heroIntro {
-  font-size: 1.125rem;
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
   max-width: 58ch;
   margin: 0;
 }
@@ -288,7 +289,7 @@
 
 .footerGrid {
   display: grid;
-  gap: 2rem;
+  gap: var(--space-2xl);
 }
 
 @media (min-width: 64rem) {
@@ -372,7 +373,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: var(--space-xl);
 }
 
 .project {
@@ -388,6 +389,17 @@
   margin: 0 0 1rem;
 }
 
+/* Long unbroken words (titles, names) must break instead of blowing out
+   the card at narrow widths. */
+.projectName,
+.projectMeta dd,
+.timelineTitle,
+.certName,
+.contactCardTitle,
+.skillTitle {
+  overflow-wrap: anywhere;
+}
+
 .projectImage {
   border-radius: var(--radius-media);
   margin-bottom: 1.25rem;
@@ -401,10 +413,27 @@
   max-width: 65ch;
 }
 
+/* The 65ch cap would block the second track at tablet widths, so Problem
+   and Role sit side by side from 48rem with Result spanning below. */
+@media (min-width: 48rem) {
+  .projectMeta {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .projectMeta > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (min-width: 64rem) {
   .projectMeta {
     max-width: none;
     grid-template-columns: 1.15fr 0.85fr 1.3fr;
+  }
+
+  .projectMeta > div:last-child {
+    grid-column: auto;
   }
 }
 
@@ -474,10 +503,27 @@
   color: var(--accent-strong);
 }
 
+/* Grid children holding long content need min-width: 0 or they refuse to
+   shrink below their longest word. */
+.skillGrid > div,
+.timelineItem,
+.certItem,
+.footerGrid > *,
+.projectMeta > div,
+.contactGrid > * {
+  min-width: 0;
+}
+
+/* Flex wrap, not grid: a short last row grows to full width instead of
+   stranding one card in a column track. */
 .skillGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.skillGrid > div {
+  flex: 1 1 15rem;
 }
 
 .skillTitle {
@@ -524,14 +570,14 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-lg);
 }
 
 .timelineItem {
   list-style: none;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   .timeline {
     grid-template-columns: 1fr 1fr;
   }
@@ -589,10 +635,10 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-lg);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   .certList {
     grid-template-columns: 1fr 1fr;
   }
@@ -623,9 +669,13 @@
 }
 
 .contactGrid {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.contactGrid > * {
+  flex: 1 1 20rem;
 }
 
 .contactCardLink {
@@ -762,9 +812,20 @@
 }
 
 /* Glisse's field hairline is near-invisible (6% black); give fields a real
-   boundary at >=3:1 against the dialog surface in both schemes. */
+   boundary at >=3:1 against the dialog surface in both schemes. Control
+   text stays at 1rem so phones do not zoom on focus. */
 .contactForm {
   --lg-field-outline: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.45));
+}
+
+.contactForm .formField :global(.lg-input),
+.contactForm .formField :global(.lg-select) {
+  --lg-control-font: 1rem;
+}
+
+.formField :global(.lg-input) input,
+.formField :global(.lg-select) select {
+  font-size: 1rem;
 }
 
 .fieldHint {
@@ -779,6 +840,7 @@
 
 .textarea {
   font: inherit;
+  font-size: 1rem;
   font-weight: 400;
   color: var(--ink);
   background: var(--lg-glass, var(--surface));
