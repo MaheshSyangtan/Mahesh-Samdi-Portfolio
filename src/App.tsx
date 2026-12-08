@@ -9,7 +9,7 @@ import {
   Toolbar,
   ToolbarTitle,
 } from "glisse";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
   bio,
@@ -419,18 +419,30 @@ function focusSection(sectionId: string) {
 
 function Header({ activeTab }: { activeTab: string }) {
   const [theme, onThemeChange] = useTheme();
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Glisse drops `pressed` on href toolbar items (it renders plain anchors),
+  // so mark the current section with aria-current here instead.
+  useEffect(() => {
+    headerRef.current?.querySelectorAll(".lg-toolbar-item").forEach((item) => {
+      if (item.getAttribute("href") === `#${activeTab}`) {
+        item.setAttribute("aria-current", "true");
+      } else {
+        item.removeAttribute("aria-current");
+      }
+    });
+  }, [activeTab]);
+
   return (
-    <header className={styles.headerWrap}>
+    <header ref={headerRef} className={styles.headerWrap}>
       <nav aria-label="Primary">
         <Toolbar
           className={styles.toolbar}
-          aria-label="Primary"
           items={[
             <ToolbarTitle key="title" title={site.name} subtitle={site.role} />,
             "spacer",
             navItems.map((item) => ({
               ...item,
-              pressed: activeTab === item.href.slice(1),
               onSelect: () => focusSection(item.href.slice(1)),
             })),
             <SegmentedControl
@@ -492,6 +504,7 @@ export default function App() {
   const [draftSubject, setDraftSubject] = useState("");
   const [draftMessage, setDraftMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [invalidField, setInvalidField] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const [activeTab, setActiveTab] = useState("top");
 
@@ -526,10 +539,28 @@ export default function App() {
   const editDraft = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     setSubmitted(false);
+    setInvalidField("");
+    setMessageStatus("");
   };
 
   const submitMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Native `required` accepts a whitespace-only value, so trim-check here:
+    // name the first empty field, mark it invalid, and move focus to it.
+    const requiredFields = [
+      { name: "name", label: "Name", value: draftName },
+      { name: "email", label: "Email", value: draftEmail },
+      { name: "subject", label: "Subject", value: draftSubject },
+      { name: "message", label: "Message", value: draftMessage },
+    ];
+    const invalid = requiredFields.find((field) => field.value.trim() === "");
+    if (invalid) {
+      setInvalidField(invalid.name);
+      setMessageStatus(`${invalid.label} is required.`);
+      document.querySelector<HTMLElement>(`#contact-form [name="${invalid.name}"]`)?.focus();
+      return;
+    }
+    setInvalidField("");
     const href = buildContactHref({
       email: contact.email,
       topic,
@@ -667,6 +698,7 @@ export default function App() {
                                 >
                                   {link.label === "GitHub" ? <GithubIcon /> : null}
                                   {link.label}
+                                  <ArrowUpRightIcon />
                                 </a>
                               </li>
                             ))}
@@ -847,6 +879,8 @@ export default function App() {
                 size="lg"
                 onClick={() => {
                   setMessageStatus("");
+                  setSubmitted(false);
+                  setInvalidField("");
                   setMessageOpen(true);
                 }}
               >
@@ -937,6 +971,8 @@ export default function App() {
                       >
                         <BrandIcon label={link.label} />
                         {link.label}
+                        <ArrowUpRightIcon />
+                        <span className="visually-hidden">(opens in new tab)</span>
                       </a>
                     </li>
                   ))}
@@ -965,7 +1001,12 @@ export default function App() {
         title="Send a message"
         footer={
           <div className={styles.modalFooter}>
-            <p role="status" className={messageStatus ? styles.formStatus : "visually-hidden"}>
+            <p
+              id="message-status"
+              tabIndex={-1}
+              role="status"
+              className={messageStatus ? styles.formStatus : "visually-hidden"}
+            >
               {messageStatus}
             </p>
             <Button variant="filled" type="submit" form="contact-form" disabled={submitted}>
@@ -974,7 +1015,7 @@ export default function App() {
           </div>
         }
       >
-        <form id="contact-form" onSubmit={submitMessage}>
+        <form id="contact-form" className={styles.contactForm} onSubmit={submitMessage}>
           <p className={styles.modalIntro}>
             {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
           </p>
@@ -988,6 +1029,7 @@ export default function App() {
             <Input
               name="name"
               aria-label="Name"
+              aria-invalid={invalidField === "name" || undefined}
               autoComplete="name"
               value={draftName}
               onValueChange={editDraft(setDraftName)}
@@ -1007,6 +1049,7 @@ export default function App() {
               inputMode="email"
               spellCheck={false}
               aria-label="Email"
+              aria-invalid={invalidField === "email" || undefined}
               autoComplete="email"
               value={draftEmail}
               onValueChange={editDraft(setDraftEmail)}
@@ -1023,6 +1066,7 @@ export default function App() {
               onValueChange={(value) => {
                 setTopic(value);
                 setSubmitted(false);
+                setMessageStatus("");
               }}
             />
           </label>
@@ -1036,6 +1080,7 @@ export default function App() {
             <Input
               name="subject"
               aria-label="Subject"
+              aria-invalid={invalidField === "subject" || undefined}
               maxLength={MAX_SUBJECT_LENGTH}
               aria-describedby="subject-hint"
               value={draftSubject}
@@ -1058,6 +1103,7 @@ export default function App() {
               className={styles.textarea}
               rows={6}
               maxLength={MAX_MESSAGE_LENGTH}
+              aria-invalid={invalidField === "message" || undefined}
               aria-describedby="message-hint"
               value={draftMessage}
               onChange={(event) => editDraft(setDraftMessage)(event.target.value)}

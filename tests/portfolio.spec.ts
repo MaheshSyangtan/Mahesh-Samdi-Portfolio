@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { buildContactHref } from "../src/mailto.ts";
 
 const viewports = [
+  { width: 320, height: 640 },
   { width: 360, height: 740 },
   { width: 768, height: 1024 },
   { width: 1024, height: 768 },

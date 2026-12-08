@@ -3,6 +3,9 @@
   top: 0.75rem;
   left: 0.75rem;
   z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.5rem 1rem;
   background: var(--surface);
   color: var(--ink);
@@ -113,8 +116,24 @@
   row-gap: 0.5rem;
 }
 
+.toolbar :global(.lg-toolbar-group) {
+  height: 52px;
+}
+
 .toolbar :global(.lg-toolbar-item) {
-  min-height: 32px;
+  height: 44px;
+  min-height: 44px;
+}
+
+.toolbar :global(.lg-toolbar-item[aria-current="true"]) {
+  background-color: color-mix(in srgb, var(--accent-fill) 16%, transparent);
+  font-weight: 600;
+}
+
+.toolbar :global(.lg-segmented) {
+  --lg-tab-height: 44px;
+  /* Thumb needs a visible edge against the track, not white-on-white. */
+  --lg-field-outline: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.35));
 }
 
 .main {
@@ -122,7 +141,10 @@
 }
 
 .shell {
-  width: min(100% - 2rem, 68rem);
+  width: min(
+    calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+    68rem
+  );
   margin-inline: auto;
 }
 
@@ -143,6 +165,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-height: 44px;
 }
 
 .headingIcon {
@@ -202,6 +225,11 @@
 
 .heroCtaLink:hover {
   background: color-mix(in srgb, var(--accent-fill) 92%, white);
+  color: var(--on-accent);
+}
+
+.heroCtaLink:active {
+  background: color-mix(in srgb, var(--accent-fill) 88%, black);
   color: var(--on-accent);
 }
 
@@ -293,12 +321,13 @@
 
 .footerList a {
   color: var(--ink);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
   font-weight: 500;
   overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: 44px;
 }
 
 .footerList a:hover {
@@ -322,24 +351,25 @@
   margin: 0;
 }
 
-.footer p {
-  margin: 0;
-}
-
 .projectList {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
 .project {
   list-style: none;
+  min-width: 0;
 }
 
 .projectName {
-  font-size: 1.45rem;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
   margin: 0 0 1rem;
 }
 
@@ -359,13 +389,15 @@
 @media (min-width: 64rem) {
   .projectMeta {
     max-width: none;
+    grid-template-columns: 1.15fr 0.85fr 1.3fr;
   }
 }
 
 .projectMeta dt {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 0.25rem;
@@ -377,9 +409,10 @@
 }
 
 .stackLabel {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
   color: var(--muted);
   margin: 0 0 0.5rem;
@@ -527,7 +560,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 @media (min-width: 64rem) {
@@ -571,7 +604,13 @@
   transition: transform 0.2s ease;
 }
 
-.contactCardLink:hover {
+@media (hover: hover) {
+  .contactCardLink:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.contactCardLink:focus-visible {
   transform: translateY(-3px);
 }
 
@@ -686,6 +725,13 @@
 .formField :global(.lg-select) {
   width: 100%;
   max-width: none;
+  min-height: 44px;
+}
+
+/* Glisse's field hairline is near-invisible (6% black); give fields a real
+   boundary at >=3:1 against the dialog surface in both schemes. */
+.contactForm {
+  --lg-field-outline: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.45));
 }
 
 .fieldHint {
@@ -703,7 +749,7 @@
   font-weight: 400;
   color: var(--ink);
   background: var(--lg-glass, var(--surface));
-  border: 1px solid var(--line);
+  border: 1px solid light-dark(#86868b, #83838c);
   border-radius: var(--radius-control);
   padding: 0.6rem 0.75rem;
   resize: vertical;
@@ -712,7 +758,12 @@
 .modalFooter {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1rem;
+}
+
+.modalFooter :global(.lg-button) {
+  min-height: 44px;
 }
 
 .modalFooter .formStatus {
@@ -730,7 +781,7 @@
     display: flex;
     justify-content: center;
     position: fixed;
-    inset-inline: 0.75rem;
+    inset-inline: max(0.75rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     z-index: 60;
   }
@@ -744,7 +795,27 @@
     padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
   }
 
+  /* The footer sits outside <main>, so it needs the same clearance from the
+     fixed TabBar or its last row hides under the bar at max scroll. */
+  .footer {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   .toolbar :global(.lg-toolbar-group) {
+    display: none;
+  }
+}
+
+@media (max-width: 26.75rem) {
+  /* Three fixed 84px theme segments overflow narrow/foldable widths. */
+  .toolbar :global(.lg-segmented) {
+    --lg-tab-width: min(84px, calc((100dvw - 2rem) / 3));
+  }
+}
+
+@media (width < 18.75rem) {
+  /* Tab labels no longer fit their tabs; icons keep their accessible names. */
+  .tabBarWrap :global(.lg-tab-label) {
     display: none;
   }
 }

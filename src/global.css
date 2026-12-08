@@ -58,7 +58,7 @@ html {
   scroll-padding-top: calc(var(--header-height) + 1rem);
   overflow-x: hidden;
   overflow-x: clip;
-  scrollbar-color: light-dark(#86868b, #48484f) var(--bg);
+  scrollbar-color: light-dark(#86868b, #73737a) var(--bg);
 }
 
 body {
@@ -141,8 +141,15 @@ a[aria-disabled="true"] {
 }
 
 ::selection {
-  background: var(--accent);
+  /* --accent-fill, not --accent: white on #2997ff is only 3.02:1 in dark. */
+  background: var(--accent-fill);
   color: var(--on-accent);
+}
+
+/* Glisse's modal close is 40px; bring the icon-only target to 44px. */
+body .lg-sheet-close {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 img {
@@ -165,13 +172,14 @@ img {
 
 @media (max-width: 26.75rem) {
   :root {
-    --header-height: calc(5rem + env(safe-area-inset-top, 0px));
+    /* Wrapped toolbar: title row + 44px segmented control + gaps + padding. */
+    --header-height: calc(6rem + env(safe-area-inset-top, 0px));
   }
 }
 
 @media (width < 48rem) {
   html {
-    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
