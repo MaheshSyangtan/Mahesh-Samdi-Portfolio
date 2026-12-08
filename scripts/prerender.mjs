@@ -43,6 +43,12 @@ if (metadata.ogImage) {
     ? metadata.ogImage
     : `${siteUrl}${metadata.ogImage.startsWith("/") ? "" : "/"}${metadata.ogImage}`;
   headTags.push(`<meta property="og:image" content="${escapeHtml(ogImage)}" />`);
+  headTags.push('<meta name="twitter:card" content="summary_large_image" />');
+  headTags.push(`<meta name="twitter:title" content="${escapeHtml(metadata.title)}" />`);
+  headTags.push(
+    `<meta name="twitter:description" content="${escapeHtml(metadata.description)}" />`,
+  );
+  headTags.push(`<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`);
 }
 html = html.replace("</head>", `    ${headTags.join("\n    ")}\n  </head>`);
 
