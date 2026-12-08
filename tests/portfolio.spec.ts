@@ -206,18 +206,23 @@ test("liquid backdrop drifts and pauses from the footer toggle", async ({ page }
   expect(pausedLater).toBe(pausedAt);
 });
 
-test("backdrop reacts to pointer without blocking controls", async ({ page }) => {
+test("backdrop glint follows the cursor without blocking controls", async ({ page }) => {
   await page.goto("/");
-  const blob = page.locator("[data-liquid-backdrop] > span[data-blob]").first();
-  await page.mouse.move(380, 220);
-  await page.waitForTimeout(500);
-  const pushX = await blob.evaluate((el) => el.style.getPropertyValue("--push-x"));
-  expect(pushX).not.toBe("");
+  const glint = page.locator("[data-liquid-backdrop] > span").last();
+  await page.mouse.move(300, 250, { steps: 12 });
+  await expect
+    .poll(() => glint.evaluate((el) => el.style.transform), { timeout: 4000 })
+    .toMatch(/translate3d\(29\d\.\dpx, 24\d\.\dpx/);
+  const cursorX = await page.evaluate(() =>
+    document.documentElement.style.getPropertyValue("--cursor-x"),
+  );
+  expect(cursorX).not.toBe("");
 
-  // Press spawns a ripple on the decorative layer...
-  await page.mouse.move(640, 450);
+  // Pressing swells the glint...
   await page.mouse.down();
-  await expect(page.locator("[data-liquid-backdrop] > span[data-ripple]")).toHaveCount(1);
+  await page.waitForTimeout(400);
+  const pressed = await glint.evaluate((el) => el.style.transform);
+  expect(pressed).not.toContain("scale(1.000)");
   await page.mouse.up();
 
   // ...and controls still receive their clicks.

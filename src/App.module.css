@@ -20,11 +20,30 @@
    compositor-friendly, and off entirely under reduced motion. */
 .liquidBackdrop {
   position: fixed;
-  inset: 0;
+  inset: -3rem;
   overflow: hidden;
   z-index: -1;
   pointer-events: none;
   contain: strict;
+  isolation: isolate;
+}
+
+.cursorGlint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30rem;
+  height: 30rem;
+  margin: -15rem 0 0 -15rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side in oklab,
+    light-dark(rgb(147 197 255 / 0.38), rgb(147 197 255 / 0.32)),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  will-change: transform;
 }
 
 .liquidBlob {
@@ -100,60 +119,28 @@
 
 @keyframes liquidDriftA {
   from {
-    transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0) scale(var(--push-s, 1));
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    transform: translate3d(calc(9rem + var(--push-x, 0px)), calc(5rem + var(--push-y, 0px)), 0)
-      scale(calc(1.18 * var(--push-s, 1)));
+    transform: translate3d(9rem, 5rem, 0) scale(1.18);
   }
 }
 
 @keyframes liquidDriftB {
   from {
-    transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0)
-      scale(calc(1.12 * var(--push-s, 1)));
+    transform: translate3d(0, 0, 0) scale(1.12);
   }
   to {
-    transform: translate3d(calc(-7rem + var(--push-x, 0px)), calc(8rem + var(--push-y, 0px)), 0)
-      scale(calc(0.95 * var(--push-s, 1)));
+    transform: translate3d(-7rem, 8rem, 0) scale(0.95);
   }
 }
 
 @keyframes liquidDriftC {
   from {
-    transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0)
-      scale(calc(0.96 * var(--push-s, 1)));
+    transform: translate3d(0, 0, 0) scale(0.96);
   }
   to {
-    transform: translate3d(calc(6rem + var(--push-x, 0px)), calc(-4rem + var(--push-y, 0px)), 0)
-      scale(calc(1.14 * var(--push-s, 1)));
-  }
-}
-
-.liquidRipple {
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  border-radius: 50%;
-  border: 2px solid light-dark(rgb(0 102 204 / 0.5), rgb(102 179 255 / 0.55));
-  background: radial-gradient(
-    closest-side in oklab,
-    light-dark(rgb(0 102 204 / 0.26), rgb(41 151 255 / 0.3)),
-    transparent
-  );
-  opacity: 0;
-  pointer-events: none;
-}
-
-@keyframes liquidRipple {
-  0% {
-    transform: scale(0.25);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(6);
-    opacity: 0;
+    transform: translate3d(6rem, -4rem, 0) scale(1.14);
   }
 }
 
@@ -180,10 +167,6 @@
 
   .liquidBackdrop[data-paused="true"] .liquidBlob {
     animation-play-state: paused;
-  }
-
-  .liquidRipple {
-    animation: liquidRipple 0.9s ease-out forwards;
   }
 }
 
@@ -347,6 +330,26 @@
   padding: clamp(1.25rem, 2.5vw, 1.75rem);
   color: var(--ink);
   height: 100%;
+}
+
+/* Specular sheen that follows the cursor across the glass, like light
+   moving over Liquid Glass. Fixed attachment pins the gradient to
+   viewport coordinates, so --cursor-* stays in client pixels. */
+.glassCard::after,
+.heroGlass::after,
+.footerCard::after,
+.focusPanel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at var(--cursor-x, -600px) var(--cursor-y, -600px),
+    light-dark(rgb(0 102 204 / 0.15), rgb(255 255 255 / 0.12)),
+    transparent 45%
+  );
+  background-attachment: fixed;
 }
 
 .projectCard {
