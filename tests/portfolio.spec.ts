@@ -186,6 +186,26 @@ test("message modal composes an email through the form", async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
+test("liquid backdrop drifts and pauses from the footer toggle", async ({ page }) => {
+  await page.goto("/");
+  const blob = page.locator("[data-liquid-backdrop] > span").first();
+  await expect(blob).toBeAttached();
+  const before = await blob.evaluate((el) => getComputedStyle(el).transform);
+  await page.waitForTimeout(1200);
+  const during = await blob.evaluate((el) => getComputedStyle(el).transform);
+  expect(during).not.toBe(before);
+
+  const toggle = page.getByRole("button", { name: "Pause background motion" });
+  await toggle.scrollIntoViewIfNeeded();
+  await toggle.click();
+  await expect(page.getByRole("button", { name: "Play background motion" })).toBeVisible();
+  await expect(page.locator("[data-liquid-backdrop]")).toHaveAttribute("data-paused", "true");
+  const pausedAt = await blob.evaluate((el) => getComputedStyle(el).transform);
+  await page.waitForTimeout(900);
+  const pausedLater = await blob.evaluate((el) => getComputedStyle(el).transform);
+  expect(pausedLater).toBe(pausedAt);
+});
+
 test("message draft survives modal close and reopen", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Send a message" }).click();

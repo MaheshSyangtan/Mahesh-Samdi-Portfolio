@@ -65,4 +65,5 @@ Rollback: rebuild the previous commit and run `bun run deploy` again, or roll ba
 - React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
 - Prerendering uses a small custom script (`scripts/prerender.mjs`) with `react-dom/server` instead of an SSG dependency.
 - Versions are pinned exactly in `package.json`. Bump them deliberately, rerun all checks, and commit the lockfile update.
+- Ambient backdrop: five gradient fields drift behind the glass (transform-only, 26–38s cycles), opt-in under `prefers-reduced-motion: no-preference`, pausable from the footer toggle. The static `body` gradients in `src/global.css` remain as the reduced-motion fallback.
 - Bundle tradeoff accepted: Glisse ships one JS and one CSS file with every component (`sideEffects` includes the entry), so the build is ~446 KB JS / ~84 KB CSS raw with known unused bytes. Lighthouse performance varies by run (77–94 locally). Revisit only if field Core Web Vitals are poor; per-component imports do not exist upstream.

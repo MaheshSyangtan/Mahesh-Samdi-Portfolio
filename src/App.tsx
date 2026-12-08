@@ -493,6 +493,7 @@ export default function App() {
   const [draftMessage, setDraftMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
+  const [backdropPaused, setBackdropPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("top");
 
   useEffect(() => {
@@ -547,6 +548,18 @@ export default function App() {
 
   return (
     <>
+      <div
+        className={styles.liquidBackdrop}
+        data-liquid-backdrop=""
+        data-paused={backdropPaused || undefined}
+        aria-hidden="true"
+      >
+        <span className={`${styles.liquidBlob} ${styles.blobBlue}`} />
+        <span className={`${styles.liquidBlob} ${styles.blobOrange}`} />
+        <span className={`${styles.liquidBlob} ${styles.blobPurple}`} />
+        <span className={`${styles.liquidBlob} ${styles.blobPink}`} />
+        <span className={`${styles.liquidBlob} ${styles.blobGreen}`} />
+      </div>
       <a className={styles.skipLink} href="#content">
         Skip to main content
       </a>
@@ -933,6 +946,13 @@ export default function App() {
             <div className={styles.footerBottom}>
               <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
               <p>Built with React, Vite, and Glisse.</p>
+              <Button
+                size="lg"
+                className={styles.motionToggle}
+                onClick={() => setBackdropPaused((paused) => !paused)}
+              >
+                {backdropPaused ? "Play background motion" : "Pause background motion"}
+              </Button>
               <a
                 href="#top"
                 className={styles.backTop}
