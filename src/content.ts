@@ -195,7 +195,7 @@ export const education: EducationItem[] = [
     period: "Nov 2025 – Present",
     location: "Kathmandu, Nepal",
     summary:
-      "Currently studying Computer Science and Network Technology, focused on systems security, network architecture, web technologies, and security practices.",
+      "Currently studying Computer Science and Network Technology, focused on systems security, network architecture, web technologies, security practices, and cyber laws.",
   },
   {
     title: "Higher Secondary Education (+2 Science)",
