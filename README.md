@@ -36,11 +36,11 @@ All personal facts live in `src/content.ts`. The current content was filtered fr
 
 Project entries accept an optional `image` with `src`, optional `srcSet`/`sizes`, `width`, `height`, and `alt`. No project images exist yet, so none are rendered.
 
-The production URL is `siteUrl` in `src/content.ts`, currently assumed to be `https://maheshsyangtan.com.np`. Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` is still empty.
+The production URL is `siteUrl` in `src/content.ts`, currently `https://mahesh-portfolio-4rt.pages.dev` (the plain `mahesh-portfolio.pages.dev` subdomain belongs to a different project). Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` is still empty.
 
 ## Deployment
 
-The site is deployed to Cloudflare Pages with Wrangler as project `mahesh-portfolio` (production branch `main`), live at https://mahesh-portfolio.pages.dev. To deploy the current `main`:
+The site is deployed to Cloudflare Pages with Wrangler as project `mahesh-portfolio` (production branch `main`), live at https://mahesh-portfolio-4rt.pages.dev. To deploy the current `main`:
 
 ```sh
 bun run deploy
