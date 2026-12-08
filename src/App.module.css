@@ -100,28 +100,60 @@
 
 @keyframes liquidDriftA {
   from {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0) scale(var(--push-s, 1));
   }
   to {
-    transform: translate3d(9rem, 5rem, 0) scale(1.18);
+    transform: translate3d(calc(9rem + var(--push-x, 0px)), calc(5rem + var(--push-y, 0px)), 0)
+      scale(calc(1.18 * var(--push-s, 1)));
   }
 }
 
 @keyframes liquidDriftB {
   from {
-    transform: translate3d(0, 0, 0) scale(1.12);
+    transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0)
+      scale(calc(1.12 * var(--push-s, 1)));
   }
   to {
-    transform: translate3d(-7rem, 8rem, 0) scale(0.95);
+    transform: translate3d(calc(-7rem + var(--push-x, 0px)), calc(8rem + var(--push-y, 0px)), 0)
+      scale(calc(0.95 * var(--push-s, 1)));
   }
 }
 
 @keyframes liquidDriftC {
   from {
-    transform: translate3d(0, 0, 0) scale(0.96);
+    transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0)
+      scale(calc(0.96 * var(--push-s, 1)));
   }
   to {
-    transform: translate3d(6rem, -4rem, 0) scale(1.14);
+    transform: translate3d(calc(6rem + var(--push-x, 0px)), calc(-4rem + var(--push-y, 0px)), 0)
+      scale(calc(1.14 * var(--push-s, 1)));
+  }
+}
+
+.liquidRipple {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 2px solid light-dark(rgb(0 102 204 / 0.5), rgb(102 179 255 / 0.55));
+  background: radial-gradient(
+    closest-side in oklab,
+    light-dark(rgb(0 102 204 / 0.26), rgb(41 151 255 / 0.3)),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes liquidRipple {
+  0% {
+    transform: scale(0.25);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(6);
+    opacity: 0;
   }
 }
 
@@ -148,6 +180,10 @@
 
   .liquidBackdrop[data-paused="true"] .liquidBlob {
     animation-play-state: paused;
+  }
+
+  .liquidRipple {
+    animation: liquidRipple 0.9s ease-out forwards;
   }
 }
 

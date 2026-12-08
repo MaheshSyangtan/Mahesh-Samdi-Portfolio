@@ -9,7 +9,7 @@ import {
   Toolbar,
   ToolbarTitle,
 } from "glisse";
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
   bio,
@@ -494,6 +494,7 @@ export default function App() {
   const [submitted, setSubmitted] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [backdropPaused, setBackdropPaused] = useState(false);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState("top");
 
   useEffect(() => {
@@ -514,6 +515,157 @@ export default function App() {
     }
     return () => observer.disconnect();
   }, []);
+
+  // Pointer-reactive liquid backdrop. Passive listeners only: no
+  // preventDefault, no capture, and the layer is pointer-events none, so
+  // clicks, taps, and scroll gestures reach controls untouched. Blobs
+  // ease away from the pointer (more while pressed or dragging) via the
+  // --push-* custom properties consumed by the drift keyframes.
+  useEffect(() => {
+    if (backdropPaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const backdrop = backdropRef.current;
+    if (!backdrop) return;
+    const blobs = [...backdrop.querySelectorAll<HTMLElement>("[data-blob]")];
+    if (blobs.length === 0) return;
+
+    const centers = blobs.map((blob) => ({
+      x: blob.offsetLeft + blob.offsetWidth / 2,
+      y: blob.offsetTop + blob.offsetHeight / 2,
+    }));
+    const onResize = () => {
+      blobs.forEach((blob, i) => {
+        centers[i] = {
+          x: blob.offsetLeft + blob.offsetWidth / 2,
+          y: blob.offsetTop + blob.offsetHeight / 2,
+        };
+      });
+    };
+
+    const pointer = {
+      x: 0,
+      y: 0,
+      lastX: 0,
+      lastY: 0,
+      lastT: 0,
+      vx: 0,
+      vy: 0,
+      down: false,
+      active: false,
+      seenAt: 0,
+    };
+    const current = blobs.map(() => ({ x: 0, y: 0, s: 1 }));
+    let raf = 0;
+
+    const loop = () => {
+      const now = performance.now();
+      if (pointer.active && now - pointer.seenAt > 2500) pointer.active = false;
+      const speed = Math.hypot(pointer.vx, pointer.vy);
+      const dragging = pointer.down || speed > 60;
+      let settled = true;
+      blobs.forEach((blob, i) => {
+        let targetX = 0;
+        let targetY = 0;
+        let targetS = 1;
+        if (pointer.active) {
+          const dx = centers[i].x - pointer.x;
+          const dy = centers[i].y - pointer.y;
+          const dist = Math.hypot(dx, dy) + 1;
+          const influence = Math.max(0, 1 - dist / 460);
+          const strength = influence * influence;
+          const push =
+            strength * (pointer.down ? 54 : 26) +
+            strength * Math.min(speed / 1200, 1) * (dragging ? 22 : 0);
+          targetX = (dx / dist) * push;
+          targetY = (dy / dist) * push;
+          targetS = 1 + strength * (pointer.down ? 0.16 : 0.07);
+        }
+        const cur = current[i];
+        cur.x += (targetX - cur.x) * 0.16;
+        cur.y += (targetY - cur.y) * 0.16;
+        cur.s += (targetS - cur.s) * 0.16;
+        if (
+          Math.abs(targetX - cur.x) > 0.05 ||
+          Math.abs(targetY - cur.y) > 0.05 ||
+          Math.abs(targetS - cur.s) > 0.001
+        ) {
+          settled = false;
+        }
+        blob.style.setProperty("--push-x", `${cur.x.toFixed(1)}px`);
+        blob.style.setProperty("--push-y", `${cur.y.toFixed(1)}px`);
+        blob.style.setProperty("--push-s", cur.s.toFixed(3));
+      });
+      pointer.vx *= 0.82;
+      pointer.vy *= 0.82;
+      if (!settled || pointer.active || pointer.down) {
+        raf = requestAnimationFrame(loop);
+      } else {
+        raf = 0;
+      }
+    };
+    const start = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    const track = (event: PointerEvent) => {
+      const now = performance.now();
+      if (pointer.lastT > 0) {
+        const dt = Math.max(now - pointer.lastT, 1) / 1000;
+        pointer.vx = (event.clientX - pointer.lastX) / dt;
+        pointer.vy = (event.clientY - pointer.lastY) / dt;
+      }
+      pointer.lastX = event.clientX;
+      pointer.lastY = event.clientY;
+      pointer.lastT = now;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.active = true;
+      pointer.seenAt = now;
+      start();
+    };
+
+    const spawnRipple = (clientX: number, clientY: number) => {
+      const ripples = backdrop.querySelectorAll(`.${styles.liquidRipple}`);
+      if (ripples.length >= 6) ripples[0]?.remove();
+      const ripple = document.createElement("span");
+      ripple.className = styles.liquidRipple;
+      ripple.dataset.ripple = "";
+      ripple.style.left = `${clientX}px`;
+      ripple.style.top = `${clientY}px`;
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+      backdrop.append(ripple);
+      window.setTimeout(() => ripple.remove(), 1100);
+    };
+
+    const onDown = (event: PointerEvent) => {
+      pointer.down = true;
+      track(event);
+      spawnRipple(event.clientX, event.clientY);
+    };
+    const onUp = () => {
+      pointer.down = false;
+      start();
+    };
+    const onCancel = () => {
+      pointer.down = false;
+      pointer.active = false;
+      start();
+    };
+
+    window.addEventListener("pointermove", track, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("resize", onResize);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [backdropPaused]);
 
   const copyText = async (text: string, label: string) => {
     try {
@@ -549,16 +701,17 @@ export default function App() {
   return (
     <>
       <div
+        ref={backdropRef}
         className={styles.liquidBackdrop}
         data-liquid-backdrop=""
         data-paused={backdropPaused || undefined}
         aria-hidden="true"
       >
-        <span className={`${styles.liquidBlob} ${styles.blobBlue}`} />
-        <span className={`${styles.liquidBlob} ${styles.blobOrange}`} />
-        <span className={`${styles.liquidBlob} ${styles.blobPurple}`} />
-        <span className={`${styles.liquidBlob} ${styles.blobPink}`} />
-        <span className={`${styles.liquidBlob} ${styles.blobGreen}`} />
+        <span className={`${styles.liquidBlob} ${styles.blobBlue}`} data-blob="" />
+        <span className={`${styles.liquidBlob} ${styles.blobOrange}`} data-blob="" />
+        <span className={`${styles.liquidBlob} ${styles.blobPurple}`} data-blob="" />
+        <span className={`${styles.liquidBlob} ${styles.blobPink}`} data-blob="" />
+        <span className={`${styles.liquidBlob} ${styles.blobGreen}`} data-blob="" />
       </div>
       <a className={styles.skipLink} href="#content">
         Skip to main content

@@ -206,6 +206,25 @@ test("liquid backdrop drifts and pauses from the footer toggle", async ({ page }
   expect(pausedLater).toBe(pausedAt);
 });
 
+test("backdrop reacts to pointer without blocking controls", async ({ page }) => {
+  await page.goto("/");
+  const blob = page.locator("[data-liquid-backdrop] > span[data-blob]").first();
+  await page.mouse.move(380, 220);
+  await page.waitForTimeout(500);
+  const pushX = await blob.evaluate((el) => el.style.getPropertyValue("--push-x"));
+  expect(pushX).not.toBe("");
+
+  // Press spawns a ripple on the decorative layer...
+  await page.mouse.move(640, 450);
+  await page.mouse.down();
+  await expect(page.locator("[data-liquid-backdrop] > span[data-ripple]")).toHaveCount(1);
+  await page.mouse.up();
+
+  // ...and controls still receive their clicks.
+  await page.getByRole("button", { name: "Send a message" }).click();
+  await expect(page.getByRole("dialog", { name: "Send a message" })).toBeVisible();
+});
+
 test("message draft survives modal close and reopen", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Send a message" }).click();
