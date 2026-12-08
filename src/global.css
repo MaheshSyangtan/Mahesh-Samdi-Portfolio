@@ -13,18 +13,40 @@
   --accent-fill: #0066cc;
   --on-accent: light-dark(#ffffff, #ffffff);
   --line: light-dark(#d9d9de, #2e2e36);
-  /* Measured header bottom: 12px top padding + 52px toolbar group. */
-  --header-height: calc(4rem + env(safe-area-inset-top, 0px));
+  /* Header bottom incl. top padding; stepped again at 40rem / 64rem below. */
+  --header-height: calc(3.5rem + env(safe-area-inset-top, 0px));
   --radius-sm: 0.5rem;
   --radius-media: 0.75rem;
   --radius-card: 1.25rem;
   --radius-panel: 1.5rem;
   --radius-control: 1rem;
-  /* One spacing scale for grid gaps down the page. */
-  --space-md: 1rem;
-  --space-lg: 1.25rem;
-  --space-xl: 1.5rem;
-  --space-2xl: 2rem;
+  /* Spacing scale: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 / 64 / 96px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  /* Layout tokens, stepped at 40rem (640px) / 64rem (1024px) / 90rem (1440px). */
+  --page-pad: var(--space-4);
+  --section-pad: var(--space-12);
+  --heading-gap: var(--space-2);
+  --card-pad: var(--space-4);
+  --grid-gap: var(--space-4);
+  --btn-h: 3rem;
+  --input-h: 3rem;
+  /* Type scale, fluid between the 320 / 640 / 1024 / 1440 steps. */
+  --text-display: clamp(2.25rem, 1.8rem + 2.4vw, 4rem);
+  --text-h1: clamp(1.75rem, 1.55rem + 1.4vw, 3rem);
+  --text-h2: clamp(1.5rem, 1.35rem + 1vw, 2.25rem);
+  --text-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.75rem;
 
   /* Apple system type: SF Pro on Apple devices via -apple-system,
      Segoe UI on Windows. No webfont is bundled (SF is Apple-licensed). */
@@ -106,9 +128,8 @@ body {
     var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  /* Apple body range: 17px/1.47 at phone widths, easing to 18px on desktop. */
-  font-size: clamp(1rem, 0.98rem + 0.35vw, 1.125rem);
-  line-height: 1.47;
+  font-size: var(--text-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   accent-color: var(--accent);
@@ -120,13 +141,13 @@ h3,
 h4 {
   font-family: var(--font-sans);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 p {
-  max-width: 65ch;
+  max-width: 70ch;
   text-wrap: pretty;
 }
 
@@ -174,6 +195,32 @@ body .lg-modal-card.lg-dialog-card.lg-glass {
   max-height: calc(100dvh - 2rem);
 }
 
+/* Phones: bottom sheet. Tablet 560px, laptop and up 640px. */
+@media (width < 40rem) {
+  body .lg-dialog.lg-modal {
+    align-items: end;
+  }
+
+  body .lg-modal-card.lg-dialog-card.lg-glass {
+    width: 100%;
+    max-height: calc(100dvh - var(--space-12));
+    border-radius: var(--space-6) var(--space-6) 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (width >= 40rem) {
+  body .lg-modal {
+    --lg-modal-width: 35rem;
+  }
+}
+
+@media (width >= 64rem) {
+  body .lg-modal {
+    --lg-modal-width: 40rem;
+  }
+}
+
 img {
   max-width: 100%;
   height: auto;
@@ -199,9 +246,53 @@ img {
   }
 }
 
-@media (width < 48rem) {
+@media (width < 64rem) {
   html {
-    scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Tablet (640px+): wider page padding, 64px navbar, roomier sections. */
+@media (min-width: 40rem) {
+  :root {
+    --page-pad: var(--space-6);
+    --section-pad: var(--space-16);
+    --heading-gap: var(--space-3);
+    --card-pad: var(--space-5);
+    --btn-h: 2.75rem;
+    --input-h: 2.75rem;
+    --header-height: calc(4rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Laptop (1024px+): 1200px container, 72px navbar, 24px grid gaps. */
+@media (min-width: 64rem) {
+  :root {
+    --page-pad: var(--space-8);
+    --section-pad: var(--space-24);
+    --heading-gap: var(--space-4);
+    --card-pad: var(--space-6);
+    --grid-gap: var(--space-6);
+    --container-max: 75rem;
+    --btn-h: 2.5rem;
+    --input-h: 2.5rem;
+    --header-height: calc(4.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Desktop (1440px+): 1320px container, 48px page padding. */
+@media (min-width: 90rem) {
+  :root {
+    --page-pad: var(--space-12);
+    --container-max: 82.5rem;
+  }
+}
+
+/* Touchscreens keep the 44px floor even where the fine-pointer height is 40px. */
+@media (min-width: 64rem) and (pointer: coarse) {
+  :root {
+    --btn-h: 2.75rem;
+    --input-h: 2.75rem;
   }
 }
 

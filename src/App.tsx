@@ -615,11 +615,13 @@ export default function App() {
             aria-labelledby="hero-heading"
           >
             <Glass className={styles.heroGlass}>
-              <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
-                {site.name}
-              </h1>
-              <p className={styles.heroRole}>{site.role}</p>
-              <p className={styles.availability}>{site.availability}</p>
+              <div className={styles.heroLead}>
+                <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
+                  {site.name}
+                </h1>
+                <p className={styles.heroRole}>{site.role}</p>
+                <p className={styles.availability}>{site.availability}</p>
+              </div>
               <p className={styles.heroIntro}>{heroIntro}</p>
             </Glass>
             <div className={styles.heroCta}>
