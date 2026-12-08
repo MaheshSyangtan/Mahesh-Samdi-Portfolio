@@ -1,7 +1,7 @@
 import { SegmentedControl, Toolbar, ToolbarTitle } from "glisse";
 import { useSyncExternalStore } from "react";
 import styles from "./App.module.css";
-import { heroIntro, projects, site } from "./content.ts";
+import { bio, focusAreas, heroIntro, projects, site, skillGroups } from "./content.ts";
 
 type ThemePreference = "system" | "light" | "dark";
 
@@ -213,7 +213,37 @@ export default function App() {
             <h2 id="about-heading" className={styles.sectionTitle}>
               About
             </h2>
-            <TodoNote>TODO: add your bio and skills in src/content.ts.</TodoNote>
+            {bio.map((paragraph) => (
+              <p key={paragraph} className={styles.bioParagraph}>
+                {paragraph}
+              </p>
+            ))}
+            <ul className={styles.focusList} aria-label="Focus areas">
+              {focusAreas.map((area) => (
+                <li key={area}>{area}</li>
+              ))}
+            </ul>
+            <div className={styles.skillGrid}>
+              {skillGroups.map((group) => (
+                <section
+                  key={group.title}
+                  aria-labelledby={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
+                >
+                  <h3
+                    id={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
+                    className={styles.skillTitle}
+                  >
+                    {group.title}
+                  </h3>
+                  <p className={styles.skillSummary}>{group.summary}</p>
+                  <ul className={styles.skillList}>
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           </section>
 
           <section id="experience" className={styles.section} aria-labelledby="experience-heading">
