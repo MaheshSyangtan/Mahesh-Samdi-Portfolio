@@ -192,7 +192,7 @@ export const education: EducationItem[] = [
   {
     title: "BCS.CS.NT (Computer Science and Network Technology)",
     organisation: "Lincoln International College",
-    period: "2024 – Present",
+    period: "Nov 2025 – Present",
     location: "Kathmandu, Nepal",
     summary:
       "Currently studying Computer Science and Network Technology, focused on systems security, network architecture, web technologies, and security practices.",
