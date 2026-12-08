@@ -8,18 +8,27 @@
   --muted: light-dark(#515154, #a1a1a6);
   --accent: light-dark(#0066cc, #2997ff);
   --accent-strong: light-dark(#004a99, #66b3ff);
+  /* Filled controls need white text at 4.5:1 in both schemes; #0066cc
+     gives 5.57:1 where the dark text accent #2997ff only gives 3.02:1. */
+  --accent-fill: #0066cc;
   --on-accent: light-dark(#ffffff, #ffffff);
   --line: light-dark(#d9d9de, #2e2e36);
-  --header-height: 4.75rem;
+  --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
+  --radius-sm: 0.5rem;
+  --radius-media: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.5rem;
+  --radius-control: 1rem;
 
   --font-serif: "Iowan Old Style", Palatino, Georgia, serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Glisse: accent for filled controls, readable foreground on glass. */
-  --lg-fill: var(--accent);
+  --lg-fill: var(--accent-fill);
+  --lg-ring: light-dark(#004a99, #ffffff);
   --lg-foreground: var(--ink);
   --lg-blur: 22px;
-  --lg-glass: light-dark(rgb(255 255 255 / 0.52), rgb(38 38 46 / 0.48));
+  --lg-glass: light-dark(rgb(255 255 255 / 0.65), rgb(38 38 46 / 0.58));
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -46,6 +55,9 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-color: light-dark(#86868b, #48484f) var(--bg);
 }
 
@@ -90,7 +102,8 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-serif);
   font-weight: 600;
   line-height: 1.15;
@@ -99,6 +112,7 @@ h3 {
 
 p {
   max-width: 65ch;
+  text-wrap: pretty;
 }
 
 a {
@@ -121,7 +135,7 @@ a[aria-disabled="true"] {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--lg-ring);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -149,9 +163,15 @@ img {
   border: 0;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 26.75rem) {
   :root {
-    --header-height: 7.25rem;
+    --header-height: calc(5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+@media (width < 48rem) {
+  html {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
