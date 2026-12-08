@@ -9,7 +9,7 @@ import {
   Toolbar,
   ToolbarTitle,
 } from "glisse";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
   bio,
@@ -493,9 +493,6 @@ export default function App() {
   const [draftMessage, setDraftMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
-  const [backdropPaused, setBackdropPaused] = useState(false);
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const glintRef = useRef<HTMLSpanElement>(null);
   const [activeTab, setActiveTab] = useState("top");
 
   useEffect(() => {
@@ -516,84 +513,6 @@ export default function App() {
     }
     return () => observer.disconnect();
   }, []);
-
-  // Cursor-reactive liquid backdrop. The pointer drives one soft glint
-  // that trails the cursor, a slight parallax shift of the whole field,
-  // and the --cursor-* variables behind the glass card sheen. Passive
-  // listeners only, layer is pointer-events none: clicks, taps, and
-  // scroll reach controls untouched.
-  useEffect(() => {
-    if (backdropPaused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const backdrop = backdropRef.current;
-    const glint = glintRef.current;
-    if (!backdrop || !glint) return;
-    const root = document.documentElement;
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let x = targetX;
-    let y = targetY;
-    let scale = 1;
-    let scaleTarget = 1;
-    let down = false;
-    let seenAt = 0;
-    let raf = 0;
-
-    const loop = () => {
-      x += (targetX - x) * 0.14;
-      y += (targetY - y) * 0.14;
-      scale += (scaleTarget - scale) * 0.18;
-      glint.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-      root.style.setProperty("--cursor-x", `${x.toFixed(1)}px`);
-      root.style.setProperty("--cursor-y", `${y.toFixed(1)}px`);
-      const driftX = (0.5 - x / window.innerWidth) * 36;
-      const driftY = (0.5 - y / window.innerHeight) * 24;
-      backdrop.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
-      const settled =
-        Math.abs(targetX - x) < 0.5 &&
-        Math.abs(targetY - y) < 0.5 &&
-        Math.abs(scaleTarget - scale) < 0.002;
-      if (!settled || down || performance.now() - seenAt < 2000) {
-        raf = requestAnimationFrame(loop);
-      } else {
-        raf = 0;
-      }
-    };
-    const start = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    const track = (event: PointerEvent) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-      seenAt = performance.now();
-      glint.style.opacity = "1";
-      start();
-    };
-    const onDown = (event: PointerEvent) => {
-      down = true;
-      scaleTarget = 1.3;
-      track(event);
-    };
-    const onUp = () => {
-      down = false;
-      scaleTarget = 1;
-      start();
-    };
-
-    window.addEventListener("pointermove", track, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
-    window.addEventListener("pointerup", onUp, { passive: true });
-    window.addEventListener("pointercancel", onUp, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", track);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-      if (raf) cancelAnimationFrame(raf);
-      glint.style.opacity = "";
-      backdrop.style.transform = "";
-    };
-  }, [backdropPaused]);
 
   const copyText = async (text: string, label: string) => {
     try {
@@ -623,24 +542,23 @@ export default function App() {
     setMessageStatus(
       `Opening your email app with this message ready to send. If nothing opens, email ${contact.email} directly.`,
     );
-    window.location.href = href;
+    // The Compose button disables on submit; keep focus on the status instead
+    // of dropping it to <body>. Defer the mailto jump a beat so the status
+    // renders (and is announced) before the email app takes focus.
+    document.getElementById("message-status")?.focus({ preventScroll: true });
+    window.setTimeout(() => {
+      window.location.href = href;
+    }, 350);
   };
 
   return (
     <>
-      <div
-        ref={backdropRef}
-        className={styles.liquidBackdrop}
-        data-liquid-backdrop=""
-        data-paused={backdropPaused || undefined}
-        aria-hidden="true"
-      >
+      <div className={styles.liquidBackdrop} data-liquid-backdrop="" aria-hidden="true">
         <span className={`${styles.liquidBlob} ${styles.blobBlue}`} />
         <span className={`${styles.liquidBlob} ${styles.blobOrange}`} />
         <span className={`${styles.liquidBlob} ${styles.blobPurple}`} />
         <span className={`${styles.liquidBlob} ${styles.blobPink}`} />
         <span className={`${styles.liquidBlob} ${styles.blobGreen}`} />
-        <span ref={glintRef} className={styles.cursorGlint} />
       </div>
       <a className={styles.skipLink} href="#content">
         Skip to main content
@@ -1028,13 +946,6 @@ export default function App() {
             <div className={styles.footerBottom}>
               <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
               <p>Built with React, Vite, and Glisse.</p>
-              <Button
-                size="lg"
-                className={styles.motionToggle}
-                onClick={() => setBackdropPaused((paused) => !paused)}
-              >
-                {backdropPaused ? "Play background motion" : "Pause background motion"}
-              </Button>
               <a
                 href="#top"
                 className={styles.backTop}

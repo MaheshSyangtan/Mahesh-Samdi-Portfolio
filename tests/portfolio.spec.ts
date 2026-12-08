@@ -200,62 +200,18 @@ test("message modal composes an email through the form", async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
-test("liquid backdrop drifts and pauses from the footer toggle", async ({ page }) => {
+test("backdrop is static with no cursor effect", async ({ page }) => {
   await page.goto("/");
   const blob = page.locator("[data-liquid-backdrop] > span").first();
   await expect(blob).toBeAttached();
-  const before = await blob.evaluate((el) => getComputedStyle(el).transform);
-  await page.waitForTimeout(1200);
-  const during = await blob.evaluate((el) => getComputedStyle(el).transform);
-  expect(during).not.toBe(before);
-
-  const toggle = page.getByRole("button", { name: "Pause background motion" });
-  await toggle.scrollIntoViewIfNeeded();
-  await toggle.click();
-  await expect(page.getByRole("button", { name: "Play background motion" })).toBeVisible();
-  await expect(page.locator("[data-liquid-backdrop]")).toHaveAttribute("data-paused", "true");
-  // The pause lands on the next animation-timeline flush, which can lag
-  // under parallel test load. Sample until two reads agree, then verify
-  // the value stays frozen.
-  let pausedAt = await blob.evaluate((el) => getComputedStyle(el).transform);
-  await expect
-    .poll(
-      async () => {
-        const next = await blob.evaluate((el) => getComputedStyle(el).transform);
-        const stable = next === pausedAt;
-        pausedAt = next;
-        return stable;
-      },
-      { timeout: 5000 },
-    )
-    .toBe(true);
-  await page.waitForTimeout(900);
-  const pausedLater = await blob.evaluate((el) => getComputedStyle(el).transform);
-  expect(pausedLater).toBe(pausedAt);
-});
-
-test("backdrop glint follows the cursor without blocking controls", async ({ page }) => {
-  await page.goto("/");
-  const glint = page.locator("[data-liquid-backdrop] > span").last();
+  const animation = await blob.evaluate((el) => getComputedStyle(el).animationName);
+  expect(animation).toBe("none");
+  // The cursor glint and its follow-the-pointer loop were removed.
   await page.mouse.move(300, 250, { steps: 12 });
-  await expect
-    .poll(() => glint.evaluate((el) => el.style.transform), { timeout: 4000 })
-    .toMatch(/translate3d\(29\d\.\dpx, 24\d\.\dpx/);
-  const cursorX = await page.evaluate(() =>
-    document.documentElement.style.getPropertyValue("--cursor-x"),
-  );
-  expect(cursorX).not.toBe("");
-
-  // Pressing swells the glint...
-  await page.mouse.down();
-  await page.waitForTimeout(400);
-  const pressed = await glint.evaluate((el) => el.style.transform);
-  expect(pressed).not.toContain("scale(1.000)");
-  await page.mouse.up();
-
-  // ...and controls still receive their clicks.
-  await page.getByRole("button", { name: "Send a message" }).click();
-  await expect(page.getByRole("dialog", { name: "Send a message" })).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(
+    await page.evaluate(() => document.documentElement.style.getPropertyValue("--cursor-x")),
+  ).toBe("");
 });
 
 test("message draft survives modal close and reopen", async ({ page }) => {
