@@ -1,14 +1,15 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#faf8f2, #141412);
-  --surface: light-dark(#ffffff, #1d1d1a);
-  --ink: light-dark(#171713, #f2f1ea);
-  --muted: light-dark(#4f4d45, #bdbab0);
-  --accent: light-dark(#0b6b4f, #7fd1ae);
-  --accent-strong: light-dark(#084e39, #a5e3c8);
-  --on-accent: light-dark(#ffffff, #12241b);
-  --line: light-dark(#ddd8cb, #37362f);
+  /* Apple-style neutrals: system grey background, near-black ink, system blue accent. */
+  --bg: light-dark(#f5f5f7, #0a0a0f);
+  --surface: light-dark(#ffffff, #1c1c22);
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --muted: light-dark(#515154, #a1a1a6);
+  --accent: light-dark(#0066cc, #2997ff);
+  --accent-strong: light-dark(#004a99, #66b3ff);
+  --on-accent: light-dark(#ffffff, #ffffff);
+  --line: light-dark(#d9d9de, #2e2e36);
   --header-height: 4.75rem;
 
   --font-serif: "Iowan Old Style", Palatino, Georgia, serif;
@@ -18,7 +19,7 @@
   --lg-fill: var(--accent);
   --lg-foreground: var(--ink);
   --lg-blur: 22px;
-  --lg-glass: light-dark(rgb(255 255 255 / 0.52), rgb(58 58 52 / 0.42));
+  --lg-glass: light-dark(rgb(255 255 255 / 0.52), rgb(38 38 46 / 0.48));
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -45,28 +46,39 @@
 
 html {
   scroll-behavior: smooth;
-  scrollbar-color: light-dark(#8a877c, #55544c) var(--bg);
+  scrollbar-color: light-dark(#86868b, #48484f) var(--bg);
 }
 
 body {
   margin: 0;
-  /* Continuous colour washes down the page so Glass panels everywhere have
-     a colourful backdrop to frost and bend, not just the hero. */
+  /* Apple-style wallpaper: a smooth aurora mesh of colour fields spread
+     down the page, so Glass panels everywhere frost and bend real colour
+     the way Liquid Glass demos do on macOS and iOS. */
   background:
     radial-gradient(
-      60rem 34rem at 85% -5%,
-      light-dark(rgb(11 107 79 / 0.2), rgb(127 209 174 / 0.16)),
-      transparent 60%
+      55rem 32rem at 85% -5%,
+      light-dark(rgb(255 159 10 / 0.5), rgb(255 117 0 / 0.45)),
+      transparent 65%
     ),
     radial-gradient(
-      55rem 32rem at -10% 38%,
-      light-dark(rgb(217 164 65 / 0.16), rgb(217 164 65 / 0.1)),
-      transparent 60%
+      50rem 30rem at -10% 22%,
+      light-dark(rgb(64 156 255 / 0.5), rgb(0 113 255 / 0.5)),
+      transparent 65%
     ),
     radial-gradient(
-      60rem 34rem at 90% 78%,
-      light-dark(rgb(11 107 79 / 0.17), rgb(127 209 174 / 0.13)),
-      transparent 60%
+      55rem 34rem at 95% 45%,
+      light-dark(rgb(191 90 242 / 0.38), rgb(147 51 234 / 0.45)),
+      transparent 65%
+    ),
+    radial-gradient(
+      50rem 30rem at 0% 68%,
+      light-dark(rgb(255 55 95 / 0.32), rgb(255 45 85 / 0.38)),
+      transparent 65%
+    ),
+    radial-gradient(
+      55rem 32rem at 88% 92%,
+      light-dark(rgb(48 209 88 / 0.38), rgb(0 200 120 / 0.35)),
+      transparent 65%
     ),
     var(--bg);
   color: var(--ink);

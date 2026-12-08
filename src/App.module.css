@@ -53,18 +53,29 @@
   inset-inline: calc(50% - 50vw);
   bottom: 0;
   z-index: -1;
+  /* Apple aurora behind the hero and header: blue, purple, and orange
+     fields over the system grey, fading into the page wallpaper. */
   background:
     radial-gradient(
-      55rem 28rem at 12% -10%,
-      light-dark(rgb(11 107 79 / 0.38), rgb(127 209 174 / 0.26)),
+      48rem 26rem at 8% -10%,
+      light-dark(rgb(64 156 255 / 0.55), rgb(0 113 255 / 0.5)),
       transparent 62%
     ),
     radial-gradient(
-      42rem 26rem at 92% 0%,
-      light-dark(rgb(217 164 65 / 0.34), rgb(217 164 65 / 0.2)),
-      transparent 58%
+      44rem 24rem at 55% -18%,
+      light-dark(rgb(191 90 242 / 0.45), rgb(147 51 234 / 0.5)),
+      transparent 62%
     ),
-    linear-gradient(180deg, light-dark(#efe9d6, #1b1b17), light-dark(#faf8f2, #141412) 78%);
+    radial-gradient(
+      42rem 24rem at 96% -6%,
+      light-dark(rgb(255 159 10 / 0.55), rgb(255 117 0 / 0.5)),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      light-dark(rgb(245 245 247 / 0.55), rgb(10 10 15 / 0.45)),
+      transparent 82%
+    );
 }
 
 .heroGlass {
