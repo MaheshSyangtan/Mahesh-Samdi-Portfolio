@@ -4,6 +4,7 @@ import styles from "./App.module.css";
 import {
   bio,
   certifications,
+  contact,
   education,
   focusAreas,
   heroIntro,
@@ -289,7 +290,19 @@ export default function App() {
             <h2 id="contact-heading" className={styles.sectionTitle}>
               Contact
             </h2>
-            <TodoNote>TODO: add a contact email or links in src/content.ts.</TodoNote>
+            <p className={styles.contactNote}>{contact.note}</p>
+            <p className={styles.contactEmail}>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            </p>
+            <ul className={styles.contactLinks}>
+              {contact.links.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href} rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <footer className={styles.footer}>
