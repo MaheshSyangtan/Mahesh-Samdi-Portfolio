@@ -24,7 +24,7 @@ export interface Project {
 
 export interface SkillGroup {
   title: string;
-  summary: string;
+  icon: "code" | "globe" | "cloud" | "branch" | "monitor" | "layers" | "shield";
   items: string[];
 }
 
@@ -71,8 +71,7 @@ export const site = {
     "Mahesh Syangtan is a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects.",
   // Production URL (Cloudflare Pages). Update if a custom domain is attached.
   siteUrl: "https://mahesh-portfolio-4rt.pages.dev",
-  // TODO: add an absolute or site-relative Open Graph image path when one exists.
-  ogImage: "",
+  ogImage: "/og.jpg",
   language: "en",
 };
 
@@ -96,37 +95,37 @@ export const focusAreas: string[] = [
 export const skillGroups: SkillGroup[] = [
   {
     title: "Programming Languages",
-    summary: "Languages I write code in",
+    icon: "code",
     items: ["Python", "JavaScript", "TypeScript"],
   },
   {
     title: "Web Development",
-    summary: "Markup, styles, and runtimes for building websites",
+    icon: "globe",
     items: ["HTML", "CSS", "Node.js", "Bun"],
   },
   {
     title: "Cloud and Backend",
-    summary: "Services I build on",
+    icon: "cloud",
     items: ["Supabase", "Cloudflare"],
   },
   {
     title: "Version Control",
-    summary: "Saving and sharing code",
+    icon: "branch",
     items: ["Git", "GitHub"],
   },
   {
     title: "Operating Systems",
-    summary: "Systems I use and practice on",
+    icon: "monitor",
     items: ["macOS", "Windows 11", "Kali Linux", "Windows Server 2019"],
   },
   {
     title: "Virtualization",
-    summary: "Virtual machines I run",
+    icon: "layers",
     items: ["VMware", "UTM"],
   },
   {
     title: "Security Tools",
-    summary: "Tools I use for learning and practice",
+    icon: "shield",
     items: ["Nmap"],
   },
 ];

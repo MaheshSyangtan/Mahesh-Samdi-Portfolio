@@ -1,18 +1,15 @@
 import {
   Button,
-  Dialog,
   Glass,
   Input,
-  Menu,
   Modal,
-  SearchField,
   SegmentedControl,
   Select,
   TabBar,
   Toolbar,
   ToolbarTitle,
 } from "glisse";
-import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
   bio,
@@ -24,7 +21,9 @@ import {
   projects,
   site,
   skillGroups,
+  type SkillGroup,
 } from "./content.ts";
+import { buildContactHref, MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH } from "./mailto.ts";
 
 type ThemePreference = "system" | "light" | "dark";
 
@@ -262,21 +261,36 @@ function LinkedinIcon() {
   );
 }
 
-function SkillGroupIcon({ title }: { title: string }) {
-  if (title.includes("Web")) return <GlobeIcon />;
-  if (title.includes("Cloud")) return <CloudIcon />;
-  if (title.includes("Version")) return <BranchIcon />;
-  if (title.includes("Virtualization")) return <LayersIcon />;
-  if (title.includes("Operating Systems")) return <MonitorIcon />;
-  if (title.includes("Security")) return <ShieldIcon />;
+function SkillGroupIcon({ icon }: { icon: SkillGroup["icon"] }) {
+  if (icon === "globe") return <GlobeIcon />;
+  if (icon === "cloud") return <CloudIcon />;
+  if (icon === "branch") return <BranchIcon />;
+  if (icon === "layers") return <LayersIcon />;
+  if (icon === "monitor") return <MonitorIcon />;
+  if (icon === "shield") return <ShieldIcon />;
   return <CodeIcon />;
 }
 
+function skillSlug(title: string): string {
+  return title
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "");
+}
+
 // Icon-only segments. The visually hidden text keeps each segment's
-// accessible name ("Light" / "Dark") without showing any words. With no
-// stored choice the page follows the system scheme and neither segment is
-// selected (value is null below).
+// accessible name without showing any words. "System" is a real segment:
+// with no stored choice it is the selected one.
 const themeItems = [
+  {
+    value: "system",
+    label: (
+      <>
+        <MonitorIcon />
+        <span className="visually-hidden">System</span>
+      </>
+    ),
+  },
   {
     value: "light",
     label: (
@@ -365,11 +379,14 @@ function useTheme(): [ThemePreference, (next: ThemePreference) => void] {
   return [preference, change];
 }
 
+// No icons here: Glisse treats a toolbar item's label as its accessible
+// name and tooltip when an icon is present, so text-only items render the
+// visible label instead.
 const navItems = [
-  { label: "Projects", href: "#projects", icon: <FolderIcon /> },
-  { label: "About", href: "#about", icon: <UserIcon /> },
-  { label: "Experience", href: "#experience", icon: <BriefcaseIcon /> },
-  { label: "Contact", href: "#contact", icon: <MailIcon /> },
+  { label: "Projects", href: "#projects" },
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
 ];
 
 const tabItems = [
@@ -387,13 +404,21 @@ const topicItems = [
   { value: "Other", label: "Other" },
 ];
 
-function Header({
-  theme,
-  onThemeChange,
-}: {
-  theme: ThemePreference;
-  onThemeChange: (next: ThemePreference) => void;
-}) {
+const HEADING_FOR_SECTION: Record<string, string> = {
+  top: "hero-heading",
+  projects: "projects-heading",
+  about: "about-heading",
+  experience: "experience-heading",
+  contact: "contact-heading",
+};
+
+function focusSection(sectionId: string) {
+  const headingId = HEADING_FOR_SECTION[sectionId];
+  if (headingId) document.getElementById(headingId)?.focus({ preventScroll: true });
+}
+
+function Header({ activeTab }: { activeTab: string }) {
+  const [theme, onThemeChange] = useTheme();
   return (
     <header className={styles.headerWrap}>
       <nav aria-label="Primary">
@@ -403,17 +428,19 @@ function Header({
           items={[
             <ToolbarTitle key="title" title={site.name} subtitle={site.role} />,
             "spacer",
-            navItems,
+            navItems.map((item) => ({
+              ...item,
+              pressed: activeTab === item.href.slice(1),
+              onSelect: () => focusSection(item.href.slice(1)),
+            })),
             <SegmentedControl
               key="theme"
               aria-label="Theme"
-              size="sm"
               items={themeItems}
-              value={theme === "system" ? null : theme}
+              value={theme}
               onValueChange={(value) => {
-                // Clicking the active icon again returns to the system theme.
-                if (value === theme) onThemeChange("system");
-                else if (value === "light" || value === "dark") onThemeChange(value);
+                if (value === "system" || value === "light" || value === "dark")
+                  onThemeChange(value);
               }}
             />,
           ]}
@@ -457,19 +484,25 @@ function TodoNote({ children }: { children: string }) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useTheme();
-  const [query, setQuery] = useState("");
   const [messageOpen, setMessageOpen] = useState(false);
   const [messageStatus, setMessageStatus] = useState("");
   const [topic, setTopic] = useState("Security challenge");
-  const [copyDialog, setCopyDialog] = useState<{ title: string; description: string } | null>(null);
+  const [draftName, setDraftName] = useState("");
+  const [draftEmail, setDraftEmail] = useState("");
+  const [draftSubject, setDraftSubject] = useState("");
+  const [draftMessage, setDraftMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const [activeTab, setActiveTab] = useState("top");
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActiveTab(entry.target.id);
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            setActiveTab((prev) => (prev === id ? prev : id));
+          }
         }
       },
       { rootMargin: "-40% 0px -55% 0px" },
@@ -481,36 +514,34 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  const visibleProjects = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return projects;
-    return projects.filter((project) =>
-      [project.name, project.problem, project.role, project.result, ...project.stack]
-        .join(" ")
-        .toLowerCase()
-        .includes(needle),
-    );
-  }, [query]);
-
   const copyText = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopyDialog({ title: `${label} copied`, description: text });
+      setCopyStatus(`${label} copied.`);
     } catch {
-      setCopyDialog({ title: "Copy failed", description: `Copy this manually: ${text}` });
+      setCopyStatus(`Copy failed. Copy this manually: ${text}`);
     }
+  };
+
+  const editDraft = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    setSubmitted(false);
   };
 
   const submitMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "");
-    const email = String(data.get("email") ?? "");
-    const subject = String(data.get("subject") ?? "");
-    const message = String(data.get("message") ?? "");
-    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    const href = `mailto:${contact.email}?subject=${encodeURIComponent(`[${topic}] ${subject}`)}&body=${encodeURIComponent(body)}`;
-    setMessageStatus("Your email app should open with this message ready to send.");
+    const href = buildContactHref({
+      email: contact.email,
+      topic,
+      name: draftName,
+      fromEmail: draftEmail,
+      subject: draftSubject,
+      message: draftMessage,
+    });
+    setSubmitted(true);
+    setMessageStatus(
+      `Opening your email app with this message ready to send. If nothing opens, email ${contact.email} directly.`,
+    );
     window.location.href = href;
   };
 
@@ -519,7 +550,18 @@ export default function App() {
       <a className={styles.skipLink} href="#content">
         Skip to main content
       </a>
-      <Header theme={theme} onThemeChange={setTheme} />
+      <Header activeTab={activeTab} />
+      <div className={styles.tabBarWrap}>
+        <TabBar
+          aria-label="Sections"
+          items={tabItems}
+          value={activeTab}
+          onValueChange={(value) => {
+            setActiveTab(value);
+            focusSection(value);
+          }}
+        />
+      </div>
       <main id="content" tabIndex={-1} className={styles.main}>
         <div className={styles.shell}>
           <section
@@ -528,22 +570,23 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="hero-heading"
           >
-            <h1 id="hero-heading" className={styles.heroName}>
-              {site.name}
-            </h1>
-            <p className={styles.heroRole}>{site.role}</p>
-            <p className={styles.availability}>{site.availability}</p>
-            <Glass className={styles.heroGlass} style={{ borderRadius: 24 }}>
+            <Glass className={styles.heroGlass}>
+              <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
+                {site.name}
+              </h1>
+              <p className={styles.heroRole}>{site.role}</p>
+              <p className={styles.availability}>{site.availability}</p>
               <p className={styles.heroIntro}>{heroIntro}</p>
             </Glass>
             <div className={styles.heroCta}>
-              <Button
-                variant="filled"
-                icon={<ArrowDownIcon />}
-                onClick={() => document.getElementById("projects")?.scrollIntoView()}
+              <a
+                href="#projects"
+                className={styles.heroCtaLink}
+                onClick={() => focusSection("projects")}
               >
+                <ArrowDownIcon />
                 View projects
-              </Button>
+              </a>
             </div>
           </section>
 
@@ -553,27 +596,16 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="projects-heading"
           >
-            <h2 id="projects-heading" className={styles.sectionTitle}>
+            <h2 id="projects-heading" tabIndex={-1} className={styles.sectionTitle}>
               Projects
             </h2>
-            <div className={styles.projectSearch}>
-              <SearchField
-                aria-label="Search projects"
-                placeholder="Search projects"
-                value={query}
-                onValueChange={setQuery}
-                clearable
-              />
-            </div>
             {projects.length === 0 ? (
               <TodoNote>TODO: add projects in src/content.ts.</TodoNote>
-            ) : visibleProjects.length === 0 ? (
-              <TodoNote>{`No projects match "${query}".`}</TodoNote>
             ) : (
               <ol className={styles.projectList}>
-                {visibleProjects.map((project) => (
+                {projects.map((project) => (
                   <li key={project.name} className={styles.project}>
-                    <Glass className={styles.glassCard}>
+                    <Glass className={`${styles.glassCard} ${styles.projectCard}`}>
                       <article>
                         <h3 className={styles.projectName}>{project.name}</h3>
                         {project.image ? (
@@ -613,7 +645,13 @@ export default function App() {
                           <ul className={styles.linkList}>
                             {project.links.map((link) => (
                               <li key={link.label}>
-                                <a href={link.href} className={styles.inlineLink}>
+                                <a
+                                  href={link.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={styles.inlineLink}
+                                  aria-label={`${link.label} for ${project.name} (opens in new tab)`}
+                                >
                                   {link.label === "GitHub" ? <GithubIcon /> : null}
                                   {link.label}
                                 </a>
@@ -635,7 +673,7 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="about-heading"
           >
-            <h2 id="about-heading" className={styles.sectionTitle}>
+            <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
               About
             </h2>
             {bio.map((paragraph) => (
@@ -651,30 +689,26 @@ export default function App() {
               </ul>
             </Glass>
             <div className={styles.skillGrid}>
-              {skillGroups.map((group) => (
-                <section
-                  key={group.title}
-                  aria-labelledby={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
-                >
-                  <Glass className={styles.glassCard}>
-                    <h3
-                      id={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
-                      className={styles.skillTitle}
-                    >
-                      <span className={styles.headingIcon} aria-hidden="true">
-                        <SkillGroupIcon title={group.title} />
-                      </span>
-                      {group.title}
-                    </h3>
-                    <p className={styles.skillSummary}>{group.summary}</p>
-                    <ul className={styles.skillList}>
-                      {group.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </Glass>
-                </section>
-              ))}
+              {skillGroups.map((group) => {
+                const slug = skillSlug(group.title);
+                return (
+                  <div key={group.title}>
+                    <Glass className={styles.glassCard}>
+                      <h3 id={`skill-${slug}`} className={styles.skillTitle}>
+                        <span className={styles.headingIcon} aria-hidden="true">
+                          <SkillGroupIcon icon={group.icon} />
+                        </span>
+                        {group.title}
+                      </h3>
+                      <ul className={styles.skillList}>
+                        {group.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </Glass>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
@@ -684,7 +718,7 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="experience-heading"
           >
-            <h2 id="experience-heading" className={styles.sectionTitle}>
+            <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
               Experience
             </h2>
             <h3 className={styles.subTitle}>
@@ -703,11 +737,13 @@ export default function App() {
                       {item.website ? (
                         <a
                           href={item.website}
+                          target="_blank"
                           rel="noopener noreferrer"
                           className={styles.inlineLink}
                         >
                           {item.organisation}
                           <ArrowUpRightIcon />
+                          <span className="visually-hidden">(opens in new tab)</span>
                         </a>
                       ) : (
                         item.organisation
@@ -730,13 +766,13 @@ export default function App() {
               <span className={styles.headingIcon} aria-hidden="true">
                 <AwardIcon />
               </span>
-              Certifications
+              Certifications and learning
             </h3>
             <ul className={styles.certList}>
               {certifications.map((cert) => (
                 <li key={cert.name} className={styles.certItem}>
-                  <Glass className={styles.glassCard}>
-                    <p className={styles.certName}>{cert.name}</p>
+                  <Glass className={`${styles.glassCard} ${styles.compactCard}`}>
+                    <h4 className={styles.certName}>{cert.name}</h4>
                     <p className={styles.certDetail}>
                       {`${cert.detail} · ${cert.issuer} · ${cert.status}`}
                     </p>
@@ -752,7 +788,7 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="contact-heading"
           >
-            <h2 id="contact-heading" className={styles.sectionTitle}>
+            <h2 id="contact-heading" tabIndex={-1} className={styles.sectionTitle}>
               Contact
             </h2>
             <p className={styles.contactNote}>{contact.note}</p>
@@ -766,15 +802,13 @@ export default function App() {
                     <span className={styles.contactCardTitle}>Email</span>
                     <span className={styles.contactCardValue}>{contact.email}</span>
                   </span>
-                  <span className={styles.contactCardArrow} aria-hidden="true">
-                    <ArrowUpRightIcon />
-                  </span>
                 </Glass>
               </a>
               {contact.links.map((link) => (
                 <a
                   key={link.label}
                   href={link.href}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className={styles.contactCardLink}
                 >
@@ -789,103 +823,127 @@ export default function App() {
                     <span className={styles.contactCardArrow} aria-hidden="true">
                       <ArrowUpRightIcon />
                     </span>
+                    <span className="visually-hidden">(opens in new tab)</span>
                   </Glass>
                 </a>
               ))}
             </div>
             <div className={styles.contactActions}>
-              <Button variant="filled" onClick={() => setMessageOpen(true)}>
+              <Button
+                variant="filled"
+                size="lg"
+                onClick={() => {
+                  setMessageStatus("");
+                  setMessageOpen(true);
+                }}
+              >
                 Send a message
               </Button>
-              <Menu
-                aria-label="More contact actions"
-                items={[
-                  {
-                    label: "Copy email address",
-                    onSelect: () => {
-                      void copyText(contact.email, "Email address");
-                    },
-                  },
-                  {
-                    label: "Copy link to this page",
-                    onSelect: () => {
-                      void copyText(window.location.href, "Page link");
-                    },
-                  },
-                ]}
-              />
+              <Button
+                size="lg"
+                onClick={() => {
+                  void copyText(contact.email, "Email address");
+                }}
+              >
+                Copy email
+              </Button>
+              <Button
+                size="lg"
+                onClick={() => {
+                  void copyText(
+                    `${window.location.origin}${window.location.pathname}#contact`,
+                    "Link to contact section",
+                  );
+                }}
+              >
+                Copy link
+              </Button>
             </div>
+            <p role="status" className={copyStatus ? styles.copyStatus : "visually-hidden"}>
+              {copyStatus}
+            </p>
           </section>
-
-          <footer className={styles.footer}>
-            <Glass className={styles.footerCard}>
-              <div className={styles.footerGrid}>
-                <div>
-                  <p className={styles.footerName}>{site.name}</p>
-                  <p className={styles.footerRole}>{site.role}</p>
-                  <p className={styles.footerAvailability}>{site.availability}</p>
-                </div>
-                <nav aria-label="Footer">
-                  <h3 className={styles.footerHeading}>Navigate</h3>
-                  <ul className={styles.footerList}>
-                    <li>
-                      <a href="#top">Home</a>
-                    </li>
-                    <li>
-                      <a href="#projects">Projects</a>
-                    </li>
-                    <li>
-                      <a href="#about">About</a>
-                    </li>
-                    <li>
-                      <a href="#experience">Experience</a>
-                    </li>
-                    <li>
-                      <a href="#contact">Contact</a>
-                    </li>
-                  </ul>
-                </nav>
-                <div>
-                  <h3 className={styles.footerHeading}>Connect</h3>
-                  <ul className={styles.footerList}>
-                    <li>
-                      <a href={`mailto:${contact.email}`} className={styles.inlineLink}>
-                        <MailIcon />
-                        {contact.email}
-                      </a>
-                    </li>
-                    {contact.links.map((link) => (
-                      <li key={link.label}>
-                        <a href={link.href} rel="noopener noreferrer" className={styles.inlineLink}>
-                          <BrandIcon label={link.label} />
-                          {link.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className={styles.footerBottom}>
-                <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
-                <p>Built with React, Vite, and Glisse.</p>
-              </div>
-            </Glass>
-            <Button
-              icon={<ArrowUpIcon />}
-              aria-label="Back to top"
-              onClick={() => document.getElementById("content")?.scrollIntoView()}
-            />
-          </footer>
         </div>
       </main>
 
-      <div className={styles.tabBarWrap}>
-        <TabBar
-          aria-label="Sections"
-          items={tabItems}
-          value={activeTab}
-          onValueChange={setActiveTab}
-        />
+      <div className={styles.shell}>
+        <footer className={styles.footer}>
+          <Glass className={styles.footerCard}>
+            <div className={styles.footerGrid}>
+              <div>
+                <h2 className={styles.footerName}>{site.name}</h2>
+                <p className={styles.footerRole}>{site.role}</p>
+                <p className={styles.footerAvailability}>{site.availability}</p>
+              </div>
+              <nav aria-label="Footer">
+                <h3 className={styles.footerHeading}>Navigate</h3>
+                <ul className={styles.footerList}>
+                  <li>
+                    <a href="#top" onClick={() => focusSection("top")}>
+                      Home
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#projects" onClick={() => focusSection("projects")}>
+                      Projects
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#about" onClick={() => focusSection("about")}>
+                      About
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#experience" onClick={() => focusSection("experience")}>
+                      Experience
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#contact" onClick={() => focusSection("contact")}>
+                      Contact
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+              <div>
+                <h3 className={styles.footerHeading}>Connect</h3>
+                <ul className={styles.footerList}>
+                  <li>
+                    <a href={`mailto:${contact.email}`} className={styles.inlineLink}>
+                      <MailIcon />
+                      {contact.email}
+                    </a>
+                  </li>
+                  {contact.links.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.inlineLink}
+                      >
+                        <BrandIcon label={link.label} />
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className={styles.footerBottom}>
+              <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
+              <p>Built with React, Vite, and Glisse.</p>
+              <a
+                href="#top"
+                className={styles.backTop}
+                aria-label="Back to top"
+                onClick={() => focusSection("top")}
+              >
+                <ArrowUpIcon />
+              </a>
+            </div>
+          </Glass>
+        </footer>
       </div>
 
       <Modal
@@ -893,22 +951,54 @@ export default function App() {
         onOpenChange={setMessageOpen}
         title="Send a message"
         footer={
-          <Button variant="filled" type="submit" form="contact-form">
-            Compose email
-          </Button>
+          <div className={styles.modalFooter}>
+            <p role="status" className={messageStatus ? styles.formStatus : "visually-hidden"}>
+              {messageStatus}
+            </p>
+            <Button variant="filled" type="submit" form="contact-form" disabled={submitted}>
+              Compose email
+            </Button>
+          </div>
         }
       >
         <form id="contact-form" onSubmit={submitMessage}>
           <p className={styles.modalIntro}>
-            {`This opens your email app with the message addressed to ${contact.email}.`}
+            {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
           </p>
           <label className={styles.formField}>
-            <span>Name</span>
-            <Input name="name" aria-label="Name" autoComplete="name" required />
+            <span>
+              Name{" "}
+              <span className={styles.requiredMark} aria-hidden="true">
+                *
+              </span>
+            </span>
+            <Input
+              name="name"
+              aria-label="Name"
+              autoComplete="name"
+              value={draftName}
+              onValueChange={editDraft(setDraftName)}
+              required
+            />
           </label>
           <label className={styles.formField}>
-            <span>Email</span>
-            <Input name="email" type="email" aria-label="Email" autoComplete="email" required />
+            <span>
+              Email{" "}
+              <span className={styles.requiredMark} aria-hidden="true">
+                *
+              </span>
+            </span>
+            <Input
+              name="email"
+              type="email"
+              inputMode="email"
+              spellCheck={false}
+              aria-label="Email"
+              autoComplete="email"
+              value={draftEmail}
+              onValueChange={editDraft(setDraftEmail)}
+              required
+            />
           </label>
           <label className={styles.formField}>
             <span>Topic</span>
@@ -917,34 +1007,55 @@ export default function App() {
               aria-label="Topic"
               items={topicItems}
               value={topic}
-              onValueChange={setTopic}
+              onValueChange={(value) => {
+                setTopic(value);
+                setSubmitted(false);
+              }}
             />
           </label>
           <label className={styles.formField}>
-            <span>Subject</span>
-            <Input name="subject" aria-label="Subject" required />
+            <span>
+              Subject{" "}
+              <span className={styles.requiredMark} aria-hidden="true">
+                *
+              </span>
+            </span>
+            <Input
+              name="subject"
+              aria-label="Subject"
+              maxLength={MAX_SUBJECT_LENGTH}
+              aria-describedby="subject-hint"
+              value={draftSubject}
+              onValueChange={editDraft(setDraftSubject)}
+              required
+            />
           </label>
+          <p id="subject-hint" className={styles.fieldHint}>
+            {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
+          </p>
           <label className={styles.formField}>
-            <span>Message</span>
-            <textarea name="message" className={styles.textarea} rows={6} required />
+            <span>
+              Message{" "}
+              <span className={styles.requiredMark} aria-hidden="true">
+                *
+              </span>
+            </span>
+            <textarea
+              name="message"
+              className={styles.textarea}
+              rows={6}
+              maxLength={MAX_MESSAGE_LENGTH}
+              aria-describedby="message-hint"
+              value={draftMessage}
+              onChange={(event) => editDraft(setDraftMessage)(event.target.value)}
+              required
+            />
           </label>
-          {messageStatus ? (
-            <p role="status" className={styles.formStatus}>
-              {messageStatus}
-            </p>
-          ) : null}
+          <p id="message-hint" className={styles.fieldHint}>
+            {`Keep it under ${MAX_MESSAGE_LENGTH} characters so nothing gets cut off.`}
+          </p>
         </form>
       </Modal>
-
-      <Dialog
-        open={copyDialog !== null}
-        onOpenChange={(open) => {
-          if (!open) setCopyDialog(null);
-        }}
-        title={copyDialog?.title ?? ""}
-        description={copyDialog?.description ?? ""}
-        actions={<Button onClick={() => setCopyDialog(null)}>Close</Button>}
-      />
     </>
   );
 }
