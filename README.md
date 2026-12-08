@@ -36,13 +36,19 @@ All personal facts live in `src/content.ts`. The current content was filtered fr
 
 Project entries accept an optional `image` with `src`, optional `srcSet`/`sizes`, `width`, `height`, and `alt`. No project images exist yet, so none are rendered.
 
-The production URL is `siteUrl` in `src/content.ts`, currently assumed to be `https://maheshsyangtan.com.np`. Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` is still empty.
+The production URL is `siteUrl` in `src/content.ts`, currently `https://mahesh-portfolio-4rt.pages.dev` (the plain `mahesh-portfolio.pages.dev` subdomain belongs to a different project). Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` is still empty.
 
 ## Deployment
 
-Hosting is not chosen yet and no remote exists. The build emits a static `dist/` folder deployable to Cloudflare Pages, Vercel, GitHub Pages, or any static host; deploy the contents of `dist/` after `bun run build`. If the production domain differs from `siteUrl`, change it in `src/content.ts` first so the generated tags point at the right place.
+The site is deployed to Cloudflare Pages with Wrangler as project `mahesh-portfolio` (production branch `main`), live at https://mahesh-portfolio-4rt.pages.dev. To deploy the current `main`:
 
-Rollback: rebuild the previous commit and redeploy its `dist/`, or point the host back at the previous deployment. There is no database or server state.
+```sh
+bun run deploy
+```
+
+That builds the site and uploads `dist/` with `wrangler pages deploy`. It needs a Wrangler login (`bunx wrangler login`) or a Cloudflare API token in the environment; GitHub Actions CI does not deploy. If the production domain differs from `siteUrl` in `src/content.ts`, change it there first so canonical, Open Graph, and sitemap output point at the right place.
+
+Rollback: rebuild the previous commit and run `bun run deploy` again, or roll back to the previous deployment from the Cloudflare Pages dashboard. There is no database or server state.
 
 ## Remaining TODOs
 
@@ -51,7 +57,7 @@ Rollback: rebuild the previous commit and redeploy its `dist/`, or point the hos
 - Add an Open Graph image and set `ogImage` in `src/content.ts`.
 - Add project screenshots or other real images to project entries if wanted.
 - Replace the placeholder `public/favicon.svg` mark with your own.
-- Choose hosting, create the remote, and push (CI on GitHub Actions runs only after a push).
+- Optionally attach a custom domain to the Cloudflare Pages project (the `*.pages.dev` URL works as-is).
 
 ## Toolchain notes
 

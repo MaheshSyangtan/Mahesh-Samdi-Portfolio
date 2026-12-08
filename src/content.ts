@@ -69,8 +69,8 @@ export const site = {
   title: "Mahesh Syangtan | Cybersecurity Student",
   description:
     "Mahesh Syangtan is a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects.",
-  // Assumed production URL for this site. Change before deploying anywhere else.
-  siteUrl: "https://maheshsyangtan.com.np",
+  // Production URL (Cloudflare Pages). Update if a custom domain is attached.
+  siteUrl: "https://mahesh-portfolio-4rt.pages.dev",
   // TODO: add an absolute or site-relative Open Graph image path when one exists.
   ogImage: "",
   language: "en",
