@@ -1,5 +1,18 @@
-import { Glass, SegmentedControl, Toolbar, ToolbarTitle } from "glisse";
-import { useSyncExternalStore } from "react";
+import {
+  Button,
+  Dialog,
+  Glass,
+  Input,
+  Menu,
+  Modal,
+  SearchField,
+  SegmentedControl,
+  Select,
+  TabBar,
+  Toolbar,
+  ToolbarTitle,
+} from "glisse";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
   bio,
@@ -150,6 +163,15 @@ function ArrowDownIcon() {
   );
 }
 
+function HomeIcon() {
+  return (
+    <StrokeIcon>
+      <path d="m4 11 8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8Z" />
+      <path d="M9.5 20.5v-6h5v6" />
+    </StrokeIcon>
+  );
+}
+
 function ArrowUpIcon() {
   return (
     <StrokeIcon>
@@ -296,6 +318,21 @@ const navItems = [
   { label: "Contact", href: "#contact", icon: <MailIcon /> },
 ];
 
+const tabItems = [
+  { value: "top", label: "Home", icon: <HomeIcon />, href: "#top" },
+  { value: "projects", label: "Projects", icon: <FolderIcon />, href: "#projects" },
+  { value: "about", label: "About", icon: <UserIcon />, href: "#about" },
+  { value: "experience", label: "Experience", icon: <BriefcaseIcon />, href: "#experience" },
+  { value: "contact", label: "Contact", icon: <MailIcon />, href: "#contact" },
+];
+
+const topicItems = [
+  { value: "Security challenge", label: "Security challenge" },
+  { value: "Collaboration", label: "Collaboration" },
+  { value: "General question", label: "General question" },
+  { value: "Other", label: "Other" },
+];
+
 function Header({
   theme,
   onThemeChange,
@@ -333,11 +370,70 @@ function Header({
 }
 
 function TodoNote({ children }: { children: string }) {
-  return <p className={styles.todo}>{children}</p>;
+  return (
+    <Glass className={styles.glassCard}>
+      <p className={styles.todoText}>{children}</p>
+    </Glass>
+  );
 }
 
 export default function App() {
   const [theme, setTheme] = useTheme();
+  const [query, setQuery] = useState("");
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [messageStatus, setMessageStatus] = useState("");
+  const [topic, setTopic] = useState("Security challenge");
+  const [copyDialog, setCopyDialog] = useState<{ title: string; description: string } | null>(null);
+  const [activeTab, setActiveTab] = useState("top");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveTab(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    for (const id of ["top", "projects", "about", "experience", "contact"]) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  const visibleProjects = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return projects;
+    return projects.filter((project) =>
+      [project.name, project.problem, project.role, project.result, ...project.stack]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle),
+    );
+  }, [query]);
+
+  const copyText = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyDialog({ title: `${label} copied`, description: text });
+    } catch {
+      setCopyDialog({ title: "Copy failed", description: `Copy this manually: ${text}` });
+    }
+  };
+
+  const submitMessage = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get("name") ?? "");
+    const email = String(data.get("email") ?? "");
+    const subject = String(data.get("subject") ?? "");
+    const message = String(data.get("message") ?? "");
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    const href = `mailto:${contact.email}?subject=${encodeURIComponent(`[${topic}] ${subject}`)}&body=${encodeURIComponent(body)}`;
+    setMessageStatus("Your email app should open with this message ready to send.");
+    window.location.href = href;
+  };
 
   return (
     <>
@@ -347,7 +443,12 @@ export default function App() {
       <Header theme={theme} onThemeChange={setTheme} />
       <main id="content" tabIndex={-1} className={styles.main}>
         <div className={styles.shell}>
-          <section className={styles.hero} data-glisse-backdrop="" aria-labelledby="hero-heading">
+          <section
+            id="top"
+            className={styles.hero}
+            data-glisse-backdrop=""
+            aria-labelledby="hero-heading"
+          >
             <h1 id="hero-heading" className={styles.heroName}>
               {site.name}
             </h1>
@@ -355,80 +456,106 @@ export default function App() {
             <p className={styles.availability}>{site.availability}</p>
             <Glass className={styles.heroGlass} style={{ borderRadius: 24 }}>
               <p className={styles.heroIntro}>{heroIntro}</p>
-              <p className={styles.heroCta}>
-                <a href="#projects" className={styles.inlineLink}>
-                  <ArrowDownIcon />
-                  View projects
-                </a>
-              </p>
             </Glass>
+            <div className={styles.heroCta}>
+              <Button
+                variant="filled"
+                icon={<ArrowDownIcon />}
+                onClick={() => document.getElementById("projects")?.scrollIntoView()}
+              >
+                View projects
+              </Button>
+            </div>
           </section>
 
-          <section id="projects" className={styles.section} aria-labelledby="projects-heading">
+          <section
+            id="projects"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="projects-heading"
+          >
             <h2 id="projects-heading" className={styles.sectionTitle}>
               Projects
             </h2>
+            <div className={styles.projectSearch}>
+              <SearchField
+                aria-label="Search projects"
+                placeholder="Search projects"
+                value={query}
+                onValueChange={setQuery}
+                clearable
+              />
+            </div>
             {projects.length === 0 ? (
               <TodoNote>TODO: add projects in src/content.ts.</TodoNote>
+            ) : visibleProjects.length === 0 ? (
+              <TodoNote>{`No projects match "${query}".`}</TodoNote>
             ) : (
               <ol className={styles.projectList}>
-                {projects.map((project) => (
+                {visibleProjects.map((project) => (
                   <li key={project.name} className={styles.project}>
-                    <article>
-                      <h3 className={styles.projectName}>{project.name}</h3>
-                      {project.image ? (
-                        <img
-                          className={styles.projectImage}
-                          src={project.image.src}
-                          srcSet={project.image.srcSet}
-                          sizes={project.image.sizes}
-                          width={project.image.width}
-                          height={project.image.height}
-                          alt={project.image.alt}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : null}
-                      <dl className={styles.projectMeta}>
-                        <div>
-                          <dt>Problem</dt>
-                          <dd>{project.problem}</dd>
-                        </div>
-                        <div>
-                          <dt>My role</dt>
-                          <dd>{project.role}</dd>
-                        </div>
-                        <div>
-                          <dt>Result</dt>
-                          <dd>{project.result}</dd>
-                        </div>
-                      </dl>
-                      <p className={styles.stackLabel}>Stack</p>
-                      <ul className={styles.stackList}>
-                        {project.stack.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                      {project.links.length > 0 ? (
-                        <ul className={styles.linkList}>
-                          {project.links.map((link) => (
-                            <li key={link.label}>
-                              <a href={link.href} className={styles.inlineLink}>
-                                {link.label === "GitHub" ? <GithubIcon /> : null}
-                                {link.label}
-                              </a>
-                            </li>
+                    <Glass className={styles.glassCard}>
+                      <article>
+                        <h3 className={styles.projectName}>{project.name}</h3>
+                        {project.image ? (
+                          <img
+                            className={styles.projectImage}
+                            src={project.image.src}
+                            srcSet={project.image.srcSet}
+                            sizes={project.image.sizes}
+                            width={project.image.width}
+                            height={project.image.height}
+                            alt={project.image.alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : null}
+                        <dl className={styles.projectMeta}>
+                          <div>
+                            <dt>Problem</dt>
+                            <dd>{project.problem}</dd>
+                          </div>
+                          <div>
+                            <dt>My role</dt>
+                            <dd>{project.role}</dd>
+                          </div>
+                          <div>
+                            <dt>Result</dt>
+                            <dd>{project.result}</dd>
+                          </div>
+                        </dl>
+                        <p className={styles.stackLabel}>Stack</p>
+                        <ul className={styles.stackList}>
+                          {project.stack.map((item) => (
+                            <li key={item}>{item}</li>
                           ))}
                         </ul>
-                      ) : null}
-                    </article>
+                        {project.links.length > 0 ? (
+                          <ul className={styles.linkList}>
+                            {project.links.map((link) => (
+                              <li key={link.label}>
+                                <a href={link.href} className={styles.inlineLink}>
+                                  {link.label === "GitHub" ? <GithubIcon /> : null}
+                                  {link.label}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </article>
+                    </Glass>
                   </li>
                 ))}
               </ol>
             )}
           </section>
 
-          <section id="about" className={styles.section} aria-labelledby="about-heading">
+          <section
+            id="about"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="about-heading"
+          >
             <h2 id="about-heading" className={styles.sectionTitle}>
               About
             </h2>
@@ -437,38 +564,47 @@ export default function App() {
                 {paragraph}
               </p>
             ))}
-            <ul className={styles.focusList} aria-label="Focus areas">
-              {focusAreas.map((area) => (
-                <li key={area}>{area}</li>
-              ))}
-            </ul>
+            <Glass className={styles.focusPanel}>
+              <ul className={styles.focusList} aria-label="Focus areas">
+                {focusAreas.map((area) => (
+                  <li key={area}>{area}</li>
+                ))}
+              </ul>
+            </Glass>
             <div className={styles.skillGrid}>
               {skillGroups.map((group) => (
                 <section
                   key={group.title}
                   aria-labelledby={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
                 >
-                  <h3
-                    id={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
-                    className={styles.skillTitle}
-                  >
-                    <span className={styles.headingIcon} aria-hidden="true">
-                      <SkillGroupIcon title={group.title} />
-                    </span>
-                    {group.title}
-                  </h3>
-                  <p className={styles.skillSummary}>{group.summary}</p>
-                  <ul className={styles.skillList}>
-                    {group.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                  <Glass className={styles.glassCard}>
+                    <h3
+                      id={`skill-${group.title.toLowerCase().replaceAll(" ", "-")}`}
+                      className={styles.skillTitle}
+                    >
+                      <span className={styles.headingIcon} aria-hidden="true">
+                        <SkillGroupIcon title={group.title} />
+                      </span>
+                      {group.title}
+                    </h3>
+                    <p className={styles.skillSummary}>{group.summary}</p>
+                    <ul className={styles.skillList}>
+                      {group.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </Glass>
                 </section>
               ))}
             </div>
           </section>
 
-          <section id="experience" className={styles.section} aria-labelledby="experience-heading">
+          <section
+            id="experience"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="experience-heading"
+          >
             <h2 id="experience-heading" className={styles.sectionTitle}>
               Experience
             </h2>
@@ -481,11 +617,13 @@ export default function App() {
             <ol className={styles.timeline}>
               {education.map((item) => (
                 <li key={item.title} className={styles.timelineItem}>
-                  <h4 className={styles.timelineTitle}>{item.title}</h4>
-                  <p className={styles.timelineMeta}>
-                    {`${item.organisation} · ${item.period}${item.location ? ` · ${item.location}` : ""}`}
-                  </p>
-                  <p className={styles.timelineSummary}>{item.summary}</p>
+                  <Glass className={styles.glassCard}>
+                    <h4 className={styles.timelineTitle}>{item.title}</h4>
+                    <p className={styles.timelineMeta}>
+                      {`${item.organisation} · ${item.period}${item.location ? ` · ${item.location}` : ""}`}
+                    </p>
+                    <p className={styles.timelineSummary}>{item.summary}</p>
+                  </Glass>
                 </li>
               ))}
             </ol>
@@ -498,26 +636,60 @@ export default function App() {
             <ul className={styles.certList}>
               {certifications.map((cert) => (
                 <li key={cert.name} className={styles.certItem}>
-                  <p className={styles.certName}>{cert.name}</p>
-                  <p className={styles.certDetail}>
-                    {`${cert.detail} · ${cert.issuer} · ${cert.status}`}
-                  </p>
+                  <Glass className={styles.glassCard}>
+                    <p className={styles.certName}>{cert.name}</p>
+                    <p className={styles.certDetail}>
+                      {`${cert.detail} · ${cert.issuer} · ${cert.status}`}
+                    </p>
+                  </Glass>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section id="contact" className={styles.section} aria-labelledby="contact-heading">
+          <section
+            id="contact"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="contact-heading"
+          >
             <h2 id="contact-heading" className={styles.sectionTitle}>
               Contact
             </h2>
-            <p className={styles.contactNote}>{contact.note}</p>
-            <p className={styles.contactEmail}>
-              <a href={`mailto:${contact.email}`} className={styles.inlineLink}>
-                <MailIcon />
-                {contact.email}
-              </a>
-            </p>
+            <Glass className={`${styles.glassCard} ${styles.contactCard}`}>
+              <p className={styles.contactNote}>{contact.note}</p>
+              <p className={styles.contactEmail}>{contact.email}</p>
+            </Glass>
+            <div className={styles.contactActions}>
+              <Button variant="filled" onClick={() => setMessageOpen(true)}>
+                Send a message
+              </Button>
+              <Button
+                icon={<MailIcon />}
+                onClick={() => {
+                  window.location.href = `mailto:${contact.email}`;
+                }}
+              >
+                Email me
+              </Button>
+              <Menu
+                aria-label="More contact actions"
+                items={[
+                  {
+                    label: "Copy email address",
+                    onSelect: () => {
+                      void copyText(contact.email, "Email address");
+                    },
+                  },
+                  {
+                    label: "Copy link to this page",
+                    onSelect: () => {
+                      void copyText(window.location.href, "Page link");
+                    },
+                  },
+                ]}
+              />
+            </div>
             <ul className={styles.contactLinks}>
               {contact.links.map((link) => (
                 <li key={link.label}>
@@ -532,16 +704,84 @@ export default function App() {
           </section>
 
           <footer className={styles.footer}>
-            <p>{site.name}</p>
-            <p>
-              <a href="#content" className={styles.inlineLink}>
-                <ArrowUpIcon />
-                Back to top
-              </a>
-            </p>
+            <Glass className={styles.footerCard}>
+              <p>{site.name}</p>
+            </Glass>
+            <Button
+              icon={<ArrowUpIcon />}
+              aria-label="Back to top"
+              onClick={() => document.getElementById("content")?.scrollIntoView()}
+            />
           </footer>
         </div>
       </main>
+
+      <div className={styles.tabBarWrap}>
+        <TabBar
+          aria-label="Sections"
+          items={tabItems}
+          value={activeTab}
+          onValueChange={setActiveTab}
+        />
+      </div>
+
+      <Modal
+        open={messageOpen}
+        onOpenChange={setMessageOpen}
+        title="Send a message"
+        footer={
+          <Button variant="filled" type="submit" form="contact-form">
+            Compose email
+          </Button>
+        }
+      >
+        <form id="contact-form" onSubmit={submitMessage}>
+          <p className={styles.modalIntro}>
+            {`This opens your email app with the message addressed to ${contact.email}.`}
+          </p>
+          <label className={styles.formField}>
+            <span>Name</span>
+            <Input name="name" aria-label="Name" autoComplete="name" required />
+          </label>
+          <label className={styles.formField}>
+            <span>Email</span>
+            <Input name="email" type="email" aria-label="Email" autoComplete="email" required />
+          </label>
+          <label className={styles.formField}>
+            <span>Topic</span>
+            <Select
+              name="topic"
+              aria-label="Topic"
+              items={topicItems}
+              value={topic}
+              onValueChange={setTopic}
+            />
+          </label>
+          <label className={styles.formField}>
+            <span>Subject</span>
+            <Input name="subject" aria-label="Subject" required />
+          </label>
+          <label className={styles.formField}>
+            <span>Message</span>
+            <textarea name="message" className={styles.textarea} rows={6} required />
+          </label>
+          {messageStatus ? (
+            <p role="status" className={styles.formStatus}>
+              {messageStatus}
+            </p>
+          ) : null}
+        </form>
+      </Modal>
+
+      <Dialog
+        open={copyDialog !== null}
+        onOpenChange={(open) => {
+          if (!open) setCopyDialog(null);
+        }}
+        title={copyDialog?.title ?? ""}
+        description={copyDialog?.description ?? ""}
+        actions={<Button onClick={() => setCopyDialog(null)}>Close</Button>}
+      />
     </>
   );
 }

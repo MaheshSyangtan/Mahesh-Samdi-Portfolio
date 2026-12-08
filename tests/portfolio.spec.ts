@@ -109,10 +109,8 @@ test("theme icons default to system and persist overrides", async ({ page }) => 
 
 test("contact and profile links are real destinations", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "lanamahesh128@gmail.com" })).toHaveAttribute(
-    "href",
-    "mailto:lanamahesh128@gmail.com",
-  );
+  await expect(page.getByRole("button", { name: "lanamahesh128@gmail.com" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Email me" })).toBeVisible();
   const hrefs = await page
     .locator("a[href^='http']")
     .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
@@ -126,6 +124,65 @@ test("contact and profile links are real destinations", async ({ page }) => {
       project,
     ).toBe(false);
   }
+});
+
+test("project search filters by name and stack", async ({ page }) => {
+  const errors = trackConsoleErrors(page);
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "Search projects" });
+  await search.fill("cloud");
+  await expect(
+    page.getByRole("heading", { name: "Cloud Security Posture Dashboard" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Automated Threat Hunting Script" })).toHaveCount(
+    0,
+  );
+  await search.fill("zzzz-no-match");
+  await expect(page.getByText(/No projects match/)).toBeVisible();
+  await search.fill("");
+  await expect(
+    page.getByRole("heading", { name: "Automated Threat Hunting Script" }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("message modal composes an email through the form", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Send a message" }).click();
+  const dialog = page.getByRole("dialog", { name: "Send a message" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("Name").fill("Test Visitor");
+  await dialog.getByLabel("Email").fill("visitor@example.com");
+  await dialog.getByLabel("Subject").fill("Hello");
+  await dialog.getByLabel("Message").fill("A test message body.");
+  await dialog.getByRole("button", { name: "Compose email" }).click();
+  await expect(dialog.getByRole("status")).toContainText("Your email app should open");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("contact menu copy action reports through a dialog", async ({ page }) => {
+  try {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  } catch {
+    // Clipboard permissions are Chromium-only in Playwright; the dialog
+    // still reports success or failure either way.
+  }
+  await page.goto("/");
+  await page.getByRole("button", { name: "More contact actions" }).click();
+  await page.getByRole("menuitem", { name: "Copy email address" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(/copied|Copy failed/);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("mobile tab bar navigates to sections", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Contact" }).click();
+  await expect(page.locator("#contact-heading")).toBeInViewport();
 });
 
 test("every in-page anchor has a matching target id", async ({ page }) => {
