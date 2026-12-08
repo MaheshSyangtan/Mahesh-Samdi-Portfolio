@@ -172,6 +172,15 @@ function HomeIcon() {
   );
 }
 
+function MapPinIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M12 21s-6.5-5.2-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.8 12 21 12 21Z" />
+      <circle cx="12" cy="10.8" r="2.4" />
+    </StrokeIcon>
+  );
+}
+
 function ArrowUpRightIcon() {
   return (
     <StrokeIcon>
@@ -652,10 +661,17 @@ export default function App() {
               {education.map((item) => (
                 <li key={item.title} className={styles.timelineItem}>
                   <Glass className={styles.glassCard}>
+                    <p className={styles.periodBadge}>{item.period}</p>
                     <h4 className={styles.timelineTitle}>{item.title}</h4>
-                    <p className={styles.timelineMeta}>
-                      {`${item.organisation} · ${item.period}${item.location ? ` · ${item.location}` : ""}`}
-                    </p>
+                    <p className={styles.timelineMeta}>{item.organisation}</p>
+                    {item.location ? (
+                      <p className={styles.timelineLocation}>
+                        <span className={styles.locationIcon} aria-hidden="true">
+                          <MapPinIcon />
+                        </span>
+                        {item.location}
+                      </p>
+                    ) : null}
                     <p className={styles.timelineSummary}>{item.summary}</p>
                   </Glass>
                 </li>
