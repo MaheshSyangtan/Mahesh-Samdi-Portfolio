@@ -4,7 +4,7 @@ Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning pene
 
 ## Local setup
 
-Requirements: Node.js 26.8.1 (see `.nvmrc`, used by CI and the build scripts) and Bun 1.4.5.
+Requirements: Node.js 26.8.1 (see `.nvmrc`, used by the build scripts) and Bun 1.4.5.
 
 ```sh
 nvm install  # or otherwise use the Node version in .nvmrc
@@ -53,7 +53,7 @@ The site is deployed to Cloudflare Pages with Wrangler as project `mahesh-portfo
 bun run deploy
 ```
 
-That requires a clean git tree (the script runs `git diff --exit-code` first), builds the site, and uploads `dist/` with `wrangler pages deploy`. It needs a Wrangler login (`bunx wrangler login`) or a Cloudflare API token in the environment; GitHub Actions CI does not deploy. If the production domain differs from `siteUrl` in `src/content.ts`, change it there first so canonical, Open Graph, and sitemap output point at the right place.
+That requires a clean git tree (the script runs `git diff --exit-code` first), builds the site, and uploads `dist/` with `wrangler pages deploy`. It needs a Wrangler login (`bunx wrangler login`) or a Cloudflare API token in the environment; deployment is manual from a local checkout. If the production domain differs from `siteUrl` in `src/content.ts`, change it there first so canonical, Open Graph, and sitemap output point at the right place.
 
 Rollback: rebuild the previous commit and run `bun run deploy` again, or roll back to the previous deployment from the Cloudflare Pages dashboard. There is no database or server state.
 
