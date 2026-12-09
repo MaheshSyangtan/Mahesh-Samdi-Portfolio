@@ -900,6 +900,8 @@ export default function App() {
               <img
                 className={styles.heroPortrait}
                 src={site.portrait}
+                srcSet={site.portraitSrcSet}
+                sizes={site.portraitSizes}
                 alt={site.portraitAlt}
                 width={site.portraitWidth}
                 height={site.portraitHeight}

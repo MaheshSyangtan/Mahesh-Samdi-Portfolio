@@ -1,4 +1,7 @@
 import portraitUrl from "../assets/mahesh-portrait.webp";
+import portrait256Url from "../assets/mahesh-portrait-256.webp";
+import portrait384Url from "../assets/mahesh-portrait-384.webp";
+import portrait512Url from "../assets/mahesh-portrait-512.webp";
 
 export interface ProjectImage {
   src: string;
@@ -92,6 +95,10 @@ export const site = {
   siteUrl: "https://mahesh-portfolio-4rt.pages.dev",
   ogImage: "/og.jpg",
   portrait: portraitUrl,
+  // Displayed at clamp(8rem, 28vw, 14rem) CSS px (see .heroPortrait), so
+  // sizes mirrors that clamp: 128px floor, 28vw mid-range, 224px cap.
+  portraitSrcSet: `${portrait256Url} 256w, ${portrait384Url} 384w, ${portrait512Url} 512w, ${portraitUrl} 800w`,
+  portraitSizes: "(max-width: 457px) 128px, (max-width: 800px) 28vw, 224px",
   portraitAlt: "Portrait of Mahesh Syangtan",
   portraitWidth: 800,
   portraitHeight: 800,
