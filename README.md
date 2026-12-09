@@ -1,76 +1,82 @@
-# Mahesh Syangtan - Portfolio
+# ⚡ Mahesh Syangtan — Portfolio
 
 Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with React, Vite, and Glisse, prerendered to static HTML.
 
-## Local setup
+Live: https://mahesh-portfolio-4rt.pages.dev
 
-Requirements: Node.js 26.8.1 (see `.nvmrc`, used by the build scripts) and Bun 1.4.5.
+## 🚀 Local setup
+
+Requirements: Node.js 26.8.1 (see `.nvmrc`) and Bun 1.4.5 (pinned in `package.json`).
 
 ```sh
-nvm install  # or otherwise use the Node version in .nvmrc
+nvm install
 curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
 bun install
 bun run dev
 ```
 
-## Checks
+## ✅ Checks
 
-```sh
-bun run lint          # oxlint
-bun run format        # oxfmt (writes)
-bun run format:check  # oxfmt --check
-bun run typecheck     # bun check
-bun run build         # client build, CSS purge, SSR build, prerender to dist/, perf budget
-bun run perf:budget   # fail if shipped JS/CSS/HTML gzip sizes exceed budgets
-bun run test:e2e      # Playwright (install browsers first, see below)
-```
+| Command                | Purpose                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bun run build`        | Client build → Glisse CSS purge → SSR build → prerender → perf budget                                        |
+| `bun run typecheck`    | `bun check` (strict TypeScript)                                                                              |
+| `bun run lint`         | oxlint                                                                                                       |
+| `bun run format:check` | oxfmt check (run `bun run format` to fix)                                                                    |
+| `bun run test:e2e`     | Playwright, 81 tests, Chromium/Firefox/WebKit (first run: `bunx playwright install chromium firefox webkit`) |
+| `bun run lighthouse`   | Build + mobile-throttled Lighthouse against local preview                                                    |
 
-First Playwright run needs browser binaries:
+## 🎨 Design system
 
-```sh
-bunx playwright install chromium firefox webkit
-```
+Token values live in `:root` in `src/global.css`; `DESIGN.md` mirrors them (tokens win on disagreement). Contributors and agents must follow `AGENTS.md`. Short version: breakpoints at 40rem / 64rem / 90rem (640 / 1024 / 1440px); one centered container (`--page-pad` 16/16/20/24px, max 960px then 1020px); spacing only from the `--space-*` scale; fluid type tokens (`--text-display/h2/h3/body/small/caption`); controls 48/44/40px with a 44px floor on touchscreens; bottom tab bar below 1024px; bottom-sheet modal on phones. Layout changes get verified from 320px to 2560px (see `AGENTS.md`).
 
-## Design system
+## 🗂 Source map
 
-Tokens, breakpoints, component sizes, and behavior rules live in [DESIGN.md](DESIGN.md); the token definitions themselves are in `src/global.css` (`:root` — if the two disagree, tokens win). Agents and contributors must also follow [AGENTS.md](AGENTS.md). Short version: breakpoints step at 40rem / 64rem / 90rem (640 / 1024 / 1440px), one centered container (`--page-pad` 16/16/20/24px, max 960px then 1020px), spacing only from the `--space-*` scale, fluid type tokens (`--text-display/h2/h3/body/small/caption`), button/input heights 48/44/40px with a 44px floor on touchscreens, collapsed tab-bar navigation below 1024px, bottom-sheet modal on phones. Verify layout changes across 320–2560px (sweep widths incl. in-between steps, landscape, modal open) — the E2E layout tests cover 320/360/768/1024/1440/1920 but not every step.
+- `src/App.tsx` — the whole page, components inline
+- `src/content.ts` — all facts (see its sourcing comment)
+- `src/mailto.ts` — contact href builder
+- `src/App.module.css` — layout and component styles
+- `src/global.css` — tokens and base styles
+- `src/main.tsx`, `src/entry-server.tsx` — hydration and prerender entry points
+- `scripts/` — Glisse CSS purge, prerender, perf budget, Lighthouse
 
-Source map: `src/App.tsx` (the whole page, components inline), `src/content.ts` (all facts), `src/mailto.ts` (contact href), `src/App.module.css` (layout/components), `src/global.css` (tokens + base styles), `src/main.tsx` + `src/entry-server.tsx` (hydration/prerender), `scripts/` (CSS purge, prerender, perf budget, lighthouse).
+## ✏️ Editing content
 
-## Editing content
+All personal facts live in `src/content.ts`. Add only facts you can stand behind; do not invent metrics, testimonials, employers, or links. Current content was filtered from https://maheshsyangtan.com.np/ — the zeroed counters, dead "#" write-up links, and resume link (no file supplied) were left out deliberately.
 
-All personal facts live in `src/content.ts`. The current content was filtered from https://maheshsyangtan.com.np/ : the zeroed counters from that page, its dead "#" write-up links, and its resume link (no file supplied) were left out deliberately. Add only facts you can stand behind; do not invent metrics, testimonials, employers, or links.
+- Portrait: `assets/mahesh-portrait.webp` (800×800) is the source. Responsive derivatives (256/384/512/672w) live beside it in `assets/` and are wired via `portraitSrcSet`/`portraitSizes` in `content.ts`, matching the CSS clamp `clamp(8rem, 28vw, 14rem)`. Regenerate all sizes when replacing the portrait.
+- Hero quotes (`heroQuotes` in `content.ts`) render in Caveat, subset to the exact glyphs those strings use (`public/caveat-600-quotes.woff2`, 34 glyphs). Re-subset the font when quote text changes; see the `@font-face` comment in `src/global.css`.
+- Project entries accept an optional `image` (`src`, optional `srcSet`/`sizes`, `width`, `height`, `alt`). No project images exist yet, so none are rendered.
+- `siteUrl` in `content.ts` is the production URL. Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` points at `/og.jpg` (1200×630 JPEG in `public/`).
 
-Project entries accept an optional `image` with `src`, optional `srcSet`/`sizes`, `width`, `height`, and `alt`. No project images exist yet, so none are rendered.
+## ☁️ Deployment
 
-The production URL is `siteUrl` in `src/content.ts`, currently `https://mahesh-portfolio-4rt.pages.dev` (the plain `mahesh-portfolio.pages.dev` subdomain belongs to a different project). Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` points at `/og.jpg` (1200×630 JPEG, generated in `public/`).
-
-## Deployment
-
-The site is deployed to Cloudflare Pages with Wrangler as project `mahesh-portfolio` (production branch `main`), live at https://mahesh-portfolio-4rt.pages.dev. To deploy the current `main`:
+Cloudflare Pages, project `mahesh-portfolio`, production branch `main`. Deploy from a clean tree:
 
 ```sh
 bun run deploy
 ```
 
-That requires a clean git tree (the script runs `git diff --exit-code` first), builds the site, and uploads `dist/` with `wrangler pages deploy`. It needs a Wrangler login (`bunx wrangler login`) or a Cloudflare API token in the environment; deployment is manual from a local checkout. If the production domain differs from `siteUrl` in `src/content.ts`, change it there first so canonical, Open Graph, and sitemap output point at the right place.
+This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `bunx wrangler login` or a Cloudflare API token; deployment is manual from a local checkout. Response headers (immutable caching for `/assets/*`, enforced Content-Security-Policy) live in `public/_headers`. There is no database or server state. Rollback: rebuild the previous commit and deploy again, or roll back in the Cloudflare Pages dashboard.
 
-Rollback: rebuild the previous commit and run `bun run deploy` again, or roll back to the previous deployment from the Cloudflare Pages dashboard. There is no database or server state.
+## ⚡ Performance
 
-## Remaining TODOs
+- Static by construction: full HTML prerendered at build time, then hydrated. No server runtime, no data fetching, no third-party requests.
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤126,000 B, CSS ≤14,100 B, HTML ≤8,600 B gzip (measured 123,177 / 13,924 / 8,424 B).
+- Glisse's embedded stylesheet string is blanked at build time (`vite.config.ts`) and unused-component CSS is purged after build (`scripts/purge-glisse-css.mjs`); only the linked sheet ships.
+- Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 89, LCP 2.3s, TBT 340ms, CLS 0.007. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 
-- Add a resume PDF file and link it from Contact if wanted (the old site linked `resume.pdf`, but no file was supplied here).
-- Re-add project links when the repos are public: the old site's three GitHub repo URLs returned 404 when checked on 2026-12-08, so they are omitted for now.
+## 📝 Remaining TODOs
+
+- Add a resume PDF and link it from Contact if wanted (the old site linked `resume.pdf`; no file was supplied).
+- Re-add the three GitHub project links when the repos are public (they returned 404 when checked on 2026-12-08).
 - Add project screenshots or other real images to project entries if wanted.
-- Optionally attach a custom domain to the Cloudflare Pages project (the `*.pages.dev` URL works as-is).
 
-## Toolchain notes
+## 🛠 Toolchain notes
 
-- Bun is the package manager; `bun.lock` is committed and CI uses `bun ci` (frozen lockfile).
+- Bun is the package manager; `bun.lock` is committed and pinned versions are exact in `package.json`. Bump deliberately, rerun all checks, and commit the lockfile.
 - Oxc provides linting (`oxlint`, `.oxlintrc.json`) and formatting (`oxfmt`, `.oxfmtrc.jsonc`).
-- Typechecking uses `bun check`, which reads the strict `tsconfig.json`.
 - React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
-- Prerendering uses a small custom script (`scripts/prerender.mjs`) with `react-dom/server` instead of an SSG dependency.
-- Versions are pinned exactly in `package.json`. Bump them deliberately, rerun all checks, and commit the lockfile update.
-- Ambient backdrop: five static gradient fields behind the glass, over the static `body` gradients in `src/global.css`. (An animated drift + cursor glint + card sheen were removed on request; the backdrop no longer moves or reacts to the pointer.)
-- Bundle tradeoff accepted: Glisse ships one JS and one CSS file with every component (`sideEffects` includes the entry), so the build is ~386 KB JS / ~69 KB CSS raw (gzip: JS 123,102 B, CSS 13,989 B, HTML 8,296 B at last measurement), split into cache-stable chunks (entry ~53 KB JS + `glisse-vendor` ~114 KB JS / ~44 KB CSS + `react-vendor` ~219 KB JS; the split is client-only, the SSR/prerender build stays single-file). The JS figure is after the `stripGlisseEmbeddedCss` build plugin blanks Glisse's embedded stylesheet string (~71 KB raw duplicate of the linked `glisse/styles.css`; the empty `<style id="glisse-styles">` marker in `index.html` makes Glisse's runtime injector a no-op, and an E2E test asserts the linked sheet still lands). The CSS figure is after `scripts/purge-glisse-css.mjs` drops selectors for Glisse components this app never renders (Sidebar, Slider, Switch, Menu, and friends); `lg-sheet` rules stay because Modal reuses those classes internally. Lighthouse performance score varies by run. Revisit only if field Core Web Vitals are poor; per-component imports do not exist upstream.
+- Prerendering uses `scripts/prerender.mjs` with `react-dom/server` instead of an SSG dependency.
+- Ambient backdrop: five static gradient fields behind the glass, over the static `body` gradients in `src/global.css`. An animated drift was tried and reverted (every glass surface repainted its blur per frame); a `blur()` filter was likewise removed (WebKit software rasterization timed out under load).
+- Bundle tradeoff, accepted: Glisse ships one JS and one CSS file containing every component (`sideEffects` includes the entry), so the build is ~386 KB JS / ~68 KB CSS raw after the purge above. Client JS splits into cache-stable chunks (entry, `glisse-vendor`, `react-vendor`); the SSR/prerender build stays single-file. Per-component imports do not exist upstream. Revisit only if field Core Web Vitals are poor.
