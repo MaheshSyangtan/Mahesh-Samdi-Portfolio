@@ -198,6 +198,9 @@ test("glass styles load from the linked stylesheet", async ({ page }) => {
 
 test("message modal composes an email through the form", async ({ page }) => {
   await page.goto("/");
+  // WebKit unloads the page for the deferred mailto jump; abort it so the
+  // status assertions below can run. Chromium/Firefox do not navigate.
+  await page.route("mailto:**", (route) => route.abort());
   await page.getByRole("button", { name: "Send a message" }).click();
   const dialog = page.getByRole("dialog", { name: "Send a message" });
   await expect(dialog).toBeVisible();
