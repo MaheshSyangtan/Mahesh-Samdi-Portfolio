@@ -699,26 +699,14 @@ function TodoNote({ children }: { children: string }) {
   );
 }
 
-export default function App() {
-  const [messageOpen, setMessageOpen] = useState(false);
-  const [messageStatus, setMessageStatus] = useState("");
-  const [topic, setTopic] = useState("Security challenge");
-  const [draftName, setDraftName] = useState("");
-  const [draftEmail, setDraftEmail] = useState("");
-  const [draftSubject, setDraftSubject] = useState("");
-  const [draftMessage, setDraftMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [invalidField, setInvalidField] = useState("");
-  const [copyStatus, setCopyStatus] = useState("");
-  const [activeTab, setActiveTab] = useState("top");
+// Quote typewriter owns its state so each 45ms tick re-renders only this
+// card, not the whole page. Timing and text are unchanged from when the
+// state lived in App.
+function HeroQuoteCard() {
   const [quoteIndex, setQuoteIndex] = useState(0);
   // Reduced motion is checked once at first render (client-only effect below
   // syncs the full quote); SSR always starts at 0 like the client.
   const [quoteChars, setQuoteChars] = useState(0);
-  const mailtoTimer = useRef<number | undefined>(undefined);
-
-  // A pending mailto must not fire after the modal closes or the app unmounts.
-  useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
 
   // Typewriter: reveal the quote character by character, hold, advance.
   // Reduced motion shows the full quote. Ticks are not gated on
@@ -745,6 +733,41 @@ export default function App() {
     }, 6000);
     return () => window.clearTimeout(timer);
   }, [quoteIndex, quoteChars]);
+
+  return (
+    <Glass className={styles.quoteCard}>
+      <blockquote className={styles.heroQuote} aria-hidden="true">
+        {/* One template string: split JSX text nodes ("{" + slice + "}")
+            hydrate differently when the slice is empty on the server. */}
+        <p>{`“${heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”`}</p>
+      </blockquote>
+      <footer className={styles.heroQuoteAttribution}>
+        {`— ${heroQuotes[quoteIndex]!.attribution}`}
+      </footer>
+      <blockquote className="visually-hidden" aria-live="off">
+        <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
+        <footer>{`— ${heroQuotes[quoteIndex]!.attribution}`}</footer>
+      </blockquote>
+    </Glass>
+  );
+}
+
+export default function App() {
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [messageStatus, setMessageStatus] = useState("");
+  const [topic, setTopic] = useState("Security challenge");
+  const [draftName, setDraftName] = useState("");
+  const [draftEmail, setDraftEmail] = useState("");
+  const [draftSubject, setDraftSubject] = useState("");
+  const [draftMessage, setDraftMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [invalidField, setInvalidField] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const [activeTab, setActiveTab] = useState("top");
+  const mailtoTimer = useRef<number | undefined>(undefined);
+
+  // A pending mailto must not fire after the modal closes or the app unmounts.
+  useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -890,20 +913,7 @@ export default function App() {
                 <p className={styles.availability}>{site.availability}</p>
               </div>
             </Glass>
-            <Glass className={styles.quoteCard}>
-              <blockquote className={styles.heroQuote} aria-hidden="true">
-                {/* One template string: split JSX text nodes ("{" + slice + "}")
-                    hydrate differently when the slice is empty on the server. */}
-                <p>{`“${heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”`}</p>
-              </blockquote>
-              <footer className={styles.heroQuoteAttribution}>
-                {`— ${heroQuotes[quoteIndex]!.attribution}`}
-              </footer>
-              <blockquote className="visually-hidden" aria-live="off">
-                <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
-                <footer>{`— ${heroQuotes[quoteIndex]!.attribution}`}</footer>
-              </blockquote>
-            </Glass>
+            <HeroQuoteCard />
             <div className={styles.heroCta}>
               <a
                 href="#projects"
