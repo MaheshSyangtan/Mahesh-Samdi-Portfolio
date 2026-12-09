@@ -496,8 +496,62 @@ function focusSection(sectionId: string) {
   });
 }
 
-function Header({ activeTab }: { activeTab: string }) {
+// Active-section tracking lives in a tiny external store so a section
+// crossing re-renders only the header and tab bar that display it, not the
+// whole page tree. The observer installs on first subscription (client
+// only); server snapshot is "top", matching the previous useState default.
+const SECTION_IDS = [
+  "top",
+  "about",
+  "tech-stack",
+  "projects",
+  "education",
+  "experience",
+  "certifications",
+  "contact",
+];
+let activeSection = "top";
+const activeSectionListeners = new Set<() => void>();
+let activeObserver: IntersectionObserver | null = null;
+
+function setActiveSection(id: string) {
+  if (id === activeSection) return;
+  activeSection = id;
+  activeSectionListeners.forEach((listener) => listener());
+}
+
+function subscribeActiveSection(onChange: () => void): () => void {
+  activeSectionListeners.add(onChange);
+  if (!activeObserver && typeof IntersectionObserver !== "undefined") {
+    activeObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    for (const id of SECTION_IDS) {
+      const element = document.getElementById(id);
+      if (element) activeObserver.observe(element);
+    }
+  }
+  return () => {
+    activeSectionListeners.delete(onChange);
+  };
+}
+
+function useActiveSection(): string {
+  return useSyncExternalStore(
+    subscribeActiveSection,
+    () => activeSection,
+    () => "top",
+  );
+}
+
+function Header() {
   const [theme, toggleTheme] = useTheme();
+  const activeTab = useActiveSection();
   const headerRef = useRef<HTMLElement>(null);
 
   // Hide the fixed header on scroll down, show it again on scroll up or
@@ -576,6 +630,23 @@ function Header({ activeTab }: { activeTab: string }) {
         />
       </nav>
     </header>
+  );
+}
+
+function SectionTabBar() {
+  const activeTab = useActiveSection();
+  return (
+    <div className={styles.tabBarWrap}>
+      <TabBar
+        aria-label="Sections"
+        items={tabItems}
+        value={activeTab}
+        onValueChange={(value) => {
+          setActiveSection(value);
+          focusSection(value);
+        }}
+      />
+    </div>
   );
 }
 
@@ -773,39 +844,10 @@ export default function App() {
   const [submitted, setSubmitted] = useState(false);
   const [invalidField, setInvalidField] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
-  const [activeTab, setActiveTab] = useState("top");
   const mailtoTimer = useRef<number | undefined>(undefined);
 
   // A pending mailto must not fire after the modal closes or the app unmounts.
   useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            setActiveTab((prev) => (prev === id ? prev : id));
-          }
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    for (const id of [
-      "top",
-      "about",
-      "tech-stack",
-      "projects",
-      "education",
-      "experience",
-      "certifications",
-      "contact",
-    ]) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, []);
 
   const copyText = async (text: string, label: string) => {
     let msg: string;
@@ -886,18 +928,8 @@ export default function App() {
       <a className={styles.skipLink} href="#content">
         Skip to main content
       </a>
-      <Header activeTab={activeTab} />
-      <div className={styles.tabBarWrap}>
-        <TabBar
-          aria-label="Sections"
-          items={tabItems}
-          value={activeTab}
-          onValueChange={(value) => {
-            setActiveTab(value);
-            focusSection(value);
-          }}
-        />
-      </div>
+      <Header />
+      <SectionTabBar />
       <main id="content" tabIndex={-1} className={styles.main}>
         <div className={styles.shell}>
           <section
