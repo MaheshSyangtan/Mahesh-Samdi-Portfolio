@@ -19,8 +19,8 @@ Navigation switches at laptop width: bottom tab bar below 64rem, toolbar links a
 
 ## Layout
 
-- One centered container for page and header: `--page-pad` side padding (16 / 24 / 32 / 48px), `--container-max` caps width at 1200px (laptop) / 1320px (desktop). `.shell` and `.toolbar` both derive from these tokens; section edges align everywhere.
-- Sections: `padding-block: calc(var(--section-pad) / 2)` — neighbours add their half, so the space between sections is `--section-pad` (48 / 64 / 96 / 96px). Hero and footer follow the same rule.
+- One centered container for page and header: `--page-pad` side padding (16 / 16 / 20 / 24px), `--container-max` caps width at 960px (laptop) / 1020px (desktop). `.shell` and `.toolbar` both derive from these tokens; section edges align everywhere.
+- Sections: `padding-block: calc(var(--section-pad) / 2)` — neighbours add their half, so the space between sections is `--section-pad` (24 / 32 / 48 / 48px). Hero and footer follow the same rule.
 - Header height: `--header-height` is a measured value (12px top pad + toolbar), stepped 56 / 64 / 72px. If the toolbar height ever changes, re-measure all three steps and the ≤26.75rem wrapped value (currently 96px).
 - Safe areas: inline insets on header, shell, and tab bar; top/bottom on header, tab bar, and the phone bottom sheet.
 
@@ -32,12 +32,12 @@ Semantic tokens built on the scale:
 
 | Token           | Mobile | Tablet | Laptop | Desktop |
 | --------------- | ------ | ------ | ------ | ------- |
-| `--grid-gap`    | 16     | 16     | 24     | 24      |
-| `--card-pad`    | 16     | 20     | 24     | 24      |
-| `--heading-gap` | 8      | 12     | 16     | 16      |
-| `--section-pad` | 48     | 64     | 96     | 96      |
+| `--grid-gap`    | 8      | 8      | 16     | 16      |
+| `--card-pad`    | 12     | 12     | 16     | 16      |
+| `--heading-gap` | 8      | 8      | 8      | 8       |
+| `--section-pad` | 24     | 32     | 48     | 48      |
 
-Card variants derive from `--card-pad` (`+ --space-2` projects, `+ --space-4` footer, `--space-4/--space-5` compact certs). Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
+Card variants derive from `--card-pad` (`+ --space-2` projects, `+ --space-4` footer; flat inner cards use `--space-4`). Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
 
 ## Typography
 
@@ -45,14 +45,14 @@ Font: `--font-sans` system stack. Headings: weight 700, line-height 1.2, `letter
 
 | Token            | Mobile | Tablet | Laptop | Desktop | Used by                                           |
 | ---------------- | ------ | ------ | ------ | ------- | ------------------------------------------------- |
-| `--text-display` | 36     | 48     | 56     | 64      | hero name (the page's single `h1`)                |
-| `--text-h2`      | 24     | 28     | 32     | 36      | section titles, footer name                       |
-| `--text-h3`      | 20     | 22     | 24     | 24      | sub-titles, project/skill/contact/footer headings |
+| `--text-display` | 27     | 32     | 39     | 46      | hero name (the page's single `h1`)                |
+| `--text-h2`      | 18     | 21     | 23     | 26      | section titles, footer name                       |
+| `--text-h3`      | 16     | 17     | 18     | 18      | sub-titles, project/skill/contact/footer headings |
 | `--text-body`    | 16     | 16     | 16     | 16      | body text, `h4` card titles, form text            |
-| `--text-small`   | 14     | 14     | 14     | 14      | meta labels (`dt`, Stack), hints, date badge      |
+| `--text-small`   | 14     | 14     | 14     | 14      | meta labels (`dt`, Stack), hints                  |
 | `--text-caption` | 12     | 12     | 12     | 12      | tab-bar labels                                    |
 
-Sizes are `clamp()` between steps (see token definitions), so they move smoothly at in-between widths. The hero role line keeps its own lead clamp (21–28px semibold) — it is a subtitle, not a heading level.
+Sizes are `clamp()` between steps (see token definitions), so they move smoothly at in-between widths. The hero role line keeps its own lead clamp (16–21px semibold) — it is a subtitle, not a heading level.
 
 ## Color
 

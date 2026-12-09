@@ -17,8 +17,8 @@
   --header-height: calc(3.5rem + env(safe-area-inset-top, 0px));
   --radius-sm: 0.5rem;
   --radius-media: 0.75rem;
-  --radius-card: 1.25rem;
-  --radius-panel: 1.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
   --radius-control: 1rem;
   /* Spacing scale: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 / 64 / 96px. */
   --space-1: 0.25rem;
@@ -33,16 +33,16 @@
   --space-24: 6rem;
   /* Layout tokens, stepped at 40rem (640px) / 64rem (1024px) / 90rem (1440px). */
   --page-pad: var(--space-4);
-  --section-pad: var(--space-12);
+  --section-pad: var(--space-6);
   --heading-gap: var(--space-2);
-  --card-pad: var(--space-4);
-  --grid-gap: var(--space-4);
+  --card-pad: var(--space-3);
+  --grid-gap: var(--space-2);
   --btn-h: 3rem;
   --input-h: 3rem;
   /* Type scale, fluid between the 320 / 640 / 1024 / 1440 steps. */
-  --text-display: clamp(2.25rem, 1.8rem + 2.4vw, 4rem);
-  --text-h2: clamp(1.5rem, 1.35rem + 1vw, 2.25rem);
-  --text-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-display: clamp(1.65rem, 1.35rem + 1.7vw, 2.9rem);
+  --text-h2: clamp(1.15rem, 1rem + 0.72vw, 1.6rem);
+  --text-h3: clamp(0.95rem, 0.9rem + 0.36vw, 1.1rem);
   --text-body: 1rem;
   --text-small: 0.875rem;
   --text-caption: 0.75rem;
@@ -265,25 +265,25 @@ img {
 /* Tablet (640px+): wider page padding, 64px navbar, roomier sections. */
 @media (min-width: 40rem) {
   :root {
-    --page-pad: var(--space-6);
-    --section-pad: var(--space-16);
-    --heading-gap: var(--space-3);
-    --card-pad: var(--space-5);
+    --page-pad: var(--space-4);
+    --section-pad: var(--space-8);
+    --heading-gap: var(--space-2);
+    --card-pad: var(--space-3);
     --btn-h: 2.75rem;
     --input-h: 2.75rem;
     --header-height: calc(4rem + env(safe-area-inset-top, 0px));
   }
 }
 
-/* Laptop (1024px+): 1200px container, 72px navbar, 24px grid gaps. */
+/* Laptop (1024px+): 960px container, 72px navbar, 16px grid gaps. */
 @media (min-width: 64rem) {
   :root {
-    --page-pad: var(--space-8);
-    --section-pad: var(--space-24);
-    --heading-gap: var(--space-4);
-    --card-pad: var(--space-6);
-    --grid-gap: var(--space-6);
-    --container-max: 75rem;
+    --page-pad: var(--space-5);
+    --section-pad: var(--space-12);
+    --heading-gap: var(--space-2);
+    --card-pad: var(--space-4);
+    --grid-gap: var(--space-4);
+    --container-max: 60rem;
     --btn-h: 2.5rem;
     --input-h: 2.5rem;
     /* Navbar slimmed: 12px top pad + 48px toolbar group = 60px. */
@@ -291,11 +291,11 @@ img {
   }
 }
 
-/* Desktop (1440px+): 1320px container, 48px page padding. */
+/* Desktop (1440px+): 1020px container, 24px page padding. */
 @media (min-width: 90rem) {
   :root {
-    --page-pad: var(--space-12);
-    --container-max: 82.5rem;
+    --page-pad: var(--space-6);
+    --container-max: 63.75rem;
   }
 }
 
