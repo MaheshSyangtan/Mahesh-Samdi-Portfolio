@@ -24,7 +24,7 @@ export interface Project {
 
 export interface SkillGroup {
   title: string;
-  icon: "code" | "globe" | "cloud" | "branch" | "monitor" | "layers" | "shield";
+  icon: "code" | "globe" | "cloud" | "server" | "branch" | "monitor" | "layers" | "shield";
   items: string[];
 }
 
@@ -121,9 +121,14 @@ export const skillGroups: SkillGroup[] = [
     items: ["HTML", "CSS", "Node.js", "Bun"],
   },
   {
-    title: "Cloud and Backend",
+    title: "Cloud",
     icon: "cloud",
-    items: ["Supabase", "Cloudflare"],
+    items: ["Cloudflare"],
+  },
+  {
+    title: "Backend",
+    icon: "server",
+    items: ["Supabase"],
   },
   {
     title: "Version Control",
