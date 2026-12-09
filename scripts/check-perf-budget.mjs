@@ -4,7 +4,7 @@
 // conservative measure). Run after `bun run build`.
 //
 // Budgets were set from the optimized build (last measured: JS gzip
-// 123,102 B, CSS gzip 13,989 B, HTML gzip 8,252 B) with headroom.
+// 123,102 B, CSS gzip 13,989 B, HTML gzip 8,296 B) with headroom.
 // Raise a budget only with a deliberate change that explains why.
 // CSS 14,000 -> 14,100: static fluid mesh backdrop (organic blob
 // radii) measured 13,989 gzip. Animated drift keyframes were tried
