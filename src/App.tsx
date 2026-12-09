@@ -1287,7 +1287,14 @@ export default function App() {
             </div>
             <div className={styles.footerBottom}>
               <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
-              <p>Built with React, Vite, and Glisse.</p>
+              <p>
+                Designed and built by{" "}
+                <a href={site.creditHref} target="_blank" rel="noopener noreferrer">
+                  {site.credit}
+                  <span className="visually-hidden">(opens in new tab)</span>
+                </a>
+                .
+              </p>
               <a
                 href="#top"
                 className={styles.backTop}

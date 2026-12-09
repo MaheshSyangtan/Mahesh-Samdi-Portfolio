@@ -81,6 +81,10 @@ export const site = {
   // Fixed value (not computed at render) so prerendered HTML and hydration
   // always agree. Update it each January.
   copyrightYear: 2026,
+  // Site designed and built by Bisu Ghalan; credited in the footer only,
+  // kept small so the spotlight stays on Mahesh.
+  credit: "Bisu Ghalan",
+  creditHref: "https://bisu.com.np/",
   title: "Mahesh Syangtan | Cybersecurity Student",
   description:
     "Mahesh Syangtan is a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects.",

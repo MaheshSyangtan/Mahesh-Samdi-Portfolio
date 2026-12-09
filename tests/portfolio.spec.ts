@@ -263,7 +263,11 @@ test("footer has navigation, connect links, and copyright", async ({ page }) => 
   await expect(footer.getByRole("heading", { name: "Connect", level: 3 })).toBeVisible();
   await expect(footer.getByRole("link", { name: "Home" })).toHaveAttribute("href", "#top");
   await expect(footer.getByText(/All rights reserved/)).toBeVisible();
-  await expect(footer.getByText(/Built with React, Vite, and Glisse/)).toBeVisible();
+  await expect(footer.getByText(/Designed and built by/)).toBeVisible();
+  await expect(footer.getByRole("link", { name: /Bisu Ghalan/ })).toHaveAttribute(
+    "href",
+    "https://bisu.com.np/",
+  );
   await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
 });
 
