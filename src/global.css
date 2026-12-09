@@ -181,6 +181,17 @@ a[aria-disabled="true"] {
   color: var(--on-accent);
 }
 
+/* Caveat (OFL) for the hero quote only. Subset WOFF2 (ASCII + curly quotes,
+   18KB) self-hosted in public/ so no external font requests; swap fallback
+   keeps the quote readable while it loads. */
+@font-face {
+  font-family: "Caveat";
+  src: url("/caveat-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Glisse's modal close is 40px; bring the icon-only target to 44px. */
 body .lg-sheet-close {
   min-width: 44px;

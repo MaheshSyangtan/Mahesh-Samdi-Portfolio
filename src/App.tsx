@@ -508,17 +508,37 @@ export default function App() {
   const [copyStatus, setCopyStatus] = useState("");
   const [activeTab, setActiveTab] = useState("top");
   const [quoteIndex, setQuoteIndex] = useState(0);
+  // Reduced motion is checked once at first render (client-only effect below
+  // syncs the full quote); SSR always starts at 0 like the client.
+  const [quoteChars, setQuoteChars] = useState(0);
 
-  // Rotate the hero quote every 6s (Apple Music-style crossfade). Pauses
-  // while the tab is hidden; reduced motion keeps the first quote still.
+  // Typewriter: reveal the quote character by character, hold, advance.
+  // Pauses while the tab is hidden; reduced motion shows the full quote.
   useEffect(() => {
     if (heroQuotes.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setQuoteIndex((i) => (i + 1) % heroQuotes.length);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const full = heroQuotes[quoteIndex]!.text.length + 2;
+    if (reduced) {
+      if (quoteChars !== full) {
+        const timer = window.setTimeout(() => setQuoteChars(full), 0);
+        return () => window.clearTimeout(timer);
+      }
+      return;
+    }
+    if (quoteChars < full) {
+      const timer = window.setTimeout(() => {
+        if (!document.hidden) setQuoteChars((n) => n + 1);
+      }, 45);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) {
+        setQuoteIndex((i) => (i + 1) % heroQuotes.length);
+        setQuoteChars(0);
+      }
     }, 6000);
-    return () => window.clearInterval(timer);
-  }, []);
+    return () => window.clearTimeout(timer);
+  }, [quoteIndex, quoteChars]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -627,38 +647,23 @@ export default function App() {
             aria-labelledby="hero-heading"
           >
             <Glass className={styles.heroGlass}>
-              <div className={styles.heroLead}>
-                <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
-                  {site.name}
-                </h1>
-                <p className={styles.heroRole}>{site.role}</p>
-                <p className={styles.availability}>{site.availability}</p>
-              </div>
-              <div className={styles.heroQuoteWrap}>
-                <div className={styles.heroQuoteStack} aria-hidden="true">
-                  {heroQuotes.map((quote, index) => (
-                    <blockquote
-                      key={quote.text}
-                      className={`${styles.heroQuote} ${index === quoteIndex ? styles.heroQuoteActive : ""}`}
-                    >
-                      <p>“{quote.text}”</p>
-                      <footer>— {quote.attribution}</footer>
-                    </blockquote>
-                  ))}
-                </div>
-                <blockquote className="visually-hidden" aria-live="off">
-                  <p>“{heroQuotes[quoteIndex]!.text}”</p>
-                  <footer>— {heroQuotes[quoteIndex]!.attribution}</footer>
-                </blockquote>
-                <div className={styles.quoteDots} aria-hidden="true">
-                  {heroQuotes.map((quote, index) => (
-                    <span
-                      key={quote.text}
-                      className={`${styles.quoteDot} ${index === quoteIndex ? styles.quoteDotActive : ""}`}
-                    />
-                  ))}
-                </div>
-              </div>
+              <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
+                {site.name}
+              </h1>
+              <p className={styles.heroRole}>{site.role}</p>
+              <p className={styles.availability}>{site.availability}</p>
+            </Glass>
+            <Glass className={styles.quoteCard}>
+              <blockquote className={styles.heroQuote} aria-hidden="true">
+                <p>“{heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”</p>
+              </blockquote>
+              <footer className={styles.heroQuoteAttribution}>
+                — {heroQuotes[quoteIndex]!.attribution}
+              </footer>
+              <blockquote className="visually-hidden" aria-live="off">
+                <p>“{heroQuotes[quoteIndex]!.text}”</p>
+                <footer>— {heroQuotes[quoteIndex]!.attribution}</footer>
+              </blockquote>
             </Glass>
             <div className={styles.heroCta}>
               <a href="#about" className={styles.heroCtaLink} onClick={() => focusSection("about")}>

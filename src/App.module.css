@@ -180,23 +180,13 @@
 
 .heroGlass {
   /* Full shell width so its edges line up with every section card. */
-  display: grid;
-  gap: var(--space-4);
   padding: clamp(1.25rem, 3vw, 2rem);
   border-radius: var(--radius-panel);
   color: var(--ink);
 }
 
-.heroLead > p:last-child {
+.availability {
   margin-bottom: 0;
-}
-
-@media (min-width: 64rem) {
-  .heroGlass {
-    grid-template-columns: 1.1fr 1fr;
-    gap: var(--space-6);
-    align-items: start;
-  }
 }
 
 .inlineLink {
@@ -238,74 +228,71 @@
   margin: 0 0 var(--space-5);
 }
 
-.heroQuoteWrap {
-  display: grid;
-  gap: var(--space-4);
-  align-content: start;
-  margin: 0;
-  min-width: 0;
-}
-
-/* Crossfade stack: all quotes share one cell, so the card never jumps
-   size as quotes rotate. Height fits the longest quote (three lines). */
-.heroQuoteStack {
-  display: grid;
-  min-height: 7.5rem;
+/* Quotes live in their own card under the hero, same radius/padding role
+   as the hero card so the pair reads as one block. Quote text is centered;
+   attribution sits at the bottom-right. */
+.quoteCard {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--grid-gap);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-panel);
+  color: var(--ink);
+  text-align: center;
 }
 
 .heroQuote {
-  grid-area: 1 / 1;
-  margin: 0;
+  margin: 0 auto;
   max-width: 70ch;
-  opacity: 0;
-  transform: translateY(var(--space-2));
-  transition:
-    opacity 0.9s ease,
-    transform 0.9s ease;
-  pointer-events: none;
+  min-height: var(--space-12);
 }
 
-.heroQuoteActive {
-  opacity: 1;
-  transform: none;
+/* Typing caret after the last revealed character. */
+.heroQuote p::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: var(--space-1);
+  background: currentColor;
+  vertical-align: -0.12em;
+  animation: quoteCaret 1s step-end infinite;
+}
+
+@keyframes quoteCaret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 .heroQuote p {
-  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-  line-height: 1.4;
+  font-family: "Caveat", cursive;
+  font-size: clamp(1.5rem, 1.35rem + 0.8vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.35;
   margin: 0;
+  text-align: center;
 }
 
-.heroQuote footer {
+.heroQuoteAttribution {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  align-self: flex-end;
   color: var(--muted);
-  font-size: var(--text-small);
-  margin-top: var(--space-2);
-}
-
-.quoteDots {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.quoteDot {
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: 999px;
-  background: var(--line);
-  transition:
-    background-color 0.6s ease,
-    transform 0.6s ease;
-}
-
-.quoteDotActive {
-  background: var(--accent-fill);
-  transform: scale(1.25);
+  font-family: "Caveat", cursive;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 600;
+  text-align: right;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroQuote,
-  .quoteDot {
-    transition: none;
+  .heroQuote p::after {
+    /* Reduced motion: full quote, no caret blink. */
+    display: none;
   }
 }
 
