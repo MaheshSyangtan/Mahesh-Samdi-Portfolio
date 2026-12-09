@@ -1,7 +1,7 @@
 // Drops CSS rules for Glisse components this app never renders.
 //
-// The app uses Button, Glass, Input, Modal, SegmentedControl, Select,
-// TabBar, Toolbar and the Spinner Button pulls in internally. Glisse's
+// The app uses Button, Glass, Input, Modal, Select, TabBar, Toolbar and
+// the Spinner Button pulls in internally. Glisse's
 // stylesheet also carries Sidebar, Sheet-style menus, Slider, Switch,
 // Checkbox, RadioGroup, Stepper, ScrollArea, SearchField, Combobox,
 // ContextMenu and Progress rules. Those components are already
@@ -34,6 +34,7 @@ const DROP_PREFIXES = [
   "lg-scroll-area",
   "lg-search-field",
   "lg-progress",
+  "lg-segmented",
 ];
 
 const assetsDir = path.join("dist", "assets");
