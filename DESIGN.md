@@ -2,7 +2,7 @@
 
 Source of truth for values: the `:root` tokens in `src/global.css`. This file mirrors them — if they disagree, the tokens win and this file gets fixed in the same commit. Layout/component styles live in `src/App.module.css`; all personal facts live in `src/content.ts` (never restyle facts, never invent new ones).
 
-Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid Glass surfaces (Glisse) over a static aurora backdrop, system SF type, tight heading tracking, hairline section rules. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1. The backdrop is still: an earlier animated drift + cursor glint + card sheen were removed on request and must not come back without an explicit instruction. No webfonts are bundled (SF is Apple-licensed); the stack resolves to SF Pro on Apple devices, Segoe UI on Windows.
+Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid Glass surfaces (Glisse) over a static aurora backdrop, system SF type, tight heading tracking, hairline section rules. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1. The backdrop is still: an earlier animated drift + cursor glint + card sheen were removed on request and must not come back without an explicit instruction. No webfont is bundled for UI type (SF is Apple-licensed); the one exception is the subset Caveat WOFF2 for the hero quote only. The stack resolves to SF Pro on Apple devices, Segoe UI on Windows.
 
 ## Breakpoints (mobile-first, rem-based so text zoom rescales them)
 
@@ -13,7 +13,7 @@ Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid
 | Laptop  | 64–89.99rem (1024–1439px) | `min-width: 64rem` |
 | Desktop | ≥ 90rem (1440px+)         | `min-width: 90rem` |
 
-Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (header-height step + segmented width clamp) and `width < 26.75rem` (tab-bar labels hidden, icons keep accessible names — at phone widths each tab is narrower than its longest label).
+Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (header-height step + segmented width clamp) and `width < 26.75rem` (tab-bar labels visually hidden but kept in the accessibility tree, so icon-only links retain names — at phone widths each tab is narrower than its longest label).
 
 Navigation switches at laptop width: bottom tab bar below 64rem, toolbar links at/above it. There is no sidebar and no hamburger drawer; the tab bar is the collapsed navigation (all sections reachable, `aria-current` marks the visible one).
 
@@ -47,8 +47,8 @@ Font: `--font-sans` system stack. Headings: weight 700, line-height 1.2, `letter
 | ---------------- | ------ | ------ | ------ | ------- | ------------------------------------------------- |
 | `--text-display` | 27     | 32     | 39     | 46      | hero name (the page's single `h1`)                |
 | `--text-h2`      | 18     | 21     | 23     | 26      | section titles                                    |
-| `--text-h3`      | 16     | 17     | 18     | 18      | sub-titles, project/skill/contact/footer headings |
-| `--text-body`    | 16     | 16     | 16     | 16      | body text, `h4` card titles, form text            |
+| `--text-h3`      | 15.5   | 16.7   | 17.6   | 17.6    | sub-titles, project/skill/contact/footer headings |
+| `--text-body`    | 16     | 16     | 16     | 16      | body text, `h3` card titles, form text            |
 | `--text-small`   | 14     | 14     | 14     | 14      | meta labels (`dt`, Stack), hints                  |
 | `--text-caption` | 12     | 12     | 12     | 12      | tab-bar labels                                    |
 
@@ -71,17 +71,17 @@ Glass: `--lg-glass` white 65% / dark `rgb(38 38 46)` at 75% alpha. The dark alph
 
 ## Component sizes
 
-| Component                        | Mobile   | Tablet   | Laptop+  |
-| -------------------------------- | -------- | -------- | -------- |
-| Buttons (`--btn-h`)              | 48       | 44       | 40       |
-| Inputs (`--input-h`, 16px text)  | 48       | 44       | 40       |
-| Navbar (segmented/toolbar group) | 56 total | 64 total | 72 total |
+| Component                        | Mobile | Tablet | Laptop+ |
+| -------------------------------- | ------ | ------ | ------- |
+| Buttons (`--btn-h`)              | 48     | 44     | 40      |
+| Inputs (`--input-h`, 16px text)  | 48     | 44     | 40      |
+| Header (measured, incl. top pad) | 44     | 44     | 60      |
 
-At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, theme segments, the modal close, and the back-to-top button are 44px+ at every width. Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
+At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, the theme toggle, hero CTAs, the modal close, and the back-to-top button keep 44px hit areas at every width (invisible `::after` ring where the visual pill is 32px). Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
 
 ## Components and behavior
 
-- Header: floating glass toolbar (brand block, spacer, nav group, theme segmented control). Nav group hidden below laptop width. Current section marked with `aria-current` + tint (Glisse drops `aria-pressed` on href items — see AGENTS.md).
+- Header: floating glass toolbar (brand block, spacer, nav group, theme toggle button). Nav group hidden below laptop width. Current section marked with `aria-current` + tint (Glisse drops `aria-pressed` on href items — see AGENTS.md).
 - Hero: glass card with a circular portrait centered above centered text at every orientation. CTA pills below the card.
 - Project cards: single column; meta grid stacks, then Problem|Role + spanning Result (tablet), then weighted 1.15/0.85/1.3 three columns (laptop+).
 - Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
@@ -97,4 +97,4 @@ Every interactive element needs hover, `:focus-visible`, and `:active` feedback 
 
 ## Performance
 
-System fonts only (no webfont cost), one optimized hero portrait image. JS/CSS/HTML gzip budgets live in `scripts/check-perf-budget.mjs` and run inside `bun run build`. Bundle tradeoff and purge rationale: README "Toolchain notes".
+System fonts for UI type (no UI webfont cost; subset Caveat WOFF2 only for the hero quote), one optimized hero portrait image. JS/CSS/HTML gzip budgets live in `scripts/check-perf-budget.mjs` and run inside `bun run build`. Bundle tradeoff and purge rationale: README "Toolchain notes".

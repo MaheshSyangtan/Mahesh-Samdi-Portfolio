@@ -276,7 +276,7 @@ img {
   }
 }
 
-/* Laptop (1024px+): 960px container, 72px navbar, 16px grid gaps. */
+/* Laptop (1024px+): 960px container, 60px header bottom, 16px grid gaps. */
 @media (min-width: 64rem) {
   :root {
     --page-pad: var(--space-5);

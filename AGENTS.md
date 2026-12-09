@@ -23,7 +23,7 @@ Read `README.md` and `DESIGN.md` first. `DESIGN.md` mirrors the tokens in `src/g
   - Control heights/fonts come from `--lg-control-size` / `--lg-control-font`; set them via tokens, not font overrides on inner elements.
   - Sections carry `data-glisse-backdrop` for the glass refraction bend. Removing it is a visual change, not a cleanup.
 - `--header-height` values are measured, not derived (see DESIGN.md). Any toolbar change invalidates them — re-measure at 320 / 430 / 768 / 1024px before committing.
-- Fonts: system stack only (`--font-sans`). Never bundle a webfont (SF is Apple-licensed; zero font-loading cost is deliberate).
+- Fonts: system stack only for UI (`--font-sans`). Never bundle a webfont for UI text (SF is Apple-licensed; zero font-loading cost is deliberate). The sole exception is the subset Caveat WOFF2 for the hero quote (`public/caveat-600.woff2`, `font-display: swap`).
 
 ## Verify before calling anything done
 

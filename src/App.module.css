@@ -141,7 +141,8 @@
 }
 
 .toolbar :global(.lg-toolbar-group) {
-  /* Only rendered at laptop width and up, where the navbar is 72px. */
+  /* Only rendered at laptop width and up, where the group is 48px tall
+     (60px header bottom incl. top pad; see --header-height). */
   height: var(--space-12);
 }
 
