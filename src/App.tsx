@@ -383,16 +383,16 @@ function useTheme(): [ThemePreference, (next: ThemePreference) => void] {
 // name and tooltip when an icon is present, so text-only items render the
 // visible label instead.
 const navItems = [
-  { label: "Projects", href: "#projects" },
   { label: "About", href: "#about" },
+  { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
 
 const tabItems = [
   { value: "top", label: "Home", icon: <HomeIcon />, href: "#top" },
-  { value: "projects", label: "Projects", icon: <FolderIcon />, href: "#projects" },
   { value: "about", label: "About", icon: <UserIcon />, href: "#about" },
+  { value: "projects", label: "Projects", icon: <FolderIcon />, href: "#projects" },
   { value: "experience", label: "Experience", icon: <BriefcaseIcon />, href: "#experience" },
   { value: "contact", label: "Contact", icon: <MailIcon />, href: "#contact" },
 ];
@@ -520,7 +520,7 @@ export default function App() {
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
-    for (const id of ["top", "projects", "about", "experience", "contact"]) {
+    for (const id of ["top", "about", "projects", "experience", "contact"]) {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     }
@@ -625,14 +625,55 @@ export default function App() {
               <p className={styles.heroIntro}>{heroIntro}</p>
             </Glass>
             <div className={styles.heroCta}>
-              <a
-                href="#projects"
-                className={styles.heroCtaLink}
-                onClick={() => focusSection("projects")}
-              >
+              <a href="#about" className={styles.heroCtaLink} onClick={() => focusSection("about")}>
                 <ArrowDownIcon />
-                View projects
+                About me
               </a>
+            </div>
+          </section>
+
+          <section
+            id="about"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="about-heading"
+          >
+            <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
+              About
+            </h2>
+            {bio.map((paragraph) => (
+              <p key={paragraph} className={styles.bioParagraph}>
+                {paragraph}
+              </p>
+            ))}
+            <Glass className={styles.focusPanel}>
+              <ul className={styles.focusList} aria-label="Focus areas">
+                {focusAreas.map((area) => (
+                  <li key={area}>{area}</li>
+                ))}
+              </ul>
+            </Glass>
+            <div className={styles.skillGrid}>
+              {skillGroups.map((group) => {
+                const slug = skillSlug(group.title);
+                return (
+                  <div key={group.title}>
+                    <Glass className={styles.glassCard}>
+                      <h3 id={`skill-${slug}`} className={styles.skillTitle}>
+                        <span className={styles.headingIcon} aria-hidden="true">
+                          <SkillGroupIcon icon={group.icon} />
+                        </span>
+                        {group.title}
+                      </h3>
+                      <ul className={styles.skillList}>
+                        {group.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </Glass>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
@@ -712,51 +753,6 @@ export default function App() {
                 ))}
               </ol>
             )}
-          </section>
-
-          <section
-            id="about"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="about-heading"
-          >
-            <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
-              About
-            </h2>
-            {bio.map((paragraph) => (
-              <p key={paragraph} className={styles.bioParagraph}>
-                {paragraph}
-              </p>
-            ))}
-            <Glass className={styles.focusPanel}>
-              <ul className={styles.focusList} aria-label="Focus areas">
-                {focusAreas.map((area) => (
-                  <li key={area}>{area}</li>
-                ))}
-              </ul>
-            </Glass>
-            <div className={styles.skillGrid}>
-              {skillGroups.map((group) => {
-                const slug = skillSlug(group.title);
-                return (
-                  <div key={group.title}>
-                    <Glass className={styles.glassCard}>
-                      <h3 id={`skill-${slug}`} className={styles.skillTitle}>
-                        <span className={styles.headingIcon} aria-hidden="true">
-                          <SkillGroupIcon icon={group.icon} />
-                        </span>
-                        {group.title}
-                      </h3>
-                      <ul className={styles.skillList}>
-                        {group.items.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </Glass>
-                  </div>
-                );
-              })}
-            </div>
           </section>
 
           <section
@@ -933,13 +929,13 @@ export default function App() {
                     </a>
                   </li>
                   <li>
-                    <a href="#projects" onClick={() => focusSection("projects")}>
-                      Projects
+                    <a href="#about" onClick={() => focusSection("about")}>
+                      About
                     </a>
                   </li>
                   <li>
-                    <a href="#about" onClick={() => focusSection("about")}>
-                      About
+                    <a href="#projects" onClick={() => focusSection("projects")}>
+                      Projects
                     </a>
                   </li>
                   <li>
