@@ -529,7 +529,6 @@ function Header({ activeTab }: { activeTab: string }) {
               onClick={() => focusSection("top")}
             >
               <span className="lg-toolbar-title-text">{site.name}</span>
-              <span className="lg-toolbar-subtitle">{site.role}</span>
             </a>,
             "spacer",
             navItems.map((item) => ({
