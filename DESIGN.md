@@ -2,7 +2,7 @@
 
 Source of truth for values: the `:root` tokens in `src/global.css`. This file mirrors them — if they disagree, the tokens win and this file gets fixed in the same commit. Layout/component styles live in `src/App.module.css`; all personal facts live in `src/content.ts` (never restyle facts, never invent new ones).
 
-Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid Glass surfaces (Glisse) over a static aurora backdrop, system SF type, tight heading tracking, hairline section rules. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1. The backdrop is still: an earlier animated drift + cursor glint + card sheen were removed on request and must not come back without an explicit instruction. No webfont is bundled for UI type (SF is Apple-licensed); the one exception is the subset Caveat WOFF2 for the hero quote only. The stack resolves to SF Pro on Apple devices, Segoe UI on Windows.
+Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid Glass surfaces (Glisse) over a fluid mesh-gradient aurora backdrop, system SF type, tight heading tracking, hairline section rules. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1. The mesh blobs are static organic soft-edged shapes (fluid mesh-gradient read, zero motion cost): animated drift was tried per owner request and reverted the same day — a moving backdrop forces every glass surface to repaint its blur per frame and timed out the E2E suite; a blur() filter was likewise removed (radial falloff is already soft, and WebKit software rasterization timed out under parallel load). The earlier cursor glint + card sheen stay removed. No webfont is bundled for UI type (SF is Apple-licensed); the one exception is the subset Caveat WOFF2 for the hero quote only. The stack resolves to SF Pro on Apple devices, Segoe UI on Windows.
 
 ## Breakpoints (mobile-first, rem-based so text zoom rescales them)
 
@@ -61,13 +61,13 @@ Apple neutrals + system blue. Tokens in `src/global.css` use `light-dark()`; fil
 | Token                          | Light                 | Dark                  |
 | ------------------------------ | --------------------- | --------------------- |
 | `--bg`                         | `#e9e9ed`             | `#0a0a0f`             |
-| `--surface`                    | `#f4f4f7`             | `#1c1c22`             |
+| `--surface`                    | `#f8f8fa`             | `#1c1c22`             |
 | `--ink`                        | `#1d1d1f`             | `#f5f5f7`             |
 | `--muted`                      | `#515154`             | `#a1a1a6`             |
 | `--accent` / `--accent-strong` | `#0066cc` / `#004a99` | `#2997ff` / `#66b3ff` |
 | `--line`                       | `#d9d9de`             | `#2e2e36`             |
 
-Glass: `--lg-glass` grey `rgb(236 236 240)` at 52% / dark `rgb(38 38 46)` at 75% alpha. The dark alpha is a contrast requirement (muted text over the saturated backdrop fell to ~3.3:1 at 58%), not a style knob — lower it only with a contrast recheck. Light glass is greyer and more transparent over a muted light aurora (owner request; modeled worst-case muted 6.4:1, accent 4.5:1) — recheck contrast before lowering the light alpha or raising light gradient alphas. Focus ring: `--lg-ring` (`#004a99` light / white dark), 3px global `:focus-visible`.
+Glass: `--lg-glass` grey `rgb(236 236 240)` at 56% / dark `rgb(38 38 46)` at 75% alpha. The dark alpha is a contrast requirement (muted text over the saturated backdrop fell to ~3.3:1 at 58%), not a style knob — lower it only with a contrast recheck. Light glass is a grey tint over the vivid fluid mesh aurora (owner request; modeled worst-case muted ~6.5:1, accent ~4.6:1) — recheck contrast before lowering the light alpha. Focus ring: `--lg-ring` (`#004a99` light / white dark), 3px global `:focus-visible`.
 
 ## Component sizes
 
@@ -93,7 +93,7 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 
 ## States and accessibility floor
 
-Every interactive element needs hover, `:focus-visible`, and `:active` feedback where relevant; Glisse components provide their own, custom links/cards add theirs in `App.module.css`. Disabled state exists only on the modal Compose button (after submit). Touch targets ≥44px on coarse pointers; inputs ≥16px text (no iOS focus zoom); semantic landmarks + labelled navs; skip link first; `prefers-reduced-motion` kills smooth scroll and transitions (`global.css`) — the backdrop itself never moves. Tested contrast: text on solid surfaces and on dark glass at 75% alpha.
+Every interactive element needs hover, `:focus-visible`, and `:active` feedback where relevant; Glisse components provide their own, custom links/cards add theirs in `App.module.css`. Disabled state exists only on the modal Compose button (after submit). Touch targets ≥44px on coarse pointers; inputs ≥16px text (no iOS focus zoom); semantic landmarks + labelled navs; skip link first; `prefers-reduced-motion` kills smooth scroll and transitions (`global.css`); mesh blobs are static shapes. Tested contrast: text on solid surfaces and on dark glass at 75% alpha.
 
 ## Performance
 

@@ -4,15 +4,18 @@
 // conservative measure). Run after `bun run build`.
 //
 // Budgets were set from the optimized build (last measured: JS gzip
-// 119,105 B, CSS gzip 13,385 B, HTML gzip 6,686 B) with headroom.
+// 123,056 B, CSS gzip 13,989 B, HTML gzip 7,700 B) with headroom.
 // Raise a budget only with a deliberate change that explains why.
+// CSS 14,000 -> 14,100: static fluid mesh backdrop (organic blob
+// radii) measured 13,989 gzip. Animated drift keyframes were tried
+// and reverted (continuous glass repaint timed out E2E).
 
 import { readdir, readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 const BUDGETS = [
   { label: "JS (all chunks, gzip)", limit: 130_000 },
-  { label: "CSS (all files, gzip)", limit: 14_000 },
+  { label: "CSS (all files, gzip)", limit: 14_100 },
   { label: "HTML (prerendered, gzip)", limit: 8_000 },
 ];
 
