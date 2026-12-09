@@ -131,8 +131,8 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
-// Live demo links supplied by the owner on 2026-12-08. No repository links
-// are listed because no public repo URLs were supplied for these projects.
+// Live demo links supplied by the owner. Repository links point at the
+// owner's public GitHub repos (OpsPilot AI repo not yet supplied).
 export const projects: Project[] = [
   {
     name: "OpsPilot AI",
@@ -148,11 +148,23 @@ export const projects: Project[] = [
     name: "Discover Nepal",
     problem:
       "People planning a Nepal trip have to piece together history, places, routes, and practical details from many sources.",
-    role: "Built the interactive site and trip planner.",
-    stack: ["Cloudflare Workers"],
+    role: "Built the 17-section cinematic site, the 3D peak inspector, and the trip planner.",
+    stack: [
+      "React 19",
+      "TypeScript",
+      "Vite",
+      "Tailwind CSS v4",
+      "Three.js",
+      "GSAP",
+      "Framer Motion",
+      "Lenis",
+    ],
     result:
-      "An interactive guide covering Nepal's history, UNESCO heritage, Himalayan peaks and trekking routes, festivals, food, and wildlife, with a custom trip planner.",
-    links: [{ label: "Live demo", href: "https://tourism.lanamahesh128.workers.dev/" }],
+      "A scroll-driven guide from Everest to Chitwan: history timeline, UNESCO sites, a 3D Himalayan peak inspector, trekking and festival guides, food and wildlife sections, a seasonal travel matrix, and a trip planner that builds day-by-day itineraries from duration, style, season, and budget.",
+    links: [
+      { label: "GitHub", href: "https://github.com/MaheshSyangtan/tourism" },
+      { label: "Live demo", href: "https://tourism.lanamahesh128.workers.dev/" },
+    ],
   },
 ];
 
