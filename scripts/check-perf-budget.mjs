@@ -3,20 +3,18 @@
 // Cloudflare serves is Brotli, which is smaller, so gzip is the
 // conservative measure). Run after `bun run build`.
 //
-// Budgets were set from the optimized build (last measured: JS gzip
-// 123,102 B, CSS gzip 13,989 B, HTML gzip 8,296 B) with headroom.
-// Raise a budget only with a deliberate change that explains why.
-// CSS 14,000 -> 14,100: static fluid mesh backdrop (organic blob
-// radii) measured 13,989 gzip. Animated drift keyframes were tried
-// and reverted (continuous glass repaint timed out E2E).
-// HTML 8,000 -> 8,600: inline loading-overlay CSS in index.html
-// (must paint before any stylesheet loads) measured 8,240 gzip.
+// Budgets were set from the measured build (JS gzip 123,177 B, CSS
+// 13,924 B, HTML 8,424 B) with headroom. Raise a budget only with a
+// deliberate change that explains why. JS was tightened 130,000 ->
+// 126,000 after the Dec 2026 perf pass (quote state isolation,
+// portrait srcset, Caveat glyph subset, favicon palette, segmented
+// CSS purge).
 
 import { readdir, readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 const BUDGETS = [
-  { label: "JS (all chunks, gzip)", limit: 130_000 },
+  { label: "JS (all chunks, gzip)", limit: 126_000 },
   { label: "CSS (all files, gzip)", limit: 14_100 },
   { label: "HTML (prerendered, gzip)", limit: 8_600 },
 ];

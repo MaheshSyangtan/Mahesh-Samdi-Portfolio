@@ -120,8 +120,8 @@
   transition: transform 0.3s ease;
 }
 
-/* Scroll-driven hide: slides away on scroll down, returns on scroll up.
-   Focus inside (keyboard) always brings it back. */
+/* Hide on scroll down, return on scroll up. Focus inside (keyboard)
+   always brings it back. */
 .headerWrapHidden {
   transform: translateY(-100%);
 }
@@ -200,8 +200,6 @@
   border-radius: var(--radius-control);
 }
 
-/* Visual pill is 32px tall inside the 48px group; invisible ring keeps a
-   44px tap target, same pattern as the theme toggle and hero CTAs. */
 .toolbar :global(.lg-toolbar-item)::after {
   content: "";
   position: absolute;
@@ -313,7 +311,6 @@
   min-height: var(--space-12);
 }
 
-/* Typing caret after the last revealed character. */
 .heroQuote p::after {
   content: "";
   display: inline-block;
@@ -357,7 +354,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .heroQuote p::after {
-    /* Reduced motion: full quote, no caret blink. */
     display: none;
   }
 }
@@ -398,7 +394,6 @@
   transition: background-color 0.2s ease;
 }
 
-/* Visual pill is 32px; invisible ring keeps a 44px tap target. */
 .heroCtaLink::after {
   content: "";
   position: absolute;
@@ -421,7 +416,6 @@
 }
 
 .section {
-  /* Half the between-sections space above and below; neighbours add theirs. */
   padding-block: calc(var(--section-pad) / 2);
   border-top: 1px solid var(--line);
 }
@@ -852,7 +846,6 @@
 }
 
 @media (min-width: 40rem) {
-  /* Two items: side by side from tablet up, filling the row at every width. */
   .certList {
     grid-template-columns: 1fr 1fr;
   }
@@ -888,7 +881,6 @@
   gap: var(--grid-gap);
 }
 
-/* Card columns: 1 mobile / 2 tablet / 3 laptop+ (only three cards exist). */
 .contactGrid > * {
   flex: 1 1 100%;
 }
@@ -1147,7 +1139,6 @@
   background-color: color-mix(in srgb, var(--accent-fill) 92%, white);
 }
 
-/* Full-width submit in the phone bottom sheet. */
 @media (width < 40rem) {
   .modalFooter :global(.lg-button) {
     flex: 1 1 100%;

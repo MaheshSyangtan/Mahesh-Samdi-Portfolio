@@ -781,8 +781,7 @@ function TodoNote({ children }: { children: string }) {
 }
 
 // Quote typewriter owns its state so each 45ms tick re-renders only this
-// card, not the whole page. Timing and text are unchanged from when the
-// state lived in App.
+// card, not the whole page.
 function HeroQuoteCard() {
   const [quoteIndex, setQuoteIndex] = useState(0);
   // Reduced motion is checked once at first render (client-only effect below

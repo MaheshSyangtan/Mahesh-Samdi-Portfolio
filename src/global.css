@@ -265,7 +265,7 @@ img {
   }
 }
 
-/* Tablet (640px+): wider page padding, 64px navbar, roomier sections. */
+/* Tablet (640px+): wider page padding, roomier sections. */
 @media (min-width: 40rem) {
   :root {
     --page-pad: var(--space-4);
