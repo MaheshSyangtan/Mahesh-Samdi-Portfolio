@@ -1,4 +1,4 @@
-import { Button, Glass, Input, Modal, Select, TabBar, Toolbar, ToolbarTitle } from "glisse";
+import { Button, Glass, Input, Modal, Select, TabBar, Toolbar } from "glisse";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
@@ -479,6 +479,25 @@ function focusSection(sectionId: string) {
 function Header({ activeTab }: { activeTab: string }) {
   const [theme, toggleTheme] = useTheme();
   const headerRef = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
+
+  // Hide the fixed header on scroll down, show it again on scroll up or
+  // near the top. Keyboard focus inside always reveals it (see CSS).
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 4) {
+        lastY = y;
+        return;
+      }
+      if (y > lastY && y > 96) setHidden(true);
+      else if (y < lastY) setHidden(false);
+      lastY = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Glisse drops `pressed` on href toolbar items (it renders plain anchors),
   // so mark the current section with aria-current here instead.
@@ -493,12 +512,25 @@ function Header({ activeTab }: { activeTab: string }) {
   }, [activeTab]);
 
   return (
-    <header ref={headerRef} className={styles.headerWrap} data-glisse-refraction="off">
+    <header
+      ref={headerRef}
+      className={`${styles.headerWrap} ${hidden ? styles.headerWrapHidden : ""}`}
+      data-glisse-refraction="off"
+    >
       <nav aria-label="Primary">
         <Toolbar
           className={styles.toolbar}
           items={[
-            <ToolbarTitle key="title" title={site.name} subtitle={site.role} />,
+            <a
+              key="title"
+              href="#top"
+              className={`lg-toolbar-title ${styles.brandLink}`}
+              aria-label={`${site.name} — back to top`}
+              onClick={() => focusSection("top")}
+            >
+              <span className="lg-toolbar-title-text">{site.name}</span>
+              <span className="lg-toolbar-subtitle">{site.role}</span>
+            </a>,
             "spacer",
             navItems.map((item) => ({
               ...item,

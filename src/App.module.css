@@ -112,6 +112,23 @@
     env(safe-area-inset-left, 0px),
     env(safe-area-inset-right, 0px)
   );
+  transition: transform 0.3s ease;
+}
+
+/* Scroll-driven hide: slides away on scroll down, returns on scroll up.
+   Focus inside (keyboard) always brings it back. */
+.headerWrapHidden {
+  transform: translateY(-100%);
+}
+
+.headerWrapHidden:focus-within {
+  transform: none;
+}
+
+.toolbar .brandLink {
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-control);
 }
 
 .toolbar {
