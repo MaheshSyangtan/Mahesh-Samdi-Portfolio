@@ -37,7 +37,7 @@ Semantic tokens built on the scale:
 | `--heading-gap` | 8      | 8      | 8      | 8       |
 | `--section-pad` | 24     | 32     | 48     | 48      |
 
-Card variants derive from `--card-pad` (`+ --space-2` projects, `+ --space-4` footer; flat inner cards use `--space-4`). Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
+Card variants derive from `--card-pad` (`+ --space-2` projects; flat inner cards use `--space-4`). Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
 
 ## Typography
 
@@ -46,7 +46,7 @@ Font: `--font-sans` system stack. Headings: weight 700, line-height 1.2, `letter
 | Token            | Mobile | Tablet | Laptop | Desktop | Used by                                           |
 | ---------------- | ------ | ------ | ------ | ------- | ------------------------------------------------- |
 | `--text-display` | 27     | 32     | 39     | 46      | hero name (the page's single `h1`)                |
-| `--text-h2`      | 18     | 21     | 23     | 26      | section titles, footer name                       |
+| `--text-h2`      | 18     | 21     | 23     | 26      | section titles                                    |
 | `--text-h3`      | 16     | 17     | 18     | 18      | sub-titles, project/skill/contact/footer headings |
 | `--text-body`    | 16     | 16     | 16     | 16      | body text, `h4` card titles, form text            |
 | `--text-small`   | 14     | 14     | 14     | 14      | meta labels (`dt`, Stack), hints                  |
