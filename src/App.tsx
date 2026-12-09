@@ -354,6 +354,7 @@ function useTheme(): [ThemeMode, () => void] {
 // visible label instead.
 const navItems = [
   { label: "About", href: "#about" },
+  { label: "Tech Stack", href: "#tech-stack" },
   { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
@@ -376,8 +377,9 @@ const topicItems = [
 
 const HEADING_FOR_SECTION: Record<string, string> = {
   top: "hero-heading",
-  projects: "projects-heading",
   about: "about-heading",
+  "tech-stack": "tech-stack-heading",
+  projects: "projects-heading",
   experience: "experience-heading",
   contact: "contact-heading",
 };
@@ -520,7 +522,7 @@ export default function App() {
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
-    for (const id of ["top", "about", "projects", "experience", "contact"]) {
+    for (const id of ["top", "about", "tech-stack", "projects", "experience", "contact"]) {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     }
@@ -599,7 +601,7 @@ export default function App() {
         <TabBar
           aria-label="Sections"
           items={tabItems}
-          value={activeTab}
+          value={activeTab === "tech-stack" ? "about" : activeTab}
           onValueChange={(value) => {
             setActiveTab(value);
             focusSection(value);
@@ -643,25 +645,36 @@ export default function App() {
 
           <section
             id="about"
-            className={styles.section}
+            className={`${styles.section} ${styles.aboutSection}`}
             data-glisse-backdrop=""
             aria-labelledby="about-heading"
           >
-            <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
-              About
-            </h2>
-            {bio.map((paragraph) => (
-              <p key={paragraph} className={styles.bioParagraph}>
-                {paragraph}
-              </p>
-            ))}
-            <Glass className={styles.focusPanel}>
+            <Glass className={styles.aboutCard}>
+              <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
+                About
+              </h2>
+              {bio.map((paragraph) => (
+                <p key={paragraph} className={styles.bioParagraph}>
+                  {paragraph}
+                </p>
+              ))}
               <ul className={styles.focusList} aria-label="Focus areas">
                 {focusAreas.map((area) => (
                   <li key={area}>{area}</li>
                 ))}
               </ul>
             </Glass>
+          </section>
+
+          <section
+            id="tech-stack"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="tech-stack-heading"
+          >
+            <h2 id="tech-stack-heading" tabIndex={-1} className={styles.sectionTitle}>
+              Tech Stack
+            </h2>
             <div className={styles.skillGrid}>
               {skillGroups.map((group) => {
                 const slug = skillSlug(group.title);

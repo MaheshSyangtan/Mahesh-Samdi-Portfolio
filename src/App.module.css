@@ -296,12 +296,12 @@
 .heroQuoteAttribution {
   margin-top: auto;
   padding-top: var(--space-3);
-  align-self: flex-end;
+  align-self: center;
   color: var(--muted);
   font-family: "Caveat", cursive;
   font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   font-weight: 600;
-  text-align: right;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -619,13 +619,27 @@
 
 .bioParagraph {
   font-size: var(--text-body);
-  margin: 0 0 1.25rem;
+  margin: 0 auto 1.25rem;
+  text-align: center;
 }
 
-.focusPanel {
-  border-radius: var(--radius-card);
-  padding: 1rem 1.25rem;
-  margin: 1.5rem 0 2.5rem;
+/* About is one centered card: title, bio, and focus chips inside it.
+   Tech Stack (own section below) holds the skill groups. */
+.aboutCard {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--radius-panel);
+  color: var(--ink);
+}
+
+.aboutCard .sectionTitle {
+  text-align: center;
+}
+
+.aboutCard .focusList {
+  justify-content: center;
+  padding-top: var(--space-4);
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--line);
 }
 
 .focusList {
