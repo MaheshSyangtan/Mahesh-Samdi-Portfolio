@@ -623,8 +623,8 @@
   text-align: center;
 }
 
-/* About is one centered card: title, bio, and focus chips inside it.
-   Tech Stack (own section below) holds the skill groups. */
+/* About and Tech Stack are each one centered card. Inner groups are flat
+   (no nested glass) with hairline boxes so they still read as cards. */
 .aboutCard {
   padding: clamp(1.5rem, 3vw, 2.5rem);
   border-radius: var(--radius-panel);
@@ -640,6 +640,13 @@
   padding-top: var(--space-4);
   margin-top: var(--space-6);
   border-top: 1px solid var(--line);
+}
+
+.skillGroup {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
 .focusList {

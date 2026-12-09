@@ -672,15 +672,15 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="tech-stack-heading"
           >
-            <h2 id="tech-stack-heading" tabIndex={-1} className={styles.sectionTitle}>
-              Tech Stack
-            </h2>
-            <div className={styles.skillGrid}>
-              {skillGroups.map((group) => {
-                const slug = skillSlug(group.title);
-                return (
-                  <div key={group.title}>
-                    <Glass className={styles.glassCard}>
+            <Glass className={styles.aboutCard}>
+              <h2 id="tech-stack-heading" tabIndex={-1} className={styles.sectionTitle}>
+                Tech Stack
+              </h2>
+              <div className={styles.skillGrid}>
+                {skillGroups.map((group) => {
+                  const slug = skillSlug(group.title);
+                  return (
+                    <div key={group.title} className={styles.skillGroup}>
                       <h3 id={`skill-${slug}`} className={styles.skillTitle}>
                         <span className={styles.headingIcon} aria-hidden="true">
                           <SkillGroupIcon icon={group.icon} />
@@ -692,11 +692,11 @@ export default function App() {
                           <li key={item}>{item}</li>
                         ))}
                       </ul>
-                    </Glass>
-                  </div>
-                );
-              })}
-            </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Glass>
           </section>
 
           <section
