@@ -125,7 +125,7 @@
 
 .toolbar :global(.lg-toolbar-group) {
   /* Only rendered at laptop width and up, where the navbar is 72px. */
-  height: 60px;
+  height: var(--space-12);
 }
 
 /* Small theme toggle: 32px visual circle, opposite-theme icon. The
@@ -159,8 +159,12 @@
 }
 
 .toolbar :global(.lg-toolbar-item) {
-  height: 46px;
-  min-height: 46px;
+  height: var(--space-8);
+  min-height: var(--space-8);
+  padding-inline: var(--space-3);
+  font-size: var(--text-small);
+  font-weight: 500;
+  border-radius: var(--radius-control);
 }
 
 .toolbar :global(.lg-toolbar-item[aria-current="true"]) {
@@ -323,21 +327,30 @@
 }
 
 .heroCtaLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: var(--btn-h);
-  padding: 0.55rem 1.25rem;
+  height: var(--space-8);
+  min-height: var(--space-8);
+  padding: 0 1.25rem;
   border-radius: 999px;
   background: var(--accent-fill);
   color: var(--on-accent);
   text-decoration: none;
 }
 
+/* Visual pill is 32px; invisible ring keeps a 44px tap target. */
+.heroCtaLink::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
 .heroCtaLink svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1rem;
+  height: 1rem;
 }
 
 .heroCtaLink:hover {
@@ -918,17 +931,24 @@
 }
 
 .backTop {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: var(--btn-h);
-  height: var(--btn-h);
+  width: var(--space-8);
+  height: var(--space-8);
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--accent-strong);
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.backTop::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 .backTop:hover {
@@ -1073,13 +1093,15 @@
   }
 
   .tabBarWrap :global(.lg-tab-bar) {
+    --lg-tab-height: var(--space-12);
+    --lg-lens-grow-y: var(--space-3);
     --lg-tab-width: min(72px, calc((100dvw - 2.5rem) / 5));
     max-width: 100%;
   }
 
   .tabBarWrap :global(.lg-tab) svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 
   .tabBarWrap :global(.lg-tab-label) {

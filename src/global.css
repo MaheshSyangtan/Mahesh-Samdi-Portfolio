@@ -251,7 +251,7 @@ img {
 
 @media (max-width: 26.75rem) {
   :root {
-    /* Wrapped toolbar: title row + 44px segmented control + gaps + padding. */
+    /* Wrapped toolbar: title row + 32px theme toggle + gaps + padding. */
     --header-height: calc(6rem + env(safe-area-inset-top, 0px));
   }
 }
@@ -286,7 +286,8 @@ img {
     --container-max: 75rem;
     --btn-h: 2.5rem;
     --input-h: 2.5rem;
-    --header-height: calc(4.5rem + env(safe-area-inset-top, 0px));
+    /* Navbar slimmed: 12px top pad + 48px toolbar group = 60px. */
+    --header-height: calc(3.75rem + env(safe-area-inset-top, 0px));
   }
 }
 
