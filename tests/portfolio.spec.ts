@@ -89,7 +89,7 @@ test("theme toggle flips light/dark and persists", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
   const toggle = page.getByRole("button", { name: "Switch to dark theme" });
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).not.toHaveAttribute("aria-pressed");
 
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -100,9 +100,8 @@ test("theme toggle flips light/dark and persists", async ({ page }) => {
     ),
   ).toBe("dark");
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Switch to light theme" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).not.toHaveAttribute(
     "aria-pressed",
-    "true",
   );
 
   await page.reload();

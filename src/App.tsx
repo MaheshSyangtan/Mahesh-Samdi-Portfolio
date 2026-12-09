@@ -540,7 +540,6 @@ function Header({ activeTab }: { activeTab: string }) {
               className={styles.themeToggle}
               icon={theme === "dark" ? <SunIcon /> : <MoonIcon />}
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              aria-pressed={theme === "dark"}
               onClick={toggleTheme}
             />,
           ]}
@@ -577,12 +576,12 @@ function BrandIcon({ label }: { label: string }) {
 
 function TimelineCard({ item }: { item: EducationItem | ExperienceItem }) {
   const locationHref = "locationHref" in item ? item.locationHref : undefined;
-  // A linked location sits on the organisation line: "Org, 📍Place".
+  // A linked location sits on the organisation line: "Org, Place".
   // Unlinked locations keep their own line below the period.
   const inlineLocation = Boolean(locationHref && item.location);
   return (
     <div className={styles.flatCard}>
-      <h4 className={styles.timelineTitle}>{item.title}</h4>
+      <h3 className={styles.timelineTitle}>{item.title}</h3>
       <p className={styles.timelineMeta}>
         {item.website ? (
           <a
@@ -593,7 +592,7 @@ function TimelineCard({ item }: { item: EducationItem | ExperienceItem }) {
           >
             {item.organisation}
             <ArrowUpRightIcon />
-            <span className="visually-hidden">(opens in new tab)</span>
+            <span className="visually-hidden"> website (opens in new tab)</span>
           </a>
         ) : (
           item.organisation
@@ -612,7 +611,7 @@ function TimelineCard({ item }: { item: EducationItem | ExperienceItem }) {
             >
               {item.location}
               <ArrowUpRightIcon />
-              <span className="visually-hidden">(opens in new tab)</span>
+              <span className="visually-hidden"> location (opens in new tab)</span>
             </a>
           </>
         ) : null}
@@ -637,7 +636,7 @@ function TimelineCard({ item }: { item: EducationItem | ExperienceItem }) {
             >
               {item.location}
               <ArrowUpRightIcon />
-              <span className="visually-hidden">(opens in new tab)</span>
+              <span className="visually-hidden"> location (opens in new tab)</span>
             </a>
           ) : (
             item.location
@@ -696,14 +695,21 @@ export default function App() {
   // Reduced motion is checked once at first render (client-only effect below
   // syncs the full quote); SSR always starts at 0 like the client.
   const [quoteChars, setQuoteChars] = useState(0);
+  const [quotePaused, setQuotePaused] = useState(false);
+  const mailtoTimer = useRef<number | undefined>(undefined);
+
+  // A pending mailto must not fire after the modal closes or the app unmounts.
+  useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
 
   // Typewriter: reveal the quote character by character, hold, advance.
-  // Pauses while the tab is hidden; reduced motion shows the full quote.
+  // Reduced motion or an explicit pause shows the full quote. Ticks are not
+  // gated on document.hidden: a dropped tick never rescheduled, freezing
+  // the quote permanently (browsers already throttle timers while hidden).
   useEffect(() => {
     if (heroQuotes.length < 2) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const full = heroQuotes[quoteIndex]!.text.length + 2;
-    if (reduced) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (quotePaused || reduced) {
       if (quoteChars !== full) {
         const timer = window.setTimeout(() => setQuoteChars(full), 0);
         return () => window.clearTimeout(timer);
@@ -711,19 +717,15 @@ export default function App() {
       return;
     }
     if (quoteChars < full) {
-      const timer = window.setTimeout(() => {
-        if (!document.hidden) setQuoteChars((n) => n + 1);
-      }, 45);
+      const timer = window.setTimeout(() => setQuoteChars((n) => n + 1), 45);
       return () => window.clearTimeout(timer);
     }
     const timer = window.setTimeout(() => {
-      if (!document.hidden) {
-        setQuoteIndex((i) => (i + 1) % heroQuotes.length);
-        setQuoteChars(0);
-      }
+      setQuoteIndex((i) => (i + 1) % heroQuotes.length);
+      setQuoteChars(0);
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [quoteIndex, quoteChars]);
+  }, [quoteIndex, quoteChars, quotePaused]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -754,19 +756,24 @@ export default function App() {
   }, []);
 
   const copyText = async (text: string, label: string) => {
+    let msg: string;
     try {
       await navigator.clipboard.writeText(text);
-      setCopyStatus(`${label} copied.`);
+      msg = `${label} copied.`;
     } catch {
-      setCopyStatus(`Copy failed. Copy this manually: ${text}`);
+      msg = `Copy failed. Copy this manually: ${text}`;
     }
+    // Clear first so a repeat click re-announces the identical string.
+    setCopyStatus("");
+    requestAnimationFrame(() => setCopyStatus(msg));
   };
 
-  const editDraft = (setter: (value: string) => void) => (value: string) => {
+  const editDraft = (setter: (value: string) => void, field: string) => (value: string) => {
     setter(value);
     setSubmitted(false);
-    setInvalidField("");
+    if (invalidField === field) setInvalidField("");
     setMessageStatus("");
+    window.clearTimeout(mailtoTimer.current);
   };
 
   const submitMessage = (event: FormEvent<HTMLFormElement>) => {
@@ -779,10 +786,17 @@ export default function App() {
       { name: "subject", label: "Subject", value: draftSubject },
       { name: "message", label: "Message", value: draftMessage },
     ];
-    const invalid = requiredFields.find((field) => field.value.trim() === "");
+    const badEmail = (value: string) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+    const invalid = requiredFields.find(
+      (field) => field.value.trim() === "" || (field.name === "email" && badEmail(field.value)),
+    );
     if (invalid) {
       setInvalidField(invalid.name);
-      setMessageStatus(`${invalid.label} is required.`);
+      setMessageStatus(
+        invalid.value.trim() === ""
+          ? `${invalid.label} is required.`
+          : "Enter a valid email address.",
+      );
       document.querySelector<HTMLElement>(`#contact-form [name="${invalid.name}"]`)?.focus();
       return;
     }
@@ -797,13 +811,13 @@ export default function App() {
     });
     setSubmitted(true);
     setMessageStatus(
-      `Opening your email app with this message ready to send. If nothing opens, email ${contact.email} directly.`,
+      `Opening your email app with this message ready to send. If nothing opens, email ${contact.email} directly. Edit a field to compose again.`,
     );
     // The Compose button disables on submit; keep focus on the status instead
     // of dropping it to <body>. Defer the mailto jump a beat so the status
     // renders (and is announced) before the email app takes focus.
     document.getElementById("message-status")?.focus({ preventScroll: true });
-    window.setTimeout(() => {
+    mailtoTimer.current = window.setTimeout(() => {
       window.location.href = href;
     }, 350);
   };
@@ -825,13 +839,7 @@ export default function App() {
         <TabBar
           aria-label="Sections"
           items={tabItems}
-          value={
-            activeTab === "tech-stack"
-              ? "about"
-              : activeTab === "certifications" || activeTab === "education"
-                ? "experience"
-                : activeTab
-          }
+          value={activeTab}
           onValueChange={(value) => {
             setActiveTab(value);
             focusSection(value);
@@ -864,15 +872,28 @@ export default function App() {
               </div>
             </Glass>
             <Glass className={styles.quoteCard}>
-              <blockquote className={styles.heroQuote} aria-hidden="true">
-                <p>“{heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”</p>
+              <blockquote
+                className={`${styles.heroQuote} ${quotePaused ? styles.quotePaused : ""}`}
+                aria-hidden="true"
+              >
+                {/* One template string: split JSX text nodes ("{" + slice + "}")
+                    hydrate differently when the slice is empty on the server. */}
+                <p>{`“${heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”`}</p>
               </blockquote>
               <footer className={styles.heroQuoteAttribution}>
-                — {heroQuotes[quoteIndex]!.attribution}
+                {`— ${heroQuotes[quoteIndex]!.attribution}`}
               </footer>
+              <button
+                type="button"
+                className={`${styles.inlineLink} ${styles.quotePause}`}
+                aria-label={quotePaused ? "Resume quote rotation" : "Pause quote rotation"}
+                onClick={() => setQuotePaused((paused) => !paused)}
+              >
+                {quotePaused ? "Resume" : "Pause"}
+              </button>
               <blockquote className="visually-hidden" aria-live="off">
-                <p>“{heroQuotes[quoteIndex]!.text}”</p>
-                <footer>— {heroQuotes[quoteIndex]!.attribution}</footer>
+                <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
+                <footer>{`— ${heroQuotes[quoteIndex]!.attribution}`}</footer>
               </blockquote>
             </Glass>
             <div className={styles.heroCta}>
@@ -897,7 +918,7 @@ export default function App() {
 
           <section
             id="about"
-            className={`${styles.section} ${styles.aboutSection}`}
+            className={styles.section}
             data-glisse-backdrop=""
             aria-labelledby="about-heading"
           >
@@ -1088,7 +1109,7 @@ export default function App() {
                 {certifications.map((cert) => (
                   <li key={cert.name} className={styles.certItem}>
                     <div className={styles.flatCard}>
-                      <h4 className={styles.certName}>{cert.name}</h4>
+                      <h3 className={styles.certName}>{cert.name}</h3>
                       <p className={styles.certDetail}>
                         {`${cert.detail} · ${cert.issuer} · ${cert.status}`}
                       </p>
@@ -1120,6 +1141,7 @@ export default function App() {
                       <span className={styles.contactCardTitle}>Email</span>
                       <span className={styles.contactCardValue}>{contact.email}</span>
                     </span>
+                    <span className="visually-hidden">(opens in email app)</span>
                   </span>
                 </a>
                 {contact.links.map((link) => (
@@ -1188,11 +1210,11 @@ export default function App() {
       </main>
 
       <div className={styles.shell}>
-        <footer className={styles.footer}>
+        <footer className={styles.footer} data-glisse-backdrop="">
           <Glass className={styles.footerCard}>
             <div className={styles.footerGrid}>
               <div>
-                <h2 className={styles.footerName}>{site.name}</h2>
+                <p className={styles.footerName}>{site.name}</p>
                 <p className={styles.footerRole}>{site.role}</p>
                 <p className={styles.footerAvailability}>{site.availability}</p>
               </div>
@@ -1276,7 +1298,10 @@ export default function App() {
 
       <Modal
         open={messageOpen}
-        onOpenChange={setMessageOpen}
+        onOpenChange={(open) => {
+          if (!open) window.clearTimeout(mailtoTimer.current);
+          setMessageOpen(open);
+        }}
         title="Send a message"
         footer={
           <div className={styles.modalFooter}>
@@ -1294,7 +1319,7 @@ export default function App() {
           </div>
         }
       >
-        <form id="contact-form" className={styles.contactForm} onSubmit={submitMessage}>
+        <form id="contact-form" className={styles.contactForm} onSubmit={submitMessage} noValidate>
           <p className={styles.modalIntro}>
             {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
           </p>
@@ -1309,9 +1334,10 @@ export default function App() {
               name="name"
               aria-label="Name"
               aria-invalid={invalidField === "name" || undefined}
+              aria-describedby={invalidField === "name" ? "message-status" : undefined}
               autoComplete="name"
               value={draftName}
-              onValueChange={editDraft(setDraftName)}
+              onValueChange={editDraft(setDraftName, "name")}
               required
             />
           </label>
@@ -1329,9 +1355,10 @@ export default function App() {
               spellCheck={false}
               aria-label="Email"
               aria-invalid={invalidField === "email" || undefined}
+              aria-describedby={invalidField === "email" ? "message-status" : undefined}
               autoComplete="email"
               value={draftEmail}
-              onValueChange={editDraft(setDraftEmail)}
+              onValueChange={editDraft(setDraftEmail, "email")}
               required
             />
           </label>
@@ -1346,6 +1373,7 @@ export default function App() {
                 setTopic(value);
                 setSubmitted(false);
                 setMessageStatus("");
+                window.clearTimeout(mailtoTimer.current);
               }}
             />
           </label>
@@ -1361,9 +1389,11 @@ export default function App() {
               aria-label="Subject"
               aria-invalid={invalidField === "subject" || undefined}
               maxLength={MAX_SUBJECT_LENGTH}
-              aria-describedby="subject-hint"
+              aria-describedby={
+                invalidField === "subject" ? "subject-hint message-status" : "subject-hint"
+              }
               value={draftSubject}
-              onValueChange={editDraft(setDraftSubject)}
+              onValueChange={editDraft(setDraftSubject, "subject")}
               required
             />
           </label>
@@ -1383,9 +1413,11 @@ export default function App() {
               rows={6}
               maxLength={MAX_MESSAGE_LENGTH}
               aria-invalid={invalidField === "message" || undefined}
-              aria-describedby="message-hint"
+              aria-describedby={
+                invalidField === "message" ? "message-hint message-status" : "message-hint"
+              }
               value={draftMessage}
-              onChange={(event) => editDraft(setDraftMessage)(event.target.value)}
+              onChange={(event) => editDraft(setDraftMessage, "message")(event.target.value)}
               required
             />
           </label>
