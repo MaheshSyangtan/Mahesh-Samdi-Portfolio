@@ -378,20 +378,13 @@
   margin: 0 0 var(--heading-gap);
 }
 
-.glassCard {
-  border-radius: var(--radius-card);
-  padding: var(--card-pad);
-  color: var(--ink);
-  height: 100%;
-}
-
 .projectCard {
-  border-radius: var(--radius-panel);
+  height: 100%;
   padding: calc(var(--card-pad) + var(--space-2));
-}
-
-.compactCard {
-  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  color: var(--ink);
 }
 
 .todoText {
@@ -623,7 +616,7 @@
   text-align: center;
 }
 
-/* About and Tech Stack are each one centered card. Inner groups are flat
+/* Every section is one centered card. Inner cards are flat
    (no nested glass) with hairline boxes so they still read as cards. */
 .aboutCard {
   padding: clamp(1.5rem, 3vw, 2.5rem);
@@ -642,11 +635,16 @@
   border-top: 1px solid var(--line);
 }
 
-.skillGroup {
+.skillGroup,
+.flatCard {
   padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.flatCard {
+  height: 100%;
 }
 
 .focusList {
@@ -742,6 +740,7 @@
   font-weight: 700;
   line-height: 1.2;
   margin: 0 0 var(--heading-gap);
+  text-align: center;
 }
 
 /* Only the Certifications subtitle follows the timeline list it needs room from. */
@@ -847,8 +846,9 @@
 
 .contactNote {
   font-size: 1.125rem;
-  margin: 0 0 1.5rem;
+  margin: 0 auto 1.5rem;
   max-width: 70ch;
+  text-align: center;
 }
 
 .contactGrid {
@@ -948,6 +948,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+  justify-content: center;
   margin-top: 1.5rem;
 }
 
@@ -960,6 +961,7 @@
   font-weight: 600;
   margin: 1rem 0 0;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .backTop {

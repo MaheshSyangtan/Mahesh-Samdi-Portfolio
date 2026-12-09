@@ -560,9 +560,9 @@ function BrandIcon({ label }: { label: string }) {
 
 function TodoNote({ children }: { children: string }) {
   return (
-    <Glass className={styles.glassCard}>
+    <div className={styles.flatCard}>
       <p className={styles.todoText}>{children}</p>
-    </Glass>
+    </div>
   );
 }
 
@@ -811,17 +811,17 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="projects-heading"
           >
-            <h2 id="projects-heading" tabIndex={-1} className={styles.sectionTitle}>
-              Projects
-            </h2>
-            {projects.length === 0 ? (
-              <TodoNote>TODO: add projects in src/content.ts.</TodoNote>
-            ) : (
-              <ol className={styles.projectList}>
-                {projects.map((project) => (
-                  <li key={project.name} className={styles.project}>
-                    <Glass className={`${styles.glassCard} ${styles.projectCard}`}>
-                      <article>
+            <Glass className={styles.aboutCard}>
+              <h2 id="projects-heading" tabIndex={-1} className={styles.sectionTitle}>
+                Projects
+              </h2>
+              {projects.length === 0 ? (
+                <TodoNote>TODO: add projects in src/content.ts.</TodoNote>
+              ) : (
+                <ol className={styles.projectList}>
+                  {projects.map((project) => (
+                    <li key={project.name} className={styles.project}>
+                      <article className={styles.projectCard}>
                         <h3 className={styles.projectName}>{project.name}</h3>
                         {project.image ? (
                           <img
@@ -876,11 +876,11 @@ export default function App() {
                           </ul>
                         ) : null}
                       </article>
-                    </Glass>
-                  </li>
-                ))}
-              </ol>
-            )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Glass>
           </section>
 
           <section
@@ -889,68 +889,70 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="experience-heading"
           >
-            <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
-              Experience
-            </h2>
-            <h3 className={styles.subTitle}>
-              <span className={styles.headingIcon} aria-hidden="true">
-                <BookIcon />
-              </span>
-              Education
-            </h3>
-            <ol className={styles.timeline}>
-              {education.map((item) => (
-                <li key={item.title} className={styles.timelineItem}>
-                  <Glass className={styles.glassCard}>
-                    <p className={styles.periodBadge}>{item.period}</p>
-                    <h4 className={styles.timelineTitle}>{item.title}</h4>
-                    <p className={styles.timelineMeta}>
-                      {item.website ? (
-                        <a
-                          href={item.website}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.inlineLink}
-                        >
-                          {item.organisation}
-                          <ArrowUpRightIcon />
-                          <span className="visually-hidden">(opens in new tab)</span>
-                        </a>
-                      ) : (
-                        item.organisation
-                      )}
-                    </p>
-                    {item.location ? (
-                      <p className={styles.timelineLocation}>
-                        <span className={styles.locationIcon} aria-hidden="true">
-                          <MapPinIcon />
-                        </span>
-                        {item.location}
+            <Glass className={styles.aboutCard}>
+              <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
+                Experience
+              </h2>
+              <h3 className={styles.subTitle}>
+                <span className={styles.headingIcon} aria-hidden="true">
+                  <BookIcon />
+                </span>
+                Education
+              </h3>
+              <ol className={styles.timeline}>
+                {education.map((item) => (
+                  <li key={item.title} className={styles.timelineItem}>
+                    <div className={styles.flatCard}>
+                      <p className={styles.periodBadge}>{item.period}</p>
+                      <h4 className={styles.timelineTitle}>{item.title}</h4>
+                      <p className={styles.timelineMeta}>
+                        {item.website ? (
+                          <a
+                            href={item.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.inlineLink}
+                          >
+                            {item.organisation}
+                            <ArrowUpRightIcon />
+                            <span className="visually-hidden">(opens in new tab)</span>
+                          </a>
+                        ) : (
+                          item.organisation
+                        )}
                       </p>
-                    ) : null}
-                    <p className={styles.timelineSummary}>{item.summary}</p>
-                  </Glass>
-                </li>
-              ))}
-            </ol>
-            <h3 className={styles.subTitle}>
-              <span className={styles.headingIcon} aria-hidden="true">
-                <AwardIcon />
-              </span>
-              Certifications and learning
-            </h3>
-            <ul className={styles.certList}>
-              {certifications.map((cert) => (
-                <li key={cert.name} className={styles.certItem}>
-                  <Glass className={`${styles.glassCard} ${styles.compactCard}`}>
-                    <h4 className={styles.certName}>{cert.name}</h4>
-                    <p className={styles.certDetail}>
-                      {`${cert.detail} · ${cert.issuer} · ${cert.status}`}
-                    </p>
-                  </Glass>
-                </li>
-              ))}
-            </ul>
+                      {item.location ? (
+                        <p className={styles.timelineLocation}>
+                          <span className={styles.locationIcon} aria-hidden="true">
+                            <MapPinIcon />
+                          </span>
+                          {item.location}
+                        </p>
+                      ) : null}
+                      <p className={styles.timelineSummary}>{item.summary}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <h3 className={styles.subTitle}>
+                <span className={styles.headingIcon} aria-hidden="true">
+                  <AwardIcon />
+                </span>
+                Certifications and learning
+              </h3>
+              <ul className={styles.certList}>
+                {certifications.map((cert) => (
+                  <li key={cert.name} className={styles.certItem}>
+                    <div className={styles.flatCard}>
+                      <h4 className={styles.certName}>{cert.name}</h4>
+                      <p className={styles.certDetail}>
+                        {`${cert.detail} · ${cert.issuer} · ${cert.status}`}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Glass>
           </section>
 
           <section
@@ -959,82 +961,84 @@ export default function App() {
             data-glisse-backdrop=""
             aria-labelledby="contact-heading"
           >
-            <h2 id="contact-heading" tabIndex={-1} className={styles.sectionTitle}>
-              Contact
-            </h2>
-            <p className={styles.contactNote}>{contact.note}</p>
-            <div className={styles.contactGrid}>
-              <a href={`mailto:${contact.email}`} className={styles.contactCardLink}>
-                <Glass interactive className={`${styles.glassCard} ${styles.contactLinkCard}`}>
-                  <span className={styles.contactCardIcon} aria-hidden="true">
-                    <MailIcon />
-                  </span>
-                  <span className={styles.contactCardBody}>
-                    <span className={styles.contactCardTitle}>Email</span>
-                    <span className={styles.contactCardValue}>{contact.email}</span>
-                  </span>
-                </Glass>
-              </a>
-              {contact.links.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.contactCardLink}
-                >
-                  <Glass interactive className={`${styles.glassCard} ${styles.contactLinkCard}`}>
+            <Glass className={styles.aboutCard}>
+              <h2 id="contact-heading" tabIndex={-1} className={styles.sectionTitle}>
+                Contact
+              </h2>
+              <p className={styles.contactNote}>{contact.note}</p>
+              <div className={styles.contactGrid}>
+                <a href={`mailto:${contact.email}`} className={styles.contactCardLink}>
+                  <span className={`${styles.flatCard} ${styles.contactLinkCard}`}>
                     <span className={styles.contactCardIcon} aria-hidden="true">
-                      <BrandIcon label={link.label} />
+                      <MailIcon />
                     </span>
                     <span className={styles.contactCardBody}>
-                      <span className={styles.contactCardTitle}>{link.label}</span>
-                      <span className={styles.contactCardValue}>{displayHandle(link.href)}</span>
+                      <span className={styles.contactCardTitle}>Email</span>
+                      <span className={styles.contactCardValue}>{contact.email}</span>
                     </span>
-                    <span className={styles.contactCardArrow} aria-hidden="true">
-                      <ArrowUpRightIcon />
-                    </span>
-                    <span className="visually-hidden">(opens in new tab)</span>
-                  </Glass>
+                  </span>
                 </a>
-              ))}
-            </div>
-            <div className={styles.contactActions}>
-              <Button
-                variant="filled"
-                size="lg"
-                onClick={() => {
-                  setMessageStatus("");
-                  setSubmitted(false);
-                  setInvalidField("");
-                  setMessageOpen(true);
-                }}
-              >
-                Send a message
-              </Button>
-              <Button
-                size="lg"
-                onClick={() => {
-                  void copyText(contact.email, "Email address");
-                }}
-              >
-                Copy email
-              </Button>
-              <Button
-                size="lg"
-                onClick={() => {
-                  void copyText(
-                    `${window.location.origin}${window.location.pathname}#contact`,
-                    "Link to contact section",
-                  );
-                }}
-              >
-                Copy link
-              </Button>
-            </div>
-            <p role="status" className={copyStatus ? styles.copyStatus : "visually-hidden"}>
-              {copyStatus}
-            </p>
+                {contact.links.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.contactCardLink}
+                  >
+                    <span className={`${styles.flatCard} ${styles.contactLinkCard}`}>
+                      <span className={styles.contactCardIcon} aria-hidden="true">
+                        <BrandIcon label={link.label} />
+                      </span>
+                      <span className={styles.contactCardBody}>
+                        <span className={styles.contactCardTitle}>{link.label}</span>
+                        <span className={styles.contactCardValue}>{displayHandle(link.href)}</span>
+                      </span>
+                      <span className={styles.contactCardArrow} aria-hidden="true">
+                        <ArrowUpRightIcon />
+                      </span>
+                      <span className="visually-hidden">(opens in new tab)</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+              <div className={styles.contactActions}>
+                <Button
+                  variant="filled"
+                  size="lg"
+                  onClick={() => {
+                    setMessageStatus("");
+                    setSubmitted(false);
+                    setInvalidField("");
+                    setMessageOpen(true);
+                  }}
+                >
+                  Send a message
+                </Button>
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    void copyText(contact.email, "Email address");
+                  }}
+                >
+                  Copy email
+                </Button>
+                <Button
+                  size="lg"
+                  onClick={() => {
+                    void copyText(
+                      `${window.location.origin}${window.location.pathname}#contact`,
+                      "Link to contact section",
+                    );
+                  }}
+                >
+                  Copy link
+                </Button>
+              </div>
+              <p role="status" className={copyStatus ? styles.copyStatus : "visually-hidden"}>
+                {copyStatus}
+              </p>
+            </Glass>
           </section>
         </div>
       </main>
