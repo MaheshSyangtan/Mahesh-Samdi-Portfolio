@@ -44,7 +44,7 @@
   opacity: 0.55;
   background: radial-gradient(
     closest-side in oklab,
-    light-dark(rgb(64 156 255 / 0.5), rgb(0 113 255 / 0.45)),
+    light-dark(rgb(64 156 255 / 0.33), rgb(0 113 255 / 0.45)),
     transparent
   );
 }
@@ -57,7 +57,7 @@
   opacity: 0.5;
   background: radial-gradient(
     closest-side in oklab,
-    light-dark(rgb(255 159 10 / 0.5), rgb(255 117 0 / 0.45)),
+    light-dark(rgb(255 159 10 / 0.33), rgb(255 117 0 / 0.45)),
     transparent
   );
 }
@@ -70,7 +70,7 @@
   opacity: 0.45;
   background: radial-gradient(
     closest-side in oklab,
-    light-dark(rgb(191 90 242 / 0.4), rgb(147 51 234 / 0.45)),
+    light-dark(rgb(191 90 242 / 0.26), rgb(147 51 234 / 0.45)),
     transparent
   );
 }
@@ -83,7 +83,7 @@
   opacity: 0.4;
   background: radial-gradient(
     closest-side in oklab,
-    light-dark(rgb(255 55 95 / 0.34), rgb(255 45 85 / 0.4)),
+    light-dark(rgb(255 55 95 / 0.22), rgb(255 45 85 / 0.4)),
     transparent
   );
 }
@@ -96,7 +96,7 @@
   opacity: 0.42;
   background: radial-gradient(
     closest-side in oklab,
-    light-dark(rgb(48 209 88 / 0.4), rgb(0 200 120 / 0.38)),
+    light-dark(rgb(48 209 88 / 0.26), rgb(0 200 120 / 0.38)),
     transparent
   );
 }

@@ -60,14 +60,14 @@ Apple neutrals + system blue. Tokens in `src/global.css` use `light-dark()`; fil
 
 | Token                          | Light                 | Dark                  |
 | ------------------------------ | --------------------- | --------------------- |
-| `--bg`                         | `#f5f5f7`             | `#0a0a0f`             |
-| `--surface`                    | `#ffffff`             | `#1c1c22`             |
+| `--bg`                         | `#e9e9ed`             | `#0a0a0f`             |
+| `--surface`                    | `#f4f4f7`             | `#1c1c22`             |
 | `--ink`                        | `#1d1d1f`             | `#f5f5f7`             |
 | `--muted`                      | `#515154`             | `#a1a1a6`             |
 | `--accent` / `--accent-strong` | `#0066cc` / `#004a99` | `#2997ff` / `#66b3ff` |
 | `--line`                       | `#d9d9de`             | `#2e2e36`             |
 
-Glass: `--lg-glass` white 65% / dark `rgb(38 38 46)` at 75% alpha. The dark alpha is a contrast requirement (muted text over the saturated backdrop fell to ~3.3:1 at 58%), not a style knob — lower it only with a contrast recheck. Focus ring: `--lg-ring` (`#004a99` light / white dark), 3px global `:focus-visible`.
+Glass: `--lg-glass` grey `rgb(236 236 240)` at 52% / dark `rgb(38 38 46)` at 75% alpha. The dark alpha is a contrast requirement (muted text over the saturated backdrop fell to ~3.3:1 at 58%), not a style knob — lower it only with a contrast recheck. Light glass is greyer and more transparent over a muted light aurora (owner request; modeled worst-case muted 6.4:1, accent 4.5:1) — recheck contrast before lowering the light alpha or raising light gradient alphas. Focus ring: `--lg-ring` (`#004a99` light / white dark), 3px global `:focus-visible`.
 
 ## Component sizes
 
