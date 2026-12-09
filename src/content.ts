@@ -92,8 +92,8 @@ export const site = {
   title: "Mahesh Syangtan | Cybersecurity Student",
   description:
     "Mahesh Syangtan is a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects.",
-  // Production URL (Cloudflare Pages). Update if a custom domain is attached.
-  siteUrl: "https://mahesh-portfolio-4rt.pages.dev",
+  // Production URL (Cloudflare Pages custom domain).
+  siteUrl: "https://maheshsyangtan.com.np",
   ogImage: "/og.jpg",
   portrait: portraitUrl,
   // Displayed at clamp(8rem, 28vw, 14rem) CSS px (see .heroPortrait), so

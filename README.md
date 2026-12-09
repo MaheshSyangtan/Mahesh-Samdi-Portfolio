@@ -2,7 +2,7 @@
 
 Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with React, Vite, and Glisse, prerendered to static HTML.
 
-Live: https://mahesh-portfolio-4rt.pages.dev
+Live: https://maheshsyangtan.com.np
 
 ## 🚀 Local setup
 
@@ -45,7 +45,7 @@ Token values live in `:root` in `src/global.css`; `DESIGN.md` mirrors them (toke
 All personal facts live in `src/content.ts`. Add only facts you can stand behind; do not invent metrics, testimonials, employers, or links. Current content was filtered from https://maheshsyangtan.com.np/ — the zeroed counters, dead "#" write-up links, and resume link (no file supplied) were left out deliberately.
 
 - Portrait: `assets/mahesh-portrait.webp` (800×800) is the source. Responsive derivatives (256/384/512/672w) live beside it in `assets/` and are wired via `portraitSrcSet`/`portraitSizes` in `content.ts`, matching the CSS clamp `clamp(8rem, 28vw, 14rem)`. Regenerate all sizes when replacing the portrait.
-- Hero quotes (`heroQuotes` in `content.ts`) render in Caveat, subset to the exact glyphs those strings use (`public/caveat-600-quotes.woff2`, 34 glyphs). Re-subset the font when quote text changes; see the `@font-face` comment in `src/global.css`.
+- Hero quotes (`heroQuotes` in `content.ts`) render in Caveat, subset to the exact glyphs those strings use (`assets/caveat-600-quotes.woff2`, 34 glyphs, served hashed from `/assets/`). Re-subset the font when quote text changes; see the `@font-face` comment in `src/global.css`.
 - Project entries accept an optional `image` (`src`, optional `srcSet`/`sizes`, `width`, `height`, `alt`). No project images exist yet, so none are rendered.
 - `siteUrl` in `content.ts` is the production URL. Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` points at `/og.jpg` (1200×630 JPEG in `public/`).
 
