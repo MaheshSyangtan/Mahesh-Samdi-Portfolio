@@ -13,7 +13,7 @@ Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid
 | Laptop  | 64–89.99rem (1024–1439px) | `min-width: 64rem` |
 | Desktop | ≥ 90rem (1440px+)         | `min-width: 90rem` |
 
-Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (wrapped header height var + segmented width clamp) and `width < 26.75rem` (tab-bar labels hidden, icons keep accessible names — six tabs at phone widths leave each tab narrower than its longest label).
+Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (wrapped header height var + segmented width clamp) and `width < 26.75rem` (tab-bar labels hidden, icons keep accessible names — at phone widths each tab is narrower than its longest label).
 
 Navigation switches at laptop width: bottom tab bar below 64rem, toolbar links at/above it. There is no sidebar and no hamburger drawer; the tab bar is the collapsed navigation (all sections reachable, `aria-current` marks the visible one).
 

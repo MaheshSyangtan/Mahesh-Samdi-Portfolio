@@ -173,15 +173,6 @@ function CodeIcon() {
   );
 }
 
-function BookIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M4 5a1.5 1.5 0 0 1 1.5-1.5H20v15H5.5A1.5 1.5 0 0 0 4 20V5Z" />
-      <path d="M4 18.5A1.5 1.5 0 0 1 5.5 17H20" />
-    </StrokeIcon>
-  );
-}
-
 function PaletteIcon() {
   return (
     <StrokeIcon>
@@ -451,7 +442,6 @@ const navItems = [
   { label: "About", href: "#about" },
   { label: "Tech Stack", href: "#tech-stack" },
   { label: "Projects", href: "#projects" },
-  { label: "Education", href: "#education" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
@@ -460,7 +450,6 @@ const tabItems = [
   { value: "top", label: "Home", icon: <HomeIcon />, href: "#top" },
   { value: "about", label: "About", icon: <UserIcon />, href: "#about" },
   { value: "projects", label: "Projects", icon: <FolderIcon />, href: "#projects" },
-  { value: "education", label: "Education", icon: <BookIcon />, href: "#education" },
   { value: "experience", label: "Experience", icon: <BriefcaseIcon />, href: "#experience" },
   { value: "contact", label: "Contact", icon: <MailIcon />, href: "#contact" },
 ];
@@ -808,7 +797,7 @@ export default function App() {
           value={
             activeTab === "tech-stack"
               ? "about"
-              : activeTab === "certifications"
+              : activeTab === "certifications" || activeTab === "education"
                 ? "experience"
                 : activeTab
           }
