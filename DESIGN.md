@@ -77,19 +77,19 @@ Glass: `--lg-glass` white 65% / dark `rgb(38 38 46)` at 75% alpha. The dark alph
 | Inputs (`--input-h`, 16px text)  | 48       | 44       | 40       |
 | Navbar (segmented/toolbar group) | 56 total | 64 total | 72 total |
 
-At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, theme segments, the modal close, and the back-to-top button are 44px+ at every width. Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). There are no avatars; contact icons are 48px filled discs.
+At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, theme segments, the modal close, and the back-to-top button are 44px+ at every width. Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
 
 ## Components and behavior
 
 - Header: floating glass toolbar (brand block, spacer, nav group, theme segmented control). Nav group hidden below laptop width. Current section marked with `aria-current` + tint (Glisse drops `aria-pressed` on href items — see AGENTS.md).
-- Hero: glass card, stacked lead/intro on mobile+tablet, two columns (lead | intro) on laptop+. CTA pill below the card.
+- Hero: glass card with a circular portrait centered above centered text at every orientation. CTA pills below the card.
 - Project cards: single column; meta grid stacks, then Problem|Role + spanning Result (tablet), then weighted 1.15/0.85/1.3 three columns (laptop+).
 - Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
 - Timeline/certifications: grid 1 → 2 columns at tablet (certifications have two entries, so two-across fills the row at every larger width). Equal heights per row.
 - Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill.
 - Contact form (modal): one column on mobile/tablet; Name|Email and Topic|Subject pair on laptop+, intro/hints/message span. Submit is full-width only in the phone bottom sheet.
 - Modal: bottom sheet below 640px (100% width, 24px top radius, safe-area bottom pad, `100dvh` cap), 560px tablet, 640px laptop+. Body scrolls internally; footer stays pinned.
-- No tables, images, video, sidebar, or drawer exist on this page. If images are added: fixed aspect via width/height attributes, `object-fit` inside a fixed-aspect frame, never stretched.
+- No tables, video, sidebar, or drawer exist on this page. Images: fixed aspect via width/height attributes, `object-fit` inside a fixed-aspect frame, never stretched (hero portrait, project images).
 
 ## States and accessibility floor
 
@@ -97,4 +97,4 @@ Every interactive element needs hover, `:focus-visible`, and `:active` feedback 
 
 ## Performance
 
-System fonts only (no webfont cost), no rendered images today. JS/CSS/HTML gzip budgets live in `scripts/check-perf-budget.mjs` and run inside `bun run build`. Bundle tradeoff and purge rationale: README "Toolchain notes".
+System fonts only (no webfont cost), one optimized hero portrait image. JS/CSS/HTML gzip budgets live in `scripts/check-perf-budget.mjs` and run inside `bun run build`. Bundle tradeoff and purge rationale: README "Toolchain notes".

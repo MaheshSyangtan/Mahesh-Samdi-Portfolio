@@ -182,15 +182,6 @@ function BookIcon() {
   );
 }
 
-function ArrowDownIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M12 4v16" />
-      <path d="m5 13 7 7 7-7" />
-    </StrokeIcon>
-  );
-}
-
 function PaletteIcon() {
   return (
     <StrokeIcon>
@@ -836,11 +827,21 @@ export default function App() {
             aria-labelledby="hero-heading"
           >
             <Glass className={styles.heroGlass}>
-              <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
-                {site.name}
-              </h1>
-              <p className={styles.heroRole}>{site.role}</p>
-              <p className={styles.availability}>{site.availability}</p>
+              <img
+                className={styles.heroPortrait}
+                src={site.portrait}
+                alt={site.portraitAlt}
+                width={site.portraitWidth}
+                height={site.portraitHeight}
+                fetchPriority="high"
+              />
+              <div>
+                <h1 id="hero-heading" tabIndex={-1} className={styles.heroName}>
+                  {site.name}
+                </h1>
+                <p className={styles.heroRole}>{site.role}</p>
+                <p className={styles.availability}>{site.availability}</p>
+              </div>
             </Glass>
             <Glass className={styles.quoteCard}>
               <blockquote className={styles.heroQuote} aria-hidden="true">
@@ -855,9 +856,21 @@ export default function App() {
               </blockquote>
             </Glass>
             <div className={styles.heroCta}>
-              <a href="#about" className={styles.heroCtaLink} onClick={() => focusSection("about")}>
-                <ArrowDownIcon />
-                About me
+              <a
+                href="#projects"
+                className={styles.heroCtaLink}
+                onClick={() => focusSection("projects")}
+              >
+                <FolderIcon />
+                Projects
+              </a>
+              <a
+                href="#contact"
+                className={styles.heroCtaLink}
+                onClick={() => focusSection("contact")}
+              >
+                <MailIcon />
+                Contact
               </a>
             </div>
           </section>

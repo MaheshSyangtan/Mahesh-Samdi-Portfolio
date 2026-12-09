@@ -1,3 +1,5 @@
+import portraitUrl from "../assets/mahesh-portrait.webp";
+
 export interface ProjectImage {
   src: string;
   srcSet?: string;
@@ -85,6 +87,10 @@ export const site = {
   // Production URL (Cloudflare Pages). Update if a custom domain is attached.
   siteUrl: "https://mahesh-portfolio-4rt.pages.dev",
   ogImage: "/og.jpg",
+  portrait: portraitUrl,
+  portraitAlt: "Portrait of Mahesh Syangtan",
+  portraitWidth: 800,
+  portraitHeight: 800,
   language: "en",
 };
 
