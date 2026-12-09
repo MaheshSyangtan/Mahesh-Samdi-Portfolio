@@ -457,6 +457,7 @@ const navItems = [
   { label: "About", href: "#about" },
   { label: "Tech Stack", href: "#tech-stack" },
   { label: "Projects", href: "#projects" },
+  { label: "Education", href: "#education" },
   { label: "Experience", href: "#experience" },
   { label: "Contact", href: "#contact" },
 ];
@@ -465,6 +466,7 @@ const tabItems = [
   { value: "top", label: "Home", icon: <HomeIcon />, href: "#top" },
   { value: "about", label: "About", icon: <UserIcon />, href: "#about" },
   { value: "projects", label: "Projects", icon: <FolderIcon />, href: "#projects" },
+  { value: "education", label: "Education", icon: <BookIcon />, href: "#education" },
   { value: "experience", label: "Experience", icon: <BriefcaseIcon />, href: "#experience" },
   { value: "contact", label: "Contact", icon: <MailIcon />, href: "#contact" },
 ];
@@ -481,6 +483,7 @@ const HEADING_FOR_SECTION: Record<string, string> = {
   about: "about-heading",
   "tech-stack": "tech-stack-heading",
   projects: "projects-heading",
+  education: "education-heading",
   experience: "experience-heading",
   contact: "contact-heading",
 };
@@ -623,7 +626,15 @@ export default function App() {
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
-    for (const id of ["top", "about", "tech-stack", "projects", "experience", "contact"]) {
+    for (const id of [
+      "top",
+      "about",
+      "tech-stack",
+      "projects",
+      "education",
+      "experience",
+      "contact",
+    ]) {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     }
@@ -884,21 +895,15 @@ export default function App() {
           </section>
 
           <section
-            id="experience"
+            id="education"
             className={styles.section}
             data-glisse-backdrop=""
-            aria-labelledby="experience-heading"
+            aria-labelledby="education-heading"
           >
             <Glass className={styles.aboutCard}>
-              <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
-                Experience
-              </h2>
-              <h3 className={styles.subTitle}>
-                <span className={styles.headingIcon} aria-hidden="true">
-                  <BookIcon />
-                </span>
+              <h2 id="education-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Education
-              </h3>
+              </h2>
               <ol className={styles.timeline}>
                 {education.map((item) => (
                   <li key={item.title} className={styles.timelineItem}>
@@ -934,6 +939,19 @@ export default function App() {
                   </li>
                 ))}
               </ol>
+            </Glass>
+          </section>
+
+          <section
+            id="experience"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="experience-heading"
+          >
+            <Glass className={styles.aboutCard}>
+              <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
+                Experience
+              </h2>
               <h3 className={styles.subTitle}>
                 <span className={styles.headingIcon} aria-hidden="true">
                   <AwardIcon />
@@ -1068,6 +1086,11 @@ export default function App() {
                   <li>
                     <a href="#projects" onClick={() => focusSection("projects")}>
                       Projects
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#education" onClick={() => focusSection("education")}>
+                      Education
                     </a>
                   </li>
                   <li>

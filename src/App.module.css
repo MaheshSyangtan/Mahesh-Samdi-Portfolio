@@ -743,11 +743,6 @@
   text-align: center;
 }
 
-/* Only the Certifications subtitle follows the timeline list it needs room from. */
-.timeline + .subTitle {
-  margin-top: 2.5rem;
-}
-
 .timeline {
   list-style: none;
   margin: 0;
@@ -1129,7 +1124,7 @@
   .tabBarWrap :global(.lg-tab-bar) {
     --lg-tab-height: var(--space-12);
     --lg-lens-grow-y: var(--space-3);
-    --lg-tab-width: min(72px, calc((100dvw - 2.5rem) / 5));
+    --lg-tab-width: min(72px, calc((100dvw - 2.5rem) / 6));
     max-width: 100%;
   }
 
@@ -1157,7 +1152,7 @@
   }
 }
 
-@media (width < 18.75rem) {
+@media (width < 26.75rem) {
   /* Tab labels no longer fit their tabs; icons keep their accessible names. */
   .tabBarWrap :global(.lg-tab-label) {
     display: none;
