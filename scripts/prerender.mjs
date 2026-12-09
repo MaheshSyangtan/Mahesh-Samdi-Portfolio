@@ -13,7 +13,8 @@ function escapeHtml(value) {
 }
 
 const template = await readFile(templatePath, "utf8");
-const { metadata, render, structuredData } = await import("../dist-server/entry-server.js");
+const { metadata, render, structuredData, llmsTxt } =
+  await import("../dist-server/entry-server.js");
 const appHtml = render();
 
 if (!template.includes("<!--ssr-outlet-->")) {
@@ -87,8 +88,31 @@ if (siteUrl) {
 const robots = [
   "User-agent: *",
   "Allow: /",
-  ...(siteUrl ? ["", `Sitemap: ${siteUrl}/sitemap.xml`] : []),
+  "",
+  "# AI search and answer crawlers are welcome to index and cite this site.",
+  "User-agent: GPTBot",
+  "User-agent: OAI-SearchBot",
+  "User-agent: ChatGPT-User",
+  "User-agent: ClaudeBot",
+  "User-agent: PerplexityBot",
+  "User-agent: Perplexity-User",
+  "User-agent: Google-Extended",
+  "User-agent: Applebot-Extended",
+  "User-agent: meta-externalagent",
+  "Allow: /",
+  ...(siteUrl
+    ? [
+        "",
+        `Sitemap: ${siteUrl}/sitemap.xml`,
+        ...(llmsTxt ? [`# llms.txt: ${siteUrl}/llms.txt`] : []),
+      ]
+    : []),
   "",
 ].join("\n");
 await writeFile(path.join(distDir, "robots.txt"), robots);
 console.log("Wrote dist/robots.txt");
+
+if (llmsTxt) {
+  await writeFile(path.join(distDir, "llms.txt"), llmsTxt);
+  console.log("Wrote dist/llms.txt");
+}

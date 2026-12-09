@@ -1,6 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import App from "./App.tsx";
-import { contact, education, projects, site, skillGroups } from "./content.ts";
+import {
+  bio,
+  certifications,
+  contact,
+  education,
+  experience,
+  projects,
+  site,
+  skillGroups,
+} from "./content.ts";
 
 export const metadata = {
   title: site.title,
@@ -83,6 +92,62 @@ export const structuredData = {
     },
   ],
 };
+
+// llms.txt for AI search/answer crawlers, generated from the same
+// content.ts facts as the page (see https://llmstxt.org). Prerender
+// writes it to dist/llms.txt; browsers never load it.
+export const llmsTxt = `# ${site.name}
+
+> ${site.description}
+
+URL: ${siteUrl}/
+
+## About
+
+${bio.join("\n\n")}
+
+## Skills
+
+${skillGroups.map((group) => `- ${group.title}: ${group.items.join(", ")}`).join("\n")}
+
+## Projects
+
+${projects
+  .map((project) => {
+    const links = project.links.map((link) => `[${link.label}](${link.href})`).join(" ");
+    return `- ${project.name} — ${project.result}${links ? ` ${links}` : ""}`;
+  })
+  .join("\n")}
+
+## Education
+
+${education
+  .map(
+    (item) =>
+      `- ${item.title}, ${item.organisation} (${item.period}), ${item.location}${item.summary ? ` — ${item.summary}` : ""}`,
+  )
+  .join("\n")}
+
+## Experience
+
+${experience
+  .map((item) => {
+    const detail = item.description ?? item.summary ?? "";
+    const duties = item.duties?.length ? ` Duties: ${item.duties.join("; ")}.` : "";
+    return `- ${item.title}, ${item.organisation} (${item.period})${detail ? ` — ${detail}` : ""}${duties}`;
+  })
+  .join("\n")}
+
+## Certifications and learning
+
+${certifications.map((cert) => `- ${cert.name}: ${cert.detail}, ${cert.issuer} (${cert.status})`).join("\n")}
+
+## Contact
+
+- Email: [${contact.email}](mailto:${contact.email})
+${contact.links.map((link) => `- ${link.label}: ${link.href}`).join("\n")}
+- Portfolio: ${siteUrl}/
+`;
 
 export function render(): string {
   return renderToStaticMarkup(<App />);

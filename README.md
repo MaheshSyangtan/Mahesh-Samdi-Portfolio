@@ -47,7 +47,7 @@ All personal facts live in `src/content.ts`. Add only facts you can stand behind
 - Portrait: `assets/mahesh-portrait.webp` (800×800) is the source. Responsive derivatives (256/384/512/672w) live beside it in `assets/` and are wired via `portraitSrcSet`/`portraitSizes` in `content.ts`, matching the CSS clamp `clamp(8rem, 28vw, 14rem)`. Regenerate all sizes when replacing the portrait.
 - Hero quotes (`heroQuotes` in `content.ts`) render in Caveat, subset to the exact glyphs those strings use (`assets/caveat-600-quotes.woff2`, 34 glyphs, served hashed from `/assets/`). Re-subset the font when quote text changes; see the `@font-face` comment in `src/global.css`.
 - Project entries accept an optional `image` (`src`, optional `srcSet`/`sizes`, `width`, `height`, `alt`). No project images exist yet, so none are rendered.
-- `siteUrl` in `content.ts` is the production URL. Canonical, Open Graph tags, `sitemap.xml`, and the `robots.txt` sitemap line are generated from it at build time. `ogImage` points at `/og.jpg` (1200×630 JPEG in `public/`).
+- `siteUrl` in `content.ts` is the production URL. Canonical, Open Graph tags, JSON-LD structured data, `sitemap.xml`, `robots.txt`, and `llms.txt` are generated from `content.ts` at build time. `ogImage` points at `/og.jpg` (1200×630 JPEG in `public/`).
 
 ## ☁️ Deployment
 
