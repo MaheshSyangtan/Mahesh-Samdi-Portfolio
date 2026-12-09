@@ -1,14 +1,4 @@
-import {
-  Button,
-  Glass,
-  Input,
-  Modal,
-  SegmentedControl,
-  Select,
-  TabBar,
-  Toolbar,
-  ToolbarTitle,
-} from "glisse";
+import { Button, Glass, Input, Modal, Select, TabBar, Toolbar, ToolbarTitle } from "glisse";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
@@ -25,7 +15,7 @@ import {
 } from "./content.ts";
 import { buildContactHref, MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH } from "./mailto.ts";
 
-type ThemePreference = "system" | "light" | "dark";
+type ThemeMode = "light" | "dark";
 
 function StrokeIcon({ children }: { children: React.ReactNode }) {
   return (
@@ -278,105 +268,85 @@ function skillSlug(title: string): string {
     .replaceAll(/^-+|-+$/g, "");
 }
 
-// Icon-only segments. The visually hidden text keeps each segment's
-// accessible name without showing any words. "System" is a real segment:
-// with no stored choice it is the selected one.
-const themeItems = [
-  {
-    value: "system",
-    label: (
-      <>
-        <MonitorIcon />
-        <span className="visually-hidden">System</span>
-      </>
-    ),
-  },
-  {
-    value: "light",
-    label: (
-      <>
-        <SunIcon />
-        <span className="visually-hidden">Light</span>
-      </>
-    ),
-  },
-  {
-    value: "dark",
-    label: (
-      <>
-        <MoonIcon />
-        <span className="visually-hidden">Dark</span>
-      </>
-    ),
-  },
-];
-
-function paintTheme(preference: ThemePreference) {
-  const root = document.documentElement;
-  if (preference === "system") {
-    delete root.dataset.theme;
-  } else {
-    root.dataset.theme = preference;
+// Two-state theme toggle: icon shows the opposite theme; clicking flips
+// to it. Stored choice wins; with none stored it follows the OS scheme
+// (light default) and the first click stores the opposite.
+function resolvedTheme(): ThemeMode {
+  try {
+    const stored = localStorage.getItem("color-scheme");
+    if (stored === "light" || stored === "dark") return stored;
+  } catch {
+    const attr = document.documentElement.dataset.theme;
+    if (attr === "light" || attr === "dark") return attr;
   }
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (meta) meta.content = preference === "system" ? "light dark" : preference;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function applyTheme(preference: ThemePreference) {
+function paintTheme(mode: ThemeMode) {
+  const root = document.documentElement;
+  root.dataset.theme = mode;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (meta) meta.content = mode;
+}
+
+function applyTheme(mode: ThemeMode) {
   try {
-    if (preference === "system") {
-      localStorage.removeItem("color-scheme");
-    } else {
-      localStorage.setItem("color-scheme", preference);
-    }
+    localStorage.setItem("color-scheme", mode);
   } catch {
     // Storage can be unavailable (private mode, blocked cookies). The theme
     // still applies for this page view via paintTheme below.
   }
-  paintTheme(preference);
-}
-
-function storedTheme(): ThemePreference {
-  try {
-    const stored = localStorage.getItem("color-scheme");
-    return stored === "light" || stored === "dark" ? stored : "system";
-  } catch {
-    const attr = document.documentElement.dataset.theme;
-    return attr === "light" || attr === "dark" ? attr : "system";
-  }
+  paintTheme(mode);
 }
 
 function subscribeToTheme(onStoreChange: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== "color-scheme") return;
-    paintTheme(event.newValue === "light" || event.newValue === "dark" ? event.newValue : "system");
+    paintTheme(
+      event.newValue === "light" || event.newValue === "dark" ? event.newValue : resolvedTheme(),
+    );
     onStoreChange();
   };
+  const onScheme = (event: MediaQueryListEvent) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem("color-scheme");
+    } catch {
+      stored = null;
+    }
+    if (stored !== "light" && stored !== "dark") {
+      paintTheme(event.matches ? "dark" : "light");
+      onStoreChange();
+    }
+  };
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", onScheme);
   window.addEventListener("storage", onStorage);
   window.addEventListener("color-scheme-change", onStoreChange);
   return () => {
+    media.removeEventListener("change", onScheme);
     window.removeEventListener("storage", onStorage);
     window.removeEventListener("color-scheme-change", onStoreChange);
   };
 }
 
-function getThemePreference(): ThemePreference {
-  return storedTheme();
+function getCurrentTheme(): ThemeMode {
+  return resolvedTheme();
 }
 
-function useTheme(): [ThemePreference, (next: ThemePreference) => void] {
-  const preference = useSyncExternalStore(
+function useTheme(): [ThemeMode, () => void] {
+  const current = useSyncExternalStore(
     subscribeToTheme,
-    getThemePreference,
-    () => "system" as ThemePreference,
+    getCurrentTheme,
+    () => "light" as ThemeMode,
   );
 
-  const change = (next: ThemePreference) => {
-    applyTheme(next);
+  const toggle = () => {
+    applyTheme(current === "dark" ? "light" : "dark");
     window.dispatchEvent(new Event("color-scheme-change"));
   };
 
-  return [preference, change];
+  return [current, toggle];
 }
 
 // No icons here: Glisse treats a toolbar item's label as its accessible
@@ -418,7 +388,7 @@ function focusSection(sectionId: string) {
 }
 
 function Header({ activeTab }: { activeTab: string }) {
-  const [theme, onThemeChange] = useTheme();
+  const [theme, toggleTheme] = useTheme();
   const headerRef = useRef<HTMLElement>(null);
 
   // Glisse drops `pressed` on href toolbar items (it renders plain anchors),
@@ -445,15 +415,13 @@ function Header({ activeTab }: { activeTab: string }) {
               ...item,
               onSelect: () => focusSection(item.href.slice(1)),
             })),
-            <SegmentedControl
+            <Button
               key="theme"
-              aria-label="Theme"
-              items={themeItems}
-              value={theme}
-              onValueChange={(value) => {
-                if (value === "system" || value === "light" || value === "dark")
-                  onThemeChange(value);
-              }}
+              className={styles.themeToggle}
+              icon={theme === "dark" ? <SunIcon /> : <MoonIcon />}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              aria-pressed={theme === "dark"}
+              onClick={toggleTheme}
             />,
           ]}
         />

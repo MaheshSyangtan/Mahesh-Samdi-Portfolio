@@ -79,17 +79,19 @@ test("skip link is first tab stop and lands on main", async ({ page }, testInfo)
   await expect(page.locator("#content")).toBeFocused();
 });
 
-test("theme icons default to system and persist overrides", async ({ page }) => {
+test("theme toggle flips light/dark and persists", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
 
-  // Fresh visits select System: nothing stored and no forced theme.
-  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
+  // Fresh visit follows the OS (light here): nothing stored, toggle offers dark.
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
+  const toggle = page.getByRole("button", { name: "Switch to dark theme" });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
-  await page.getByRole("radio", { name: "Dark" }).click();
+  await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBe("dark");
   expect(
@@ -97,17 +99,18 @@ test("theme icons default to system and persist overrides", async ({ page }) => 
       () => document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')?.content,
     ),
   ).toBe("dark");
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-  await page.getByRole("radio", { name: "Light" }).click();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-
-  // The System segment returns to following the OS scheme.
-  await page.getByRole("radio", { name: "System" }).click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
-  expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("color-scheme"))).toBe("light");
 });
 
 test("contact and profile links are real destinations", async ({ page }) => {
