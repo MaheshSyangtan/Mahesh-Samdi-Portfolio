@@ -75,8 +75,18 @@ export const site = {
   language: "en",
 };
 
-export const heroIntro =
-  "A student learning and practicing penetration testing, application security, and governance, risk and compliance (GRC), while pursuing a bachelor's degree in computer science, cyber security, and network technology.";
+// Buddha quotes rotating in the hero card (owner-chosen, widely attributed).
+// Rotation timing lives in App.tsx; reduced motion shows the first quote.
+export const heroQuotes: { text: string; attribution: string }[] = [
+  { text: "The mind is everything. What you think you become.", attribution: "Buddha" },
+  { text: "Peace comes from within. Do not seek it without.", attribution: "Buddha" },
+  {
+    text: "Three things cannot be long hidden: the sun, the moon, and the truth.",
+    attribution: "Buddha",
+  },
+  { text: "What we think, we become.", attribution: "Buddha" },
+  { text: "No one saves us but ourselves. No one can and no one may.", attribution: "Buddha" },
+];
 
 export const bio: string[] = [
   "I'm a cybersecurity student learning through my BCS.CSNT degree, hands-on labs, and practice projects. I'm building foundations across offensive and defensive security, cloud security, and GRC, one lab and project at a time.",

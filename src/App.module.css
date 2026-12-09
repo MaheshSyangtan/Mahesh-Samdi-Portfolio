@@ -238,10 +238,75 @@
   margin: 0 0 var(--space-5);
 }
 
-.heroIntro {
-  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-  max-width: 70ch;
+.heroQuoteWrap {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
   margin: 0;
+  min-width: 0;
+}
+
+/* Crossfade stack: all quotes share one cell, so the card never jumps
+   size as quotes rotate. Height fits the longest quote (three lines). */
+.heroQuoteStack {
+  display: grid;
+  min-height: 7.5rem;
+}
+
+.heroQuote {
+  grid-area: 1 / 1;
+  margin: 0;
+  max-width: 70ch;
+  opacity: 0;
+  transform: translateY(var(--space-2));
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+  pointer-events: none;
+}
+
+.heroQuoteActive {
+  opacity: 1;
+  transform: none;
+}
+
+.heroQuote p {
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.heroQuote footer {
+  color: var(--muted);
+  font-size: var(--text-small);
+  margin-top: var(--space-2);
+}
+
+.quoteDots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.quoteDot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 999px;
+  background: var(--line);
+  transition:
+    background-color 0.6s ease,
+    transform 0.6s ease;
+}
+
+.quoteDotActive {
+  background: var(--accent-fill);
+  transform: scale(1.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroQuote,
+  .quoteDot {
+    transition: none;
+  }
 }
 
 .availability {

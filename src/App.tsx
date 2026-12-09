@@ -17,7 +17,7 @@ import {
   contact,
   education,
   focusAreas,
-  heroIntro,
+  heroQuotes,
   projects,
   site,
   skillGroups,
@@ -434,7 +434,7 @@ function Header({ activeTab }: { activeTab: string }) {
   }, [activeTab]);
 
   return (
-    <header ref={headerRef} className={styles.headerWrap}>
+    <header ref={headerRef} className={styles.headerWrap} data-glisse-refraction="off">
       <nav aria-label="Primary">
         <Toolbar
           className={styles.toolbar}
@@ -507,6 +507,18 @@ export default function App() {
   const [invalidField, setInvalidField] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const [activeTab, setActiveTab] = useState("top");
+  const [quoteIndex, setQuoteIndex] = useState(0);
+
+  // Rotate the hero quote every 6s (Apple Music-style crossfade). Pauses
+  // while the tab is hidden; reduced motion keeps the first quote still.
+  useEffect(() => {
+    if (heroQuotes.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setQuoteIndex((i) => (i + 1) % heroQuotes.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -622,7 +634,31 @@ export default function App() {
                 <p className={styles.heroRole}>{site.role}</p>
                 <p className={styles.availability}>{site.availability}</p>
               </div>
-              <p className={styles.heroIntro}>{heroIntro}</p>
+              <div className={styles.heroQuoteWrap}>
+                <div className={styles.heroQuoteStack} aria-hidden="true">
+                  {heroQuotes.map((quote, index) => (
+                    <blockquote
+                      key={quote.text}
+                      className={`${styles.heroQuote} ${index === quoteIndex ? styles.heroQuoteActive : ""}`}
+                    >
+                      <p>“{quote.text}”</p>
+                      <footer>— {quote.attribution}</footer>
+                    </blockquote>
+                  ))}
+                </div>
+                <blockquote className="visually-hidden" aria-live="off">
+                  <p>“{heroQuotes[quoteIndex]!.text}”</p>
+                  <footer>— {heroQuotes[quoteIndex]!.attribution}</footer>
+                </blockquote>
+                <div className={styles.quoteDots} aria-hidden="true">
+                  {heroQuotes.map((quote, index) => (
+                    <span
+                      key={quote.text}
+                      className={`${styles.quoteDot} ${index === quoteIndex ? styles.quoteDotActive : ""}`}
+                    />
+                  ))}
+                </div>
+              </div>
             </Glass>
             <div className={styles.heroCta}>
               <a href="#about" className={styles.heroCtaLink} onClick={() => focusSection("about")}>
