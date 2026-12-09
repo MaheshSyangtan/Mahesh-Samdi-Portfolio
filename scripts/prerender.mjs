@@ -13,7 +13,7 @@ function escapeHtml(value) {
 }
 
 const template = await readFile(templatePath, "utf8");
-const { metadata, render } = await import("../dist-server/entry-server.js");
+const { metadata, render, structuredData } = await import("../dist-server/entry-server.js");
 const appHtml = render();
 
 if (!template.includes("<!--ssr-outlet-->")) {
@@ -31,6 +31,9 @@ html = html.replace('<html lang="en">', `<html lang="${escapeHtml(metadata.langu
 const siteUrl = metadata.siteUrl.replace(/\/$/, "");
 const headTags = [
   '<meta property="og:type" content="website" />',
+  `<meta property="og:site_name" content="${escapeHtml(metadata.name)}" />`,
+  `<meta property="og:locale" content="${escapeHtml(metadata.locale)}" />`,
+  `<meta name="author" content="${escapeHtml(metadata.name)}" />`,
   `<meta property="og:title" content="${escapeHtml(metadata.title)}" />`,
   `<meta property="og:description" content="${escapeHtml(metadata.description)}" />`,
 ];
@@ -43,13 +46,23 @@ if (metadata.ogImage) {
     ? metadata.ogImage
     : `${siteUrl}${metadata.ogImage.startsWith("/") ? "" : "/"}${metadata.ogImage}`;
   headTags.push(`<meta property="og:image" content="${escapeHtml(ogImage)}" />`);
+  headTags.push(`<meta property="og:image:alt" content="${escapeHtml(metadata.title)}" />`);
   headTags.push('<meta name="twitter:card" content="summary_large_image" />');
   headTags.push(`<meta name="twitter:title" content="${escapeHtml(metadata.title)}" />`);
   headTags.push(
     `<meta name="twitter:description" content="${escapeHtml(metadata.description)}" />`,
   );
   headTags.push(`<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`);
+  headTags.push(`<meta name="twitter:image:alt" content="${escapeHtml(metadata.title)}" />`);
 }
+// JSON-LD: escape <, > and & so content can never break out of the script tag.
+const jsonLd = JSON.stringify(structuredData)
+  .replaceAll("<", "\\u003c")
+  .replaceAll(">", "\\u003e")
+  .replaceAll("&", "\\u0026")
+  .replaceAll("\u2028", "\\u2028")
+  .replaceAll("\u2029", "\\u2029");
+headTags.push(`<script type="application/ld+json">${jsonLd}</script>`);
 html = html.replace("</head>", `    ${headTags.join("\n    ")}\n  </head>`);
 
 await writeFile(templatePath, html);

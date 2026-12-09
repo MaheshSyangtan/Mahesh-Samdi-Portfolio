@@ -62,7 +62,7 @@ This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `
 ## ⚡ Performance
 
 - Static by construction: full HTML prerendered at build time, then hydrated. No server runtime, no data fetching, no third-party requests.
-- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤126,000 B, CSS ≤14,100 B, HTML ≤8,600 B gzip (measured 123,177 / 13,924 / 8,424 B).
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤126,000 B, CSS ≤14,100 B, HTML ≤9,200 B gzip (measured 123,169 / 13,939 / 9,019 B; HTML includes the JSON-LD structured-data graph).
 - Glisse's embedded stylesheet string is blanked at build time (`vite.config.ts`) and unused-component CSS is purged after build (`scripts/purge-glisse-css.mjs`); only the linked sheet ships.
 - Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 89, LCP 2.3s, TBT 340ms, CLS 0.007. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 
