@@ -695,21 +695,20 @@ export default function App() {
   // Reduced motion is checked once at first render (client-only effect below
   // syncs the full quote); SSR always starts at 0 like the client.
   const [quoteChars, setQuoteChars] = useState(0);
-  const [quotePaused, setQuotePaused] = useState(false);
   const mailtoTimer = useRef<number | undefined>(undefined);
 
   // A pending mailto must not fire after the modal closes or the app unmounts.
   useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
 
   // Typewriter: reveal the quote character by character, hold, advance.
-  // Reduced motion or an explicit pause shows the full quote. Ticks are not
-  // gated on document.hidden: a dropped tick never rescheduled, freezing
-  // the quote permanently (browsers already throttle timers while hidden).
+  // Reduced motion shows the full quote. Ticks are not gated on
+  // document.hidden: a dropped tick never rescheduled, freezing the quote
+  // permanently (browsers already throttle timers while hidden).
   useEffect(() => {
     if (heroQuotes.length < 2) return;
     const full = heroQuotes[quoteIndex]!.text.length + 2;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (quotePaused || reduced) {
+    if (reduced) {
       if (quoteChars !== full) {
         const timer = window.setTimeout(() => setQuoteChars(full), 0);
         return () => window.clearTimeout(timer);
@@ -725,7 +724,7 @@ export default function App() {
       setQuoteChars(0);
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [quoteIndex, quoteChars, quotePaused]);
+  }, [quoteIndex, quoteChars]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -872,10 +871,7 @@ export default function App() {
               </div>
             </Glass>
             <Glass className={styles.quoteCard}>
-              <blockquote
-                className={`${styles.heroQuote} ${quotePaused ? styles.quotePaused : ""}`}
-                aria-hidden="true"
-              >
+              <blockquote className={styles.heroQuote} aria-hidden="true">
                 {/* One template string: split JSX text nodes ("{" + slice + "}")
                     hydrate differently when the slice is empty on the server. */}
                 <p>{`“${heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”`}</p>
@@ -883,14 +879,6 @@ export default function App() {
               <footer className={styles.heroQuoteAttribution}>
                 {`— ${heroQuotes[quoteIndex]!.attribution}`}
               </footer>
-              <button
-                type="button"
-                className={`${styles.inlineLink} ${styles.quotePause}`}
-                aria-label={quotePaused ? "Resume quote rotation" : "Pause quote rotation"}
-                onClick={() => setQuotePaused((paused) => !paused)}
-              >
-                {quotePaused ? "Resume" : "Pause"}
-              </button>
               <blockquote className="visually-hidden" aria-live="off">
                 <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
                 <footer>{`— ${heroQuotes[quoteIndex]!.attribution}`}</footer>

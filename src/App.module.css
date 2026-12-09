@@ -341,26 +341,6 @@
   text-align: center;
 }
 
-/* Pause/resume for the auto-rotating quote (WCAG 2.2.2). Layout and the
-   44px target come from .inlineLink; this only resets button chrome. */
-.quotePause {
-  align-self: center;
-  background: none;
-  border: 0;
-  color: var(--muted);
-  font: inherit;
-  font-weight: 600;
-}
-
-.quotePause:hover {
-  color: var(--ink);
-}
-
-/* Paused: full quote is shown, so the typing caret must not blink. */
-.quotePaused p::after {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .heroQuote p::after {
     /* Reduced motion: full quote, no caret blink. */
