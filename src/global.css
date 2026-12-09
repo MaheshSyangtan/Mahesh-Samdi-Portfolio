@@ -308,6 +308,15 @@ img {
   }
 }
 
+/* Theme switch cross-fade: the old/new root snapshots fade on the
+   compositor (see toggle in App.tsx). No page repaint work per frame. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

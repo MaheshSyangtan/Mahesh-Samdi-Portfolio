@@ -428,8 +428,21 @@ function useTheme(): [ThemeMode, () => void] {
   );
 
   const toggle = () => {
-    applyTheme(current === "dark" ? "light" : "dark");
-    window.dispatchEvent(new Event("color-scheme-change"));
+    const next = current === "dark" ? "light" : "dark";
+    const update = () => {
+      applyTheme(next);
+      window.dispatchEvent(new Event("color-scheme-change"));
+    };
+    // Cross-fade between snapshot images (composited on the GPU) instead of
+    // transitioning colors on every element: glass/backdrop-filter surfaces
+    // never repaint per frame, so the switch cannot lag or freeze the page.
+    // Unsupported browsers and reduced motion keep the instant switch.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof document.startViewTransition !== "function") {
+      update();
+      return;
+    }
+    document.startViewTransition(update);
   };
 
   return [current, toggle];
@@ -1288,7 +1301,7 @@ export default function App() {
             <div className={styles.footerBottom}>
               <p>{`© ${site.copyrightYear} ${site.name}. All rights reserved.`}</p>
               <p>
-                Designed and built by{" "}
+                {"Designed and built by "}
                 <a href={site.creditHref} target="_blank" rel="noopener noreferrer">
                   {site.credit}
                   <span className="visually-hidden">(opens in new tab)</span>

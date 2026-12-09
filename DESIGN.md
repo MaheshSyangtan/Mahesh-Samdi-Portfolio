@@ -81,7 +81,7 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 
 ## Components and behavior
 
-- Header: floating glass toolbar (brand block, spacer, nav group, theme toggle button). Nav group hidden below laptop width. Current section marked with `aria-current` + tint (Glisse drops `aria-pressed` on href items — see AGENTS.md).
+- Header: floating glass toolbar (brand block, spacer, nav group, theme toggle button). Nav group hidden below laptop width. Current section marked with `aria-current` + tint (Glisse drops `aria-pressed` on href items — see AGENTS.md). Theme toggles cross-fade via View Transitions snapshot fade (0.3s; instant fallback when unsupported or reduced motion — never per-element color transitions, which would repaint glass every frame).
 - Hero: glass card with a circular portrait centered above centered text at every orientation. CTA pills below the card.
 - Project cards: single column; meta grid stacks, then Problem|Role + spanning Result (tablet), then weighted 1.15/0.85/1.3 three columns (laptop+).
 - Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
