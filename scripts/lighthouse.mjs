@@ -50,5 +50,11 @@ try {
     console.log(`${category}: ${Math.round((value.score ?? 0) * 100)}`);
   }
 } finally {
-  server.kill("SIGTERM");
+  // bunx spawns Vite as a child process; signalling the wrapper alone
+  // leaves the preview server listening on 4173 (stale-server trap).
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/pid", String(server.pid), "/t", "/f"], { stdio: "ignore" });
+  } else {
+    server.kill("SIGTERM");
+  }
 }
