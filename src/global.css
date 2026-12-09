@@ -184,11 +184,12 @@ a[aria-disabled="true"] {
 
 /* Caveat (OFL) for the hero quote only. Subset WOFF2 to the exact glyphs
    used by heroQuotes in src/content.ts (34 glyphs, 7KB); re-subset when the
-   quotes change. Self-hosted in public/ so no external font requests; swap
-   fallback keeps the quote readable while it loads. */
+   quotes change. Self-hosted from assets/ (hashed, immutable-cached) so no
+   external font requests; swap fallback keeps the quote readable while it
+   loads. */
 @font-face {
   font-family: "Caveat";
-  src: url("/caveat-600-quotes.woff2") format("woff2");
+  src: url("../assets/caveat-600-quotes.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
