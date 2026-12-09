@@ -85,7 +85,7 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 - Hero: glass card, stacked lead/intro on mobile+tablet, two columns (lead | intro) on laptop+. CTA pill below the card.
 - Project cards: single column; meta grid stacks, then Problem|Role + spanning Result (tablet), then weighted 1.15/0.85/1.3 three columns (laptop+).
 - Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
-- Timeline/certifications: grid 1 → 2 columns at tablet; certs go 4-across at desktop. Equal heights per row.
+- Timeline/certifications: grid 1 → 2 columns at tablet (certifications have two entries, so two-across fills the row at every larger width). Equal heights per row.
 - Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill.
 - Contact form (modal): one column on mobile/tablet; Name|Email and Topic|Subject pair on laptop+, intro/hints/message span. Submit is full-width only in the phone bottom sheet.
 - Modal: bottom sheet below 640px (100% width, 24px top radius, safe-area bottom pad, `100dvh` cap), 560px tablet, 640px laptop+. Body scrolls internally; footer stays pinned.

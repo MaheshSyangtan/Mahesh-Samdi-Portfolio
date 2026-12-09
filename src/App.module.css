@@ -714,14 +714,9 @@
 }
 
 @media (min-width: 40rem) {
+  /* Two items: side by side from tablet up, filling the row at every width. */
   .certList {
     grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 90rem) {
-  .certList {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

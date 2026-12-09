@@ -179,28 +179,16 @@ export const education: EducationItem[] = [
 
 export const certifications: CertificationItem[] = [
   {
-    name: "eJPT",
-    detail: "eLearnSecurity Junior Penetration Tester",
-    issuer: "INE / eLearnSecurity",
-    status: "In progress",
-  },
-  {
-    name: "CompTIA Security+",
-    detail: "Security+",
-    issuer: "CompTIA",
-    status: "In progress",
-  },
-  {
     name: "TryHackMe",
-    detail: "Top 10% ranking",
+    detail: "Hands-on security labs",
     issuer: "Online learning platform",
-    status: "2022 – Present",
+    status: "2025 – Present",
   },
   {
     name: "Hack The Box",
     detail: "Active practitioner",
     issuer: "Online learning platform",
-    status: "2022 – Present",
+    status: "2026 – Present",
   },
 ];
 
