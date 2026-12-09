@@ -43,7 +43,7 @@ For any layout/CSS change, also sweep rendered widths (320 / 375 / 430 / 640 / 7
 
 ## Git
 
-- Branch `perf/quick-wins` is the working branch; deploy runs from `main`. Never commit directly to `main` without instruction.
+- Branch `main` is the working branch; commit and push there directly. Deploy runs from `main` (`bun run deploy`). No feature branches unless explicitly instructed.
 - Conventional prefixes used in history: `feat(`, `fix(`, `style(`, `refactor(`, `ci(`, `perf(`, `test(`, `chore(`, `docs(`.
 - End each requested change-set with a commit and push, unless told not to. Keep commits step-sized and describe verified behavior, not intentions ("verified by X" beats "should fix Y").
 - If a change proves wrong mid-flight, stop and report evidence instead of improvising around it.
