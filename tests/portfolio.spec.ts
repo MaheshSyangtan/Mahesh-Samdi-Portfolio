@@ -225,6 +225,23 @@ test("backdrop is static with no cursor effect", async ({ page }) => {
   ).toBe("");
 });
 
+test("loading overlay clears after the app loads", async ({ page }) => {
+  const html = await (await page.request.get("/")).text();
+  expect(html).toContain('id="loader"');
+  await page.goto("/");
+  await expect(page.locator("#loader")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Mahesh Syangtan" })).toBeVisible();
+});
+
+test("custom 404 page links back home", async ({ page }) => {
+  const response = await page.request.get("/404.html");
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain("Page not found");
+  await page.goto("/404.html");
+  await page.getByRole("link", { name: /home/i }).click();
+  await expect(page.getByRole("heading", { name: "Mahesh Syangtan" })).toBeVisible();
+});
+
 test("message draft survives modal close and reopen", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Send a message" }).click();

@@ -89,6 +89,8 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 - Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill. The footer Navigate list carries every section (including Tech Stack and Certifications, which the header and tab bar omit), so all sections are link-reachable at every breakpoint.
 - Contact form (modal): one column on mobile/tablet; Name|Email and Topic|Subject pair on laptop+, intro/hints/message span. Submit is full-width only in the phone bottom sheet.
 - Modal: bottom sheet below 640px (100% width, 24px top radius, safe-area bottom pad, `100dvh` cap), 560px tablet, 640px laptop+. Body scrolls internally; footer stays pinned.
+- Loader: inline overlay in `index.html` (name + indeterminate bar, `aria-hidden`) shown until hydration, then faded and removed by `main.tsx`; a CSS animation hides it after 2.2s if JS never runs.
+- 404: standalone `public/404.html` mirroring the tokens (same stored-theme inline script, so the CSP hash covers both pages). Cloudflare Pages serves the closest `404.html` for unmatched paths; its presence also disables Pages' SPA fallback-to-root.
 - No tables, video, sidebar, or drawer exist on this page. Images: fixed aspect via width/height attributes, `object-fit` inside a fixed-aspect frame, never stretched (hero portrait, project images).
 
 ## States and accessibility floor

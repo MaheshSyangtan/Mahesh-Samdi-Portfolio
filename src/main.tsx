@@ -18,3 +18,11 @@ if (root.hasChildNodes()) {
 } else {
   createRoot(root).render(app);
 }
+
+// Clear the loading overlay from index.html; its CSS animation is the
+// failsafe that hides it if this module never runs.
+const loader = document.getElementById("loader");
+if (loader) {
+  loader.classList.add("loader-done");
+  window.setTimeout(() => loader.remove(), 400);
+}
