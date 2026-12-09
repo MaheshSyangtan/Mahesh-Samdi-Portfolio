@@ -126,9 +126,18 @@
 }
 
 .toolbar .brandLink {
+  position: relative;
   color: var(--ink);
   text-decoration: none;
   border-radius: var(--radius-control);
+}
+
+/* Brand text is ~18px tall; invisible ring brings the hit area to 44px
+   without growing the measured header row (same pattern as theme toggle). */
+.toolbar .brandLink::after {
+  content: "";
+  position: absolute;
+  inset: -13px 0;
 }
 
 .toolbar {
@@ -381,6 +390,7 @@
   background: var(--accent-fill);
   color: var(--on-accent);
   text-decoration: none;
+  transition: background-color 0.2s ease;
 }
 
 /* Visual pill is 32px; invisible ring keeps a 44px tap target. */
@@ -993,6 +1003,9 @@
   background: var(--surface);
   color: var(--accent-strong);
   font-size: 1.5rem;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .backTop::after {

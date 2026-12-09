@@ -468,12 +468,19 @@ const HEADING_FOR_SECTION: Record<string, string> = {
   projects: "projects-heading",
   education: "education-heading",
   experience: "experience-heading",
+  certifications: "certifications-heading",
   contact: "contact-heading",
 };
 
 function focusSection(sectionId: string) {
   const headingId = HEADING_FOR_SECTION[sectionId];
-  if (headingId) document.getElementById(headingId)?.focus({ preventScroll: true });
+  if (!headingId) return;
+  // Defer to the next frame: the anchor activation (scroll + focus reset
+  // to the target section) runs after click handlers, so an immediate
+  // heading focus is always undone and focus lands on <body>.
+  requestAnimationFrame(() => {
+    document.getElementById(headingId)?.focus({ preventScroll: true });
+  });
 }
 
 function Header({ activeTab }: { activeTab: string }) {
@@ -1220,6 +1227,11 @@ export default function App() {
                     </a>
                   </li>
                   <li>
+                    <a href="#tech-stack" onClick={() => focusSection("tech-stack")}>
+                      Tech Stack
+                    </a>
+                  </li>
+                  <li>
                     <a href="#projects" onClick={() => focusSection("projects")}>
                       Projects
                     </a>
@@ -1232,6 +1244,11 @@ export default function App() {
                   <li>
                     <a href="#experience" onClick={() => focusSection("experience")}>
                       Experience
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#certifications" onClick={() => focusSection("certifications")}>
+                      Certifications
                     </a>
                   </li>
                   <li>

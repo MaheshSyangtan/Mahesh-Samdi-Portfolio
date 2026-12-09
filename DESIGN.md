@@ -77,7 +77,7 @@ Glass: `--lg-glass` white 65% / dark `rgb(38 38 46)` at 75% alpha. The dark alph
 | Inputs (`--input-h`, 16px text)  | 48     | 44     | 40      |
 | Header (measured, incl. top pad) | 44     | 44     | 60      |
 
-At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, the theme toggle, hero CTAs, the modal close, and the back-to-top button keep 44px hit areas at every width (invisible `::after` ring where the visual pill is 32px). Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
+At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, the brand link, the theme toggle, hero CTAs, the modal close, and the back-to-top button keep 44px hit areas at every width (invisible `::after` ring where the visual pill is 32px, or ~18px brand text). Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
 
 ## Components and behavior
 
@@ -86,7 +86,7 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 - Project cards: single column; meta grid stacks, then Problem|Role + spanning Result (tablet), then weighted 1.15/0.85/1.3 three columns (laptop+).
 - Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
 - Timeline/certifications: grid 1 → 2 columns at tablet (certifications have two entries, so two-across fills the row at every larger width). Equal heights per row.
-- Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill.
+- Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill. The footer Navigate list carries every section (including Tech Stack and Certifications, which the header and tab bar omit), so all sections are link-reachable at every breakpoint.
 - Contact form (modal): one column on mobile/tablet; Name|Email and Topic|Subject pair on laptop+, intro/hints/message span. Submit is full-width only in the phone bottom sheet.
 - Modal: bottom sheet below 640px (100% width, 24px top radius, safe-area bottom pad, `100dvh` cap), 560px tablet, 640px laptop+. Body scrolls internally; footer stays pinned.
 - No tables, video, sidebar, or drawer exist on this page. Images: fixed aspect via width/height attributes, `object-fit` inside a fixed-aspect frame, never stretched (hero portrait, project images).
