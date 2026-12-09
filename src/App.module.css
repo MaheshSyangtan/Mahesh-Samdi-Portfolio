@@ -735,14 +735,6 @@
   border-bottom: 0;
 }
 
-.subTitle {
-  font-size: var(--text-h3);
-  font-weight: 700;
-  line-height: 1.2;
-  margin: 0 0 var(--heading-gap);
-  text-align: center;
-}
-
 .timeline {
   list-style: none;
   margin: 0;
@@ -759,19 +751,6 @@
   .timeline {
     grid-template-columns: 1fr 1fr;
   }
-}
-
-.periodBadge {
-  display: inline-block;
-  background: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: var(--text-small);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
-  padding: 0.2rem 0.7rem;
-  border-radius: 999px;
-  margin: 0 0 0.75rem;
 }
 
 .timelineTitle {

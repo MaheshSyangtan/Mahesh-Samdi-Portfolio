@@ -159,7 +159,11 @@ test("external links respond", async ({ page }) => {
     .locator("a[href^='http']")
     .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
   // LinkedIn serves a bot wall to automated requests, so it is excluded.
-  const unique = [...new Set(hrefs)].filter((href) => !href.includes("linkedin.com"));
+  // Google Share redirects to a Search page that hangs automated requests
+  // until the test times out (curl and browsers get a 200), so it is too.
+  const unique = [...new Set(hrefs)].filter(
+    (href) => !href.includes("linkedin.com") && !href.includes("share.google"),
+  );
   for (const href of unique) {
     const response = await page.request.get(href, { timeout: 20_000 });
     expect(response.status(), href).toBeLessThan(400);

@@ -37,6 +37,19 @@ export interface EducationItem {
   website?: string;
 }
 
+export interface ExperienceItem {
+  title: string;
+  organisation: string;
+  period: string;
+  location?: string;
+  locationHref?: string;
+  website?: string;
+  description?: string;
+  duties?: string[];
+  skills?: string[];
+  summary?: string;
+}
+
 export interface CertificationItem {
   name: string;
   detail: string;
@@ -207,6 +220,48 @@ export const education: EducationItem[] = [
     location: "Bhaktapur, Nepal",
     summary:
       "Completed higher secondary education with a focus on science before transitioning to a computer science pathway.",
+  },
+];
+
+export const experience: ExperienceItem[] = [
+  {
+    title: "Barista",
+    organisation: "Arabica Coffee",
+    period: "2 months",
+    location: "Durbarmarg, Kathmandu",
+    locationHref: "https://share.google/azFXTwRBerwainroL",
+    website: "https://arabicacoffee.com.np/",
+    description: "Trained barista who loves making and enjoying coffee.",
+    duties: ["Making coffee"],
+    skills: [
+      "Espresso drinks",
+      "Milk steaming",
+      "Brewing methods",
+      "Latte art",
+      "Customer service",
+      "Cash handling",
+      "Equipment cleaning",
+      "Teamwork",
+    ],
+  },
+  {
+    title: "Arts & Craft Teacher",
+    organisation: "School",
+    period: "1 year",
+    description: "Arts and sketches.",
+    duties: ["Teaching arts and crafts"],
+    skills: [
+      "Arts",
+      "Sketching",
+      "Drawing",
+      "Painting",
+      "Paper craft",
+      "Clay modelling",
+      "Lesson planning",
+      "Classroom management",
+      "Student mentoring",
+      "Activity supervision",
+    ],
   },
 ];
 

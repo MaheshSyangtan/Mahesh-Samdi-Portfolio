@@ -6,11 +6,14 @@ import {
   certifications,
   contact,
   education,
+  experience,
   heroQuotes,
   hobbies,
   projects,
   site,
   skillGroups,
+  type EducationItem,
+  type ExperienceItem,
   type Hobby,
   type SkillGroup,
 } from "./content.ts";
@@ -179,15 +182,6 @@ function BookIcon() {
   );
 }
 
-function AwardIcon() {
-  return (
-    <StrokeIcon>
-      <circle cx="12" cy="9" r="5" />
-      <path d="m8.8 13.4-1.6 7 4.8-2.8 4.8 2.8-1.6-7" />
-    </StrokeIcon>
-  );
-}
-
 function ArrowDownIcon() {
   return (
     <StrokeIcon>
@@ -299,6 +293,15 @@ function MapPinIcon() {
     <StrokeIcon>
       <path d="M12 21s-6.5-5.2-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.8 12 21 12 21Z" />
       <circle cx="12" cy="10.8" r="2.4" />
+    </StrokeIcon>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <StrokeIcon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </StrokeIcon>
   );
 }
@@ -561,6 +564,103 @@ function BrandIcon({ label }: { label: string }) {
   return null;
 }
 
+function TimelineCard({ item }: { item: EducationItem | ExperienceItem }) {
+  const locationHref = "locationHref" in item ? item.locationHref : undefined;
+  // A linked location sits on the organisation line: "Org, 📍Place".
+  // Unlinked locations keep their own line below the period.
+  const inlineLocation = Boolean(locationHref && item.location);
+  return (
+    <div className={styles.flatCard}>
+      <h4 className={styles.timelineTitle}>{item.title}</h4>
+      <p className={styles.timelineMeta}>
+        {item.website ? (
+          <a
+            href={item.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.inlineLink}
+          >
+            {item.organisation}
+            <ArrowUpRightIcon />
+            <span className="visually-hidden">(opens in new tab)</span>
+          </a>
+        ) : (
+          item.organisation
+        )}
+        {inlineLocation ? (
+          <>
+            {", "}
+            <span className={styles.locationIcon} aria-hidden="true">
+              <MapPinIcon />
+            </span>{" "}
+            <a
+              href={locationHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.inlineLink}
+            >
+              {item.location}
+              <ArrowUpRightIcon />
+              <span className="visually-hidden">(opens in new tab)</span>
+            </a>
+          </>
+        ) : null}
+      </p>
+      <p className={styles.timelineLocation}>
+        <span className={styles.locationIcon} aria-hidden="true">
+          <ClockIcon />
+        </span>
+        {item.period}
+      </p>
+      {item.location && !inlineLocation ? (
+        <p className={styles.timelineLocation}>
+          <span className={styles.locationIcon} aria-hidden="true">
+            <MapPinIcon />
+          </span>
+          {locationHref ? (
+            <a
+              href={locationHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.inlineLink}
+            >
+              {item.location}
+              <ArrowUpRightIcon />
+              <span className="visually-hidden">(opens in new tab)</span>
+            </a>
+          ) : (
+            item.location
+          )}
+        </p>
+      ) : null}
+      {item.summary ? <p className={styles.timelineSummary}>{item.summary}</p> : null}
+      {"description" in item && item.description ? (
+        <p className={styles.timelineSummary}>{item.description}</p>
+      ) : null}
+      {"duties" in item && item.duties?.length ? (
+        <>
+          <p className={styles.stackLabel}>Responsibilities</p>
+          <ul className={styles.stackList}>
+            {item.duties.map((duty) => (
+              <li key={duty}>{duty}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {"skills" in item && item.skills?.length ? (
+        <>
+          <p className={styles.stackLabel}>Skills</p>
+          <ul className={styles.stackList}>
+            {item.skills.map((skill) => (
+              <li key={skill}>{skill}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 function TodoNote({ children }: { children: string }) {
   return (
     <div className={styles.flatCard}>
@@ -633,6 +733,7 @@ export default function App() {
       "projects",
       "education",
       "experience",
+      "certifications",
       "contact",
     ]) {
       const element = document.getElementById(id);
@@ -713,7 +814,13 @@ export default function App() {
         <TabBar
           aria-label="Sections"
           items={tabItems}
-          value={activeTab === "tech-stack" ? "about" : activeTab}
+          value={
+            activeTab === "tech-stack"
+              ? "about"
+              : activeTab === "certifications"
+                ? "experience"
+                : activeTab
+          }
           onValueChange={(value) => {
             setActiveTab(value);
             focusSection(value);
@@ -907,35 +1014,7 @@ export default function App() {
               <ol className={styles.timeline}>
                 {education.map((item) => (
                   <li key={item.title} className={styles.timelineItem}>
-                    <div className={styles.flatCard}>
-                      <p className={styles.periodBadge}>{item.period}</p>
-                      <h4 className={styles.timelineTitle}>{item.title}</h4>
-                      <p className={styles.timelineMeta}>
-                        {item.website ? (
-                          <a
-                            href={item.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.inlineLink}
-                          >
-                            {item.organisation}
-                            <ArrowUpRightIcon />
-                            <span className="visually-hidden">(opens in new tab)</span>
-                          </a>
-                        ) : (
-                          item.organisation
-                        )}
-                      </p>
-                      {item.location ? (
-                        <p className={styles.timelineLocation}>
-                          <span className={styles.locationIcon} aria-hidden="true">
-                            <MapPinIcon />
-                          </span>
-                          {item.location}
-                        </p>
-                      ) : null}
-                      <p className={styles.timelineSummary}>{item.summary}</p>
-                    </div>
+                    <TimelineCard item={item} />
                   </li>
                 ))}
               </ol>
@@ -952,12 +1031,26 @@ export default function App() {
               <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Experience
               </h2>
-              <h3 className={styles.subTitle}>
-                <span className={styles.headingIcon} aria-hidden="true">
-                  <AwardIcon />
-                </span>
+              <ol className={styles.timeline}>
+                {experience.map((item) => (
+                  <li key={item.title} className={styles.timelineItem}>
+                    <TimelineCard item={item} />
+                  </li>
+                ))}
+              </ol>
+            </Glass>
+          </section>
+
+          <section
+            id="certifications"
+            className={styles.section}
+            data-glisse-backdrop=""
+            aria-labelledby="certifications-heading"
+          >
+            <Glass className={styles.aboutCard}>
+              <h2 id="certifications-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Certifications and learning
-              </h3>
+              </h2>
               <ul className={styles.certList}>
                 {certifications.map((cert) => (
                   <li key={cert.name} className={styles.certItem}>
