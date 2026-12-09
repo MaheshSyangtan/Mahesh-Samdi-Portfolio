@@ -13,8 +13,8 @@
   --accent-fill: #0066cc;
   --on-accent: light-dark(#ffffff, #ffffff);
   --line: light-dark(#d9d9de, #2e2e36);
-  /* Header bottom incl. top padding; stepped again at 40rem / 64rem below. */
-  --header-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+  /* Header bottom incl. top padding (measured 44px title row); 60px at laptop+. */
+  --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
   --radius-sm: 0.5rem;
   --radius-media: 0.75rem;
   --radius-card: 0.75rem;
@@ -251,8 +251,9 @@ img {
 
 @media (max-width: 26.75rem) {
   :root {
-    /* Wrapped toolbar: title row + 32px theme toggle + gaps + padding. */
-    --header-height: calc(6rem + env(safe-area-inset-top, 0px));
+    /* Same single-row header as base: the title ellipsizes instead of
+       wrapping, so the old taller wrapped-toolbar step is gone. */
+    --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -271,7 +272,7 @@ img {
     --card-pad: var(--space-3);
     --btn-h: 2.75rem;
     --input-h: 2.75rem;
-    --header-height: calc(4rem + env(safe-area-inset-top, 0px));
+    --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
   }
 }
 

@@ -13,7 +13,7 @@ Direction (recorded owner decisions): Apple/macOS/iOS visual language — Liquid
 | Laptop  | 64–89.99rem (1024–1439px) | `min-width: 64rem` |
 | Desktop | ≥ 90rem (1440px+)         | `min-width: 90rem` |
 
-Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (wrapped header height var + segmented width clamp) and `width < 26.75rem` (tab-bar labels hidden, icons keep accessible names — at phone widths each tab is narrower than its longest label).
+Two content-driven exceptions, do not "fix" without re-measuring: `max-width: 26.75rem` (header-height step + segmented width clamp) and `width < 26.75rem` (tab-bar labels hidden, icons keep accessible names — at phone widths each tab is narrower than its longest label).
 
 Navigation switches at laptop width: bottom tab bar below 64rem, toolbar links at/above it. There is no sidebar and no hamburger drawer; the tab bar is the collapsed navigation (all sections reachable, `aria-current` marks the visible one).
 
@@ -21,7 +21,7 @@ Navigation switches at laptop width: bottom tab bar below 64rem, toolbar links a
 
 - One centered container for page and header: `--page-pad` side padding (16 / 16 / 20 / 24px), `--container-max` caps width at 960px (laptop) / 1020px (desktop). `.shell` and `.toolbar` both derive from these tokens; section edges align everywhere.
 - Sections: `padding-block: calc(var(--section-pad) / 2)` — neighbours add their half, so the space between sections is `--section-pad` (24 / 32 / 48 / 48px). Hero and footer follow the same rule.
-- Header height: `--header-height` is a measured value (12px top pad + toolbar), stepped 56 / 64 / 72px. If the toolbar height ever changes, re-measure all three steps and the ≤26.75rem wrapped value (currently 96px).
+- Header height: `--header-height` is a measured value (12px top pad + toolbar row): 44px below laptop width, 60px at laptop+ (re-measured 2026-12-09; the toolbar group is hidden below laptop and the title ellipsizes, so the old 56/64/96px steps no longer occur). If the toolbar height ever changes, re-measure at 320 / 430 / 768 / 1024px.
 - Safe areas: inline insets on header, shell, and tab bar; top/bottom on header, tab bar, and the phone bottom sheet.
 
 ## Spacing
