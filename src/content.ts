@@ -94,13 +94,19 @@ export const bio: string[] = [
   "Outside the labs, I'm a trained barista who loves making and enjoying coffee, and I spend time on arts and sketches.",
 ];
 
-export const focusAreas: string[] = [
-  "Threat Hunting",
-  "Penetration Testing",
-  "Blue Team",
-  "Cloud Security",
-  "GRC",
-  "Application Security",
+export interface Hobby {
+  label: string;
+  icon: "palette" | "coffee" | "sketch" | "drive" | "ride" | "swim" | "explore";
+}
+
+export const hobbies: Hobby[] = [
+  { label: "Arts", icon: "palette" },
+  { label: "Coffee", icon: "coffee" },
+  { label: "Sketching", icon: "sketch" },
+  { label: "Driving", icon: "drive" },
+  { label: "Riding", icon: "ride" },
+  { label: "Swimming", icon: "swim" },
+  { label: "Exploring", icon: "explore" },
 ];
 
 export const skillGroups: SkillGroup[] = [

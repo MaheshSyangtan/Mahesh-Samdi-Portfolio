@@ -6,11 +6,12 @@ import {
   certifications,
   contact,
   education,
-  focusAreas,
   heroQuotes,
+  hobbies,
   projects,
   site,
   skillGroups,
+  type Hobby,
   type SkillGroup,
 } from "./content.ts";
 import { buildContactHref, MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH } from "./mailto.ts";
@@ -183,6 +184,94 @@ function ArrowDownIcon() {
       <path d="m5 13 7 7 7-7" />
     </StrokeIcon>
   );
+}
+
+function PaletteIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M12 3.5A8.5 8.5 0 1 0 20.5 12c0-1.9-1.5-3-3.2-3H15a2.5 2.5 0 0 1-2.5-2.5v-.7A3.3 3.3 0 0 0 12 3.5Z" />
+      <circle cx="7.5" cy="10.2" r="1" />
+      <circle cx="11.2" cy="7.2" r="1" />
+      <circle cx="14.8" cy="9.5" r="1" />
+      <circle cx="7.7" cy="14.3" r="1" />
+    </StrokeIcon>
+  );
+}
+
+function CoffeeIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" />
+      <path d="M17 10.2h1.4a2.8 2.8 0 0 1 0 5.6H17" />
+      <path d="M7.5 5.5c0-1 .8-1 .8-2" />
+      <path d="M11 5.5c0-1 .8-1 .8-2" />
+      <path d="M3 21h15" />
+    </StrokeIcon>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M17.3 3.3a2.5 2.5 0 0 1 3.5 3.5L8.5 19.1 3 20.6l1.5-5.5L17.3 3.3Z" />
+      <path d="m15 5.5 3.5 3.5" />
+    </StrokeIcon>
+  );
+}
+
+function SteeringWheelIcon() {
+  return (
+    <StrokeIcon>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M9.8 10.6 3.4 8.6" />
+      <path d="M14.2 10.6l6.4-2" />
+      <path d="M11 14.4v5.2" />
+      <path d="M13 14.4v5.2" />
+    </StrokeIcon>
+  );
+}
+
+function MotorcycleIcon() {
+  return (
+    <StrokeIcon>
+      <circle cx="5.5" cy="16.5" r="3" />
+      <circle cx="18.5" cy="16.5" r="3" />
+      <path d="M5.5 16.5 9 10h4l2.5 4" />
+      <path d="M15.5 14h3" />
+      <path d="M18.5 16.5 16 10h2.5" />
+      <path d="M9 10H6.5" />
+    </StrokeIcon>
+  );
+}
+
+function WavesIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M2.5 8c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 4-1.7 4-1.7" />
+      <path d="M2.5 12.5c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 4-1.7 4-1.7" />
+      <path d="M2.5 17c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 4-1.7 4-1.7" />
+    </StrokeIcon>
+  );
+}
+
+function CompassIcon() {
+  return (
+    <StrokeIcon>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+    </StrokeIcon>
+  );
+}
+
+function HobbyIcon({ icon }: { icon: Hobby["icon"] }) {
+  if (icon === "palette") return <PaletteIcon />;
+  if (icon === "coffee") return <CoffeeIcon />;
+  if (icon === "sketch") return <PencilIcon />;
+  if (icon === "drive") return <SteeringWheelIcon />;
+  if (icon === "ride") return <MotorcycleIcon />;
+  if (icon === "swim") return <WavesIcon />;
+  return <CompassIcon />;
 }
 
 function HomeIcon() {
@@ -658,9 +747,14 @@ export default function App() {
                   {paragraph}
                 </p>
               ))}
-              <ul className={styles.focusList} aria-label="Focus areas">
-                {focusAreas.map((area) => (
-                  <li key={area}>{area}</li>
+              <ul className={styles.focusList} aria-label="Hobbies">
+                {hobbies.map((hobby) => (
+                  <li key={hobby.label} className={styles.hobbyItem}>
+                    <span className={styles.hobbyIcon} aria-hidden="true">
+                      <HobbyIcon icon={hobby.icon} />
+                    </span>
+                    {hobby.label}
+                  </li>
                 ))}
               </ul>
             </Glass>
