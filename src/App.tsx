@@ -499,24 +499,38 @@ function focusSection(sectionId: string) {
 function Header({ activeTab }: { activeTab: string }) {
   const [theme, toggleTheme] = useTheme();
   const headerRef = useRef<HTMLElement>(null);
-  const [hidden, setHidden] = useState(false);
 
   // Hide the fixed header on scroll down, show it again on scroll up or
   // near the top. Keyboard focus inside always reveals it (see CSS).
+  // The threshold check runs per scroll event (cheap), but the class change
+  // is applied at most once per frame and directly on the DOM, so scrolling
+  // never schedules a React render.
   useEffect(() => {
     let lastY = window.scrollY;
+    let raf = 0;
+    let pending: boolean | null = null;
+    const apply = () => {
+      raf = 0;
+      if (pending === null) return;
+      headerRef.current?.classList.toggle(styles.headerWrapHidden, pending);
+      pending = null;
+    };
     const onScroll = () => {
       const y = window.scrollY;
       if (Math.abs(y - lastY) < 4) {
         lastY = y;
         return;
       }
-      if (y > lastY && y > 96) setHidden(true);
-      else if (y < lastY) setHidden(false);
+      if (y > lastY && y > 96) pending = true;
+      else if (y < lastY) pending = false;
       lastY = y;
+      if (!raf) raf = requestAnimationFrame(apply);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   // Glisse drops `pressed` on href toolbar items (it renders plain anchors),
@@ -532,11 +546,7 @@ function Header({ activeTab }: { activeTab: string }) {
   }, [activeTab]);
 
   return (
-    <header
-      ref={headerRef}
-      className={`${styles.headerWrap} ${hidden ? styles.headerWrapHidden : ""}`}
-      data-glisse-refraction="off"
-    >
+    <header ref={headerRef} className={styles.headerWrap} data-glisse-refraction="off">
       <nav aria-label="Primary">
         <Toolbar
           className={styles.toolbar}
