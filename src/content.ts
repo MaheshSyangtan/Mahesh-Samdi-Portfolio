@@ -76,7 +76,7 @@ export interface ContactLink {
  */
 export const site = {
   name: "Mahesh Syangtan",
-  role: "Cybersecurity Student",
+  role: "Cybersecurity, Artist, Teacher",
   availability: "Open to internships and learning opportunities",
   // Fixed value (not computed at render) so prerendered HTML and hydration
   // always agree. Update it each January.
