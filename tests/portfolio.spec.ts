@@ -236,6 +236,29 @@ test("loading overlay clears after the app loads", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Mahesh Syangtan" })).toBeVisible();
 });
 
+test("SEO head data and crawler files point at the production domain", async ({ page }) => {
+  const html = await (await page.request.get("/")).text();
+  expect(html).toContain('<link rel="canonical" href="https://maheshsyangtan.com.np/" />');
+  expect(html).not.toContain("pages.dev");
+  const ldJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  expect(ldJson).toBeTruthy();
+  const graph = JSON.parse(ldJson ?? "{}")["@graph"] as { "@type": string }[];
+  const person = graph.find((node) => node["@type"] === "Person") as
+    | { name?: string; url?: string; sameAs?: string[] }
+    | undefined;
+  expect(person).toMatchObject({ name: "Mahesh Syangtan", url: "https://maheshsyangtan.com.np/" });
+  expect(person?.sameAs).toContain("https://github.com/MaheshSyangtan");
+
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("<loc>https://maheshsyangtan.com.np/</loc>");
+  const robots = await (await page.request.get("/robots.txt")).text();
+  expect(robots).toContain("Sitemap: https://maheshsyangtan.com.np/sitemap.xml");
+  expect(robots).toContain("GPTBot");
+  const llms = await (await page.request.get("/llms.txt")).text();
+  expect(llms).toContain("# Mahesh Syangtan");
+  expect(llms).toContain("https://github.com/MaheshSyangtan");
+});
+
 test("custom 404 page links back home", async ({ page }) => {
   const response = await page.request.get("/404.html");
   expect(response.status()).toBe(200);
