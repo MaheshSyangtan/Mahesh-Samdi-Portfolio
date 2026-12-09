@@ -81,6 +81,7 @@ export const heroIntro =
 export const bio: string[] = [
   "I'm a cybersecurity student learning through my BCS.CSNT degree, hands-on labs, and practice projects. I'm building foundations across offensive and defensive security, cloud security, and GRC, one lab and project at a time.",
   "I learn by practicing: setting up labs, trying security tools, and building small projects to understand how attacks and defenses actually work. I'm looking for chances to keep learning and gain real-world experience through internships and collaboration.",
+  "Outside the labs, I'm a trained barista who loves making and enjoying coffee, and I spend time on arts and sketches.",
 ];
 
 export const focusAreas: string[] = [
@@ -185,21 +186,21 @@ export const certifications: CertificationItem[] = [
   },
   {
     name: "CompTIA Security+",
-    detail: "Security+ certification",
+    detail: "Security+",
     issuer: "CompTIA",
     status: "In progress",
   },
   {
     name: "TryHackMe",
     detail: "Top 10% ranking",
-    issuer: "TryHackMe",
-    status: "2022 – Present, active",
+    issuer: "Online learning platform",
+    status: "2022 – Present",
   },
   {
     name: "Hack The Box",
     detail: "Active practitioner",
-    issuer: "Hack The Box",
-    status: "2022 – Present, active",
+    issuer: "Online learning platform",
+    status: "2022 – Present",
   },
 ];
 
