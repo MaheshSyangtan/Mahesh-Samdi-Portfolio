@@ -57,6 +57,10 @@ test("navigation anchors resolve and scroll", async ({ page }) => {
   for (const id of ["projects", "about", "experience", "contact"]) {
     const target = page.locator(`#${id}`);
     await expect(target).toHaveCount(1);
+    // Scrolling down autohides the fixed header; scroll back to the top to
+    // reveal it again, as a mouse user would before clicking the next link.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(400);
     await page
       .getByRole("link", { name: id[0]!.toUpperCase() + id.slice(1) })
       .first()
