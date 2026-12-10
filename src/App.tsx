@@ -787,13 +787,27 @@ function HeroQuoteCard() {
   // Reduced motion is checked once at first render (client-only effect below
   // syncs the full quote); SSR always starts at 0 like the client.
   const [quoteChars, setQuoteChars] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Pause the 45ms re-render ticks while the card is scrolled off-screen;
+  // they otherwise run (and repaint this card) for the whole session.
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true), {
+      threshold: 0,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Typewriter: reveal the quote character by character, hold, advance.
   // Reduced motion shows the full quote. Ticks are not gated on
   // document.hidden: a dropped tick never rescheduled, freezing the quote
   // permanently (browsers already throttle timers while hidden).
   useEffect(() => {
-    if (heroQuotes.length < 2) return;
+    if (heroQuotes.length < 2 || !visible) return;
     const full = heroQuotes[quoteIndex]!.text.length + 2;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -812,10 +826,10 @@ function HeroQuoteCard() {
       setQuoteChars(0);
     }, 6000);
     return () => window.clearTimeout(timer);
-  }, [quoteIndex, quoteChars]);
+  }, [quoteIndex, quoteChars, visible]);
 
   return (
-    <Glass className={styles.quoteCard}>
+    <Glass ref={cardRef} className={styles.quoteCard}>
       <blockquote className={styles.heroQuote} aria-hidden="true">
         {/* One template string: split JSX text nodes ("{" + slice + "}")
             hydrate differently when the slice is empty on the server. */}

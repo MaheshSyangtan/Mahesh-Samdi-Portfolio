@@ -675,6 +675,20 @@
   color: var(--ink);
 }
 
+/* Large in-page cards keep the glass tint but skip the backdrop blur:
+   their backdrop is only the soft aurora gradients, so the 22px blur +
+   saturate is invisible on them, yet it forces a re-blur of a
+   viewport-tall surface on every scroll frame (scroll lag on weaker
+   GPUs). Fixed chrome (toolbar, tab bar), the modal and small controls
+   keep Glisse glass, where the backdrop behind them is sharp content. */
+body .heroGlass,
+body .quoteCard,
+body .aboutCard,
+body .footerCard {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .aboutCard .sectionTitle {
   text-align: center;
 }

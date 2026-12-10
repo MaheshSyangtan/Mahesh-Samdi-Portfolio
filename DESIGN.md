@@ -100,3 +100,5 @@ Every interactive element needs hover, `:focus-visible`, and `:active` feedback 
 ## Performance
 
 System fonts for UI type (no UI webfont cost; subset Caveat WOFF2 only for the hero quote), one optimized hero portrait image. JS/CSS/HTML gzip budgets live in `scripts/check-perf-budget.mjs` and run inside `bun run build`. Bundle tradeoff and purge rationale: README "Toolchain notes".
+
+- Large in-page cards (hero, quote, section, footer) render the glass tint with `backdrop-filter: none` (owner-approved 2026-12-10 for scroll lag): their backdrop is only the aurora gradients, so Glisse's 22px blur + saturate was invisible on them but forced a re-blur of viewport-tall surfaces every scroll frame. Fixed toolbar/tab bar, modal and small controls keep Glisse backdrop glass, where sharp content scrolls behind. Tint alphas unchanged (contrast assumptions still hold: the backdrop behind cards remains gradients only, now unsaturated by the removed finish). Do not "restore" blur on the big cards without a scroll profile on a weak GPU. The hero quote typewriter pauses while its card is off-screen (IntersectionObserver in `HeroQuoteCard`).
