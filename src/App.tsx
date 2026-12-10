@@ -635,8 +635,18 @@ function Header() {
 
 function SectionTabBar() {
   const activeTab = useActiveSection();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // Touch devices get no tab-lens refraction (see the coarse-pointer
+  // blur note in App.module.css): setting it at mount lets Glisse
+  // refit once, before scrolling, instead of repainting the lens
+  // canvas (WebKit) or SVG lens (Chromium) on every scroll frame.
+  useEffect(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      wrapRef.current?.setAttribute("data-glisse-refraction", "off");
+    }
+  }, []);
   return (
-    <div className={styles.tabBarWrap}>
+    <div ref={wrapRef} className={styles.tabBarWrap}>
       <TabBar
         aria-label="Sections"
         items={tabItems}

@@ -689,6 +689,21 @@ body .footerCard {
   backdrop-filter: none;
 }
 
+/* Touch devices: the fixed toolbar and tab bar stay on screen while
+   content scrolls beneath them, so their backdrop blur repaints every
+   scroll frame. Drop those two bars to an 8px blur (from first paint,
+   media query only): the frost still hides scrolling text behind them,
+   at a fraction of the 22px cost on phone GPUs. Fine pointers keep the
+   full 22px desktop glass. The tab lens refraction is disabled for
+   coarse pointers in SectionTabBar (App.tsx): in WebKit it repaints a
+   WebGL canvas per scroll frame and keeps a perpetual rAF loop alive. */
+@media (pointer: coarse) {
+  .headerWrap,
+  .tabBarWrap {
+    --lg-blur: 8px;
+  }
+}
+
 .aboutCard .sectionTitle {
   text-align: center;
 }
