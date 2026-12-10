@@ -10,14 +10,19 @@
 // portrait srcset, Caveat glyph subset, favicon palette, segmented
 // CSS purge). HTML was raised 8,600 -> 9,200 for the JSON-LD
 // structured-data graph (SEO/AEO) on the custom domain.
+// 2026-12-10: Glisse dropped for native elements + CSS. JS fell to
+// 83,916 B and CSS to 6,284 B, so both limits tightened
+// (126,000 -> 92,000; 14,100 -> 7,500); HTML rose to 9,209 B (native
+// dialog/tab markup replaces generated wrappers), limit 9,200 ->
+// 9,400.
 
 import { readdir, readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 const BUDGETS = [
-  { label: "JS (all chunks, gzip)", limit: 126_000 },
-  { label: "CSS (all files, gzip)", limit: 14_100 },
-  { label: "HTML (prerendered, gzip)", limit: 9_200 },
+  { label: "JS (all chunks, gzip)", limit: 92_000 },
+  { label: "CSS (all files, gzip)", limit: 7_500 },
+  { label: "HTML (prerendered, gzip)", limit: 9_400 },
 ];
 
 function gzipBytes(buffer) {

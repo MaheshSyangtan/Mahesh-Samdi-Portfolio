@@ -1,6 +1,6 @@
 # ⚡ Mahesh Syangtan — Portfolio
 
-Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with React, Vite, and Glisse, prerendered to static HTML.
+Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with React and Vite (native elements + CSS, no UI library), prerendered to static HTML.
 
 Live: https://maheshsyangtan.com.np
 
@@ -19,7 +19,7 @@ bun run dev
 
 | Command                | Purpose                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `bun run build`        | Client build → Glisse CSS purge → SSR build → prerender → perf budget                                        |
+| `bun run build`        | Client build → SSR build → prerender → perf budget                                                           |
 | `bun run typecheck`    | `bun check` (strict TypeScript)                                                                              |
 | `bun run lint`         | oxlint                                                                                                       |
 | `bun run format:check` | oxfmt check (run `bun run format` to fix)                                                                    |
@@ -38,7 +38,7 @@ Token values live in `:root` in `src/global.css`; `DESIGN.md` mirrors them (toke
 - `src/App.module.css` — layout and component styles
 - `src/global.css` — tokens and base styles
 - `src/main.tsx`, `src/entry-server.tsx` — hydration and prerender entry points
-- `scripts/` — Glisse CSS purge, prerender, perf budget, Lighthouse
+- `scripts/` — prerender, perf budget, Lighthouse
 
 ## ✏️ Editing content
 
@@ -62,8 +62,8 @@ This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `
 ## ⚡ Performance
 
 - Static by construction: full HTML prerendered at build time, then hydrated. No server runtime, no data fetching, no third-party requests.
-- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤126,000 B, CSS ≤14,100 B, HTML ≤9,200 B gzip (measured 123,169 / 13,939 / 9,019 B; HTML includes the JSON-LD structured-data graph).
-- Glisse's embedded stylesheet string is blanked at build time (`vite.config.ts`) and unused-component CSS is purged after build (`scripts/purge-glisse-css.mjs`); only the linked sheet ships.
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤92,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 83,916 / 6,284 / 9,209 B; HTML includes the JSON-LD structured-data graph).
+- No UI library: controls are native elements (`button`, `dialog`, `input`, `select`, anchors) styled in `src/App.module.css`, so there is no per-frame lens repaint machinery behind the glass (the previous library ran canvas/SVG lens loops; removed 2026-12-10).
 - Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 89, LCP 2.3s, TBT 340ms, CLS 0.007. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 
 ## 📝 Remaining TODOs
@@ -79,4 +79,4 @@ This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `
 - React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
 - Prerendering uses `scripts/prerender.mjs` with `react-dom/server` instead of an SSG dependency.
 - Ambient backdrop: five static gradient fields behind the glass, over the static `body` gradients in `src/global.css`. An animated drift was tried and reverted (every glass surface repainted its blur per frame); a `blur()` filter was likewise removed (WebKit software rasterization timed out under load).
-- Bundle tradeoff, accepted: Glisse ships one JS and one CSS file containing every component (`sideEffects` includes the entry), so the build is ~386 KB JS / ~68 KB CSS raw after the purge above. Client JS splits into cache-stable chunks (entry, `glisse-vendor`, `react-vendor`); the SSR/prerender build stays single-file. Per-component imports do not exist upstream. Revisit only if field Core Web Vitals are poor.
+- Bundle: React + the site's own code only (no UI library since 2026-12-10; the previous library shipped every component in one JS/CSS file plus lens repaint loops, and needed build-time CSS blanking/purging workarounds, all removed with it). Client JS splits into cache-stable chunks (entry, `react-vendor`); the SSR/prerender build stays single-file. If field Core Web Vitals are still poor, the next step is dropping React itself for static HTML + a small vanilla script.

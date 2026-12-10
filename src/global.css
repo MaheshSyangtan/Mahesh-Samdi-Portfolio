@@ -20,6 +20,9 @@
   --radius-card: 0.75rem;
   --radius-panel: 1rem;
   --radius-control: 1rem;
+  --radius-pill: 1.25rem;
+  --radius-group: 1.125rem;
+  --radius-bar: 1.75rem;
   /* Spacing scale: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 / 96px. */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -52,16 +55,20 @@
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* Glisse: accent for filled controls, readable foreground on glass. */
-  --lg-fill: var(--accent-fill);
-  --lg-ring: light-dark(#004a99, #ffffff);
-  --lg-foreground: var(--ink);
-  --lg-blur: 22px;
+  /* Glass chrome (fixed toolbar/tab bar, modal, theme toggle): tint +
+     backdrop blur over scrolling content. Large in-page cards use the
+     tint only (see App.module.css). */
+  --focus-ring: light-dark(#004a99, #ffffff);
+  --backdrop-blur: 22px;
   /* Dark alpha 0.75 (was 0.58): muted text on dark glass over the saturated
      backdrop blobs fell to ~3.3:1 worst-case; 0.75 keeps it above 4.5:1.
      Light glass: grey tint at 0.56 over the vivid fluid mesh aurora —
      modeled worst-case muted ~6.5:1, accent ~4.6:1; recheck before lowering. */
-  --lg-glass: light-dark(rgb(236 236 240 / 0.56), rgb(38 38 46 / 0.75));
+  --glass: light-dark(rgb(236 236 240 / 0.56), rgb(38 38 46 / 0.75));
+  /* Field glass: the toolbar group, tab bar and theme toggle. */
+  --glass-field: light-dark(rgb(252 252 252 / 0.5), rgb(110 110 110 / 0.35));
+  /* Field boundary at >=3:1 against the dialog surface in both schemes. */
+  --field-outline: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.45));
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -171,9 +178,8 @@ a[aria-disabled="true"] {
 }
 
 :focus-visible {
-  outline: 3px solid var(--lg-ring);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 ::selection {
@@ -193,45 +199,6 @@ a[aria-disabled="true"] {
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-}
-
-/* Glisse's modal close is 40px; bring the icon-only target to 44px. */
-body .lg-sheet-close {
-  min-width: 44px;
-  min-height: 44px;
-}
-
-/* Glisse's card has a 320px min-height and %-based max-height; on short
-   landscape viewports that can exceed the screen. Cap by dvh instead. */
-body .lg-modal-card.lg-dialog-card.lg-glass {
-  min-height: 0;
-  max-height: calc(100dvh - 2rem);
-}
-
-/* Phones: bottom sheet. Tablet 560px, laptop and up 640px. */
-@media (width < 40rem) {
-  body .lg-dialog.lg-modal {
-    align-items: end;
-  }
-
-  body .lg-modal-card.lg-dialog-card.lg-glass {
-    width: 100%;
-    max-height: calc(100dvh - var(--space-12));
-    border-radius: var(--space-6) var(--space-6) 0 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-
-@media (width >= 40rem) {
-  body .lg-modal {
-    --lg-modal-width: 35rem;
-  }
-}
-
-@media (width >= 64rem) {
-  body .lg-modal {
-    --lg-modal-width: 40rem;
-  }
 }
 
 img {

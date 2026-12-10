@@ -132,7 +132,14 @@
 
 .toolbar .brandLink {
   position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: var(--space-1);
   color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-decoration: none;
   border-radius: var(--radius-control);
 }
@@ -146,6 +153,9 @@
 }
 
 .toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--ink);
   flex-wrap: wrap;
   row-gap: 0.5rem;
@@ -154,16 +164,68 @@
   margin-inline: auto;
 }
 
-.toolbar :global(.lg-toolbar-group) {
-  /* Only rendered at laptop width and up, where the group is 48px tall
-     (60px header bottom incl. top pad; see --header-height). */
+.toolbarSpacer {
+  flex: 1 1 auto;
+}
+
+/* Frosted nav track (laptop+ only; hidden below 64rem, where the tab
+   bar is the navigation). 48px tall incl. items (60px header bottom
+   with top pad; see --header-height). */
+.navGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   height: var(--space-12);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-group);
+  background-color: var(--glass-field);
+  -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08)),
+    0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
+}
+
+/* Buttons: pill controls. Default is a faint tint (buttons sit inside
+   glass cards, where a frosted fill would double-blur); filled is the
+   accent. The theme toggle below overrides to frosted field glass. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--btn-h);
+  padding-inline: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.09));
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-small);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
+}
+
+.btnFilled {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+/* 92% white mix: 4.83:1 white text (the 88% mix computes to 4.49:1). */
+.btnFilled:hover {
+  background: color-mix(in srgb, var(--accent-fill) 92%, white);
+}
+
+.btn:disabled {
+  opacity: 0.55;
 }
 
 /* Small theme toggle: 32px visual circle, opposite-theme icon. The
-   ::after ring extends the tap area to 44px without growing the button.
-   Glisse forces icon-only buttons to --lg-control-size wide with 20px
-   icons; both are overridden here. */
+   ::after ring extends the tap area to 44px without growing the button. */
 .themeToggle {
   position: relative;
   flex: none;
@@ -174,8 +236,14 @@
   padding: 0;
   border-radius: 999px;
   /* Visible edge against the toolbar track in both schemes. */
-  --lg-field-outline: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.35));
-  --lg-control-size: var(--space-8);
+  border-color: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.35));
+  background-color: var(--glass-field);
+  -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+}
+
+.themeToggle:hover {
+  background-color: var(--glass-field);
 }
 
 .themeToggle::after {
@@ -184,29 +252,32 @@
   inset: -6px;
 }
 
-.themeToggle :global(.lg-button) svg,
 .themeToggle svg {
   width: 1rem;
   height: 1rem;
 }
 
-.toolbar :global(.lg-toolbar-item) {
+.navItem {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   height: var(--space-8);
   min-height: var(--space-8);
   padding-inline: var(--space-3);
+  color: var(--ink);
   font-size: var(--text-small);
   font-weight: 500;
+  text-decoration: none;
   border-radius: var(--radius-control);
 }
 
-.toolbar :global(.lg-toolbar-item)::after {
+.navItem::after {
   content: "";
   position: absolute;
   inset: -6px 0;
 }
 
-.toolbar :global(.lg-toolbar-item[aria-current="true"]) {
+.navItem[aria-current="true"] {
   background-color: color-mix(in srgb, var(--accent-fill) 16%, transparent);
   font-weight: 600;
 }
@@ -675,18 +746,21 @@
   color: var(--ink);
 }
 
-/* Large in-page cards keep the glass tint but skip the backdrop blur:
-   their backdrop is only the soft aurora gradients, so the 22px blur +
-   saturate is invisible on them, yet it forces a re-blur of a
-   viewport-tall surface on every scroll frame (scroll lag on weaker
-   GPUs). Fixed chrome (toolbar, tab bar), the modal and small controls
-   keep Glisse glass, where the backdrop behind them is sharp content. */
-body .heroGlass,
-body .quoteCard,
-body .aboutCard,
-body .footerCard {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+/* Large in-page cards: translucent tint over the aurora, no backdrop
+   blur. Their backdrop is only the soft gradients, so blur would be
+   invisible while forcing a re-blur of viewport-tall surfaces every
+   scroll frame (the lag this replaced). Hairline edge + top light
+   stand in for the old painted rim. Fixed chrome (toolbar, tab bar)
+   keeps real backdrop blur, where sharp content scrolls behind it. */
+.heroGlass,
+.quoteCard,
+.aboutCard,
+.footerCard {
+  background-color: var(--glass);
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.07)),
+    inset 0 0 0 1px var(--line),
+    0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
 }
 
 /* Touch devices: the fixed toolbar and tab bar stay on screen while
@@ -694,13 +768,11 @@ body .footerCard {
    scroll frame. Drop those two bars to an 8px blur (from first paint,
    media query only): the frost still hides scrolling text behind them,
    at a fraction of the 22px cost on phone GPUs. Fine pointers keep the
-   full 22px desktop glass. The tab lens refraction is disabled for
-   coarse pointers in SectionTabBar (App.tsx): in WebKit it repaints a
-   WebGL canvas per scroll frame and keeps a perpetual rAF loop alive. */
+   full 22px desktop glass. */
 @media (pointer: coarse) {
   .headerWrap,
   .tabBarWrap {
-    --lg-blur: 8px;
+    --backdrop-blur: 8px;
   }
 }
 
@@ -1004,10 +1076,6 @@ body .footerCard {
   margin-top: 1.5rem;
 }
 
-.contactActions :global(.lg-button) {
-  min-height: var(--btn-h);
-}
-
 .copyStatus {
   color: var(--accent-strong);
   font-weight: 600;
@@ -1052,6 +1120,171 @@ body .footerCard {
   display: none;
 }
 
+/* Bottom tab bar (shown below 64rem; see the media block further
+   down): frosted track, equal-width tabs, and a sliding pill
+   indicator positioned by --tab-index from SectionTabBar. Sections
+   the bar does not list (data-idle) leave no tab selected. */
+.tabBar {
+  --tab-width: min(72px, calc((100dvw - 2.5rem) / 5));
+  position: relative;
+  display: flex;
+  margin-inline: auto;
+  max-width: 100%;
+  padding: var(--space-1);
+  border-radius: var(--radius-bar);
+  background-color: var(--glass-field);
+  -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08)),
+    0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
+}
+
+.tabIndicator {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  width: var(--tab-width);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow:
+    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07)),
+    0 1px 3px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
+  transform: translateX(calc(var(--tab-index, 0) * 100%));
+  transition:
+    transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.tabBar[data-idle] .tabIndicator {
+  opacity: 0;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  flex: none;
+  width: var(--tab-width);
+  height: var(--space-12);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+  color: var(--accent-strong);
+}
+
+.tabIcon {
+  display: flex;
+}
+
+.tabIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tabLabel {
+  font-size: var(--text-caption);
+  line-height: 1.2;
+}
+
+/* Contact dialog: native <dialog> (Esc, backdrop and focus handling
+   are the platform's). Bottom sheet on phones, centered card above;
+   the body scrolls internally while bar and footer stay pinned. */
+.modalDialog {
+  border: 0;
+  padding: 0;
+  width: min(35rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border-radius: var(--radius-panel);
+  background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  color: var(--ink);
+  box-shadow: 0 16px 48px light-dark(rgb(25 25 35 / 0.12), rgb(0 0 0 / 0.5));
+  overflow: hidden;
+}
+
+.modalDialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: modalIn 0.3s ease;
+}
+
+.modalDialog::backdrop {
+  background: rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (min-width: 64rem) {
+  .modalDialog {
+    width: min(40rem, calc(100vw - 2rem));
+  }
+}
+
+@media (width < 40rem) {
+  .modalDialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - var(--space-12));
+    border-radius: var(--space-6) var(--space-6) 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+.modalBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.modalClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.09));
+  color: var(--ink);
+}
+
+.modalClose:hover {
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
+}
+
+.modalScroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
 .modalIntro {
   margin-top: 0;
   color: var(--muted);
@@ -1071,30 +1304,30 @@ body .footerCard {
   width: 100%;
 }
 
-/* Glisse controls are wrapper divs around the native element, so the
-   width must land on the wrapper, not only on the inner input. */
-.formField :global(.lg-input),
-.formField :global(.lg-select) {
-  width: 100%;
-  max-width: none;
-  --lg-control-size: var(--input-h);
-}
-
-/* Glisse's field hairline is near-invisible (6% black); give fields a real
-   boundary at >=3:1 against the dialog surface in both schemes. Control
-   text stays at 1rem so phones do not zoom on focus. */
-.contactForm {
-  --lg-field-outline: light-dark(rgb(0 0 0 / 0.45), rgb(255 255 255 / 0.45));
-}
-
-.contactForm .formField :global(.lg-input),
-.contactForm .formField :global(.lg-select) {
-  --lg-control-font: 1rem;
-}
-
-.formField :global(.lg-input) input,
-.formField :global(.lg-select) select {
+/* Native fields sit directly in the label (no wrapper element), so
+   height, radius and font land on the control itself. The boundary is
+   a real >=3:1 edge against the dialog surface in both schemes (the
+   --field-outline token). Text stays at 1rem so phones do not zoom
+   on focus. The inset ring replaces the global outline on focus. */
+.fieldControl {
+  min-height: var(--input-h);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--field-outline);
+  border-radius: var(--radius-pill);
+  background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.09));
+  color: var(--ink);
+  font: inherit;
   font-size: 1rem;
+}
+
+.fieldControl:focus,
+.textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent-strong);
+}
+
+.selectControl {
+  padding-right: var(--space-8);
 }
 
 .fieldHint {
@@ -1104,10 +1337,9 @@ body .footerCard {
 }
 
 /* aria-invalid was set without any visual difference from a valid field.
-   The ring goes on the Glisse wrapper (an outline on the native input
-   drew a second pill inside the field border); the native textarea
+   The ring replaces the border inside the field radius; the textarea
    takes a border-color change instead. */
-.formField:has([aria-invalid="true"]) :global(.lg-input) {
+.formField:has([aria-invalid="true"]) .fieldControl {
   box-shadow: inset 0 0 0 2px var(--accent-strong);
 }
 
@@ -1132,6 +1364,7 @@ body .footerCard {
 }
 
 .requiredMark {
+  margin-inline-start: var(--space-1);
   color: var(--accent-strong);
 }
 
@@ -1140,8 +1373,8 @@ body .footerCard {
   font-size: 1rem;
   font-weight: 400;
   color: var(--ink);
-  background: var(--lg-glass, var(--surface));
-  border: 1px solid var(--lg-field-outline);
+  background: var(--glass);
+  border: 1px solid var(--field-outline);
   border-radius: var(--radius-control);
   padding: 0.6rem 0.75rem;
   resize: vertical;
@@ -1152,24 +1385,14 @@ body .footerCard {
   align-items: center;
   flex-wrap: wrap;
   gap: 1rem;
-  /* Glisse's footer bar shrink-wraps; fill it so the status and the
-     full-width phone button have a real row to lay out in. */
+  /* Fill the bar so the status and the full-width phone button have
+     a real row to lay out in; pinned below the scrolling body. */
   width: 100%;
-}
-
-.modalFooter :global(.lg-button) {
-  min-height: var(--btn-h);
-}
-
-/* Glisse filled hover (88% white mix) computes to 4.49:1 white text;
-   92% matches the hero CTA hover and clears 4.5:1 (4.83:1). */
-.contactActions :global(.lg-button:hover),
-.modalFooter :global(.lg-button:hover) {
-  background-color: color-mix(in srgb, var(--accent-fill) 92%, white);
+  padding: 0 var(--space-5) var(--space-5);
 }
 
 @media (width < 40rem) {
-  .modalFooter :global(.lg-button) {
+  .modalFooter .btn {
     flex: 1 1 100%;
   }
 }
@@ -1201,22 +1424,6 @@ body .footerCard {
     z-index: 60;
   }
 
-  .tabBarWrap :global(.lg-tab-bar) {
-    --lg-tab-height: var(--space-12);
-    --lg-lens-grow-y: var(--space-3);
-    --lg-tab-width: min(72px, calc((100dvw - 2.5rem) / 5));
-    max-width: 100%;
-  }
-
-  .tabBarWrap :global(.lg-tab) svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .tabBarWrap :global(.lg-tab-label) {
-    font-size: var(--text-caption);
-  }
-
   .main {
     padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
   }
@@ -1227,7 +1434,7 @@ body .footerCard {
     padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
   }
 
-  .toolbar :global(.lg-toolbar-group) {
+  .navGroup {
     display: none;
   }
 }
@@ -1235,7 +1442,7 @@ body .footerCard {
 @media (width < 26.75rem) {
   /* Tab labels no longer fit their tabs. Keep them visually hidden instead
      of display:none so the icon-only links retain accessible names. */
-  .tabBarWrap :global(.lg-tab-label) {
+  .tabLabel {
     position: absolute;
     width: 1px;
     height: 1px;

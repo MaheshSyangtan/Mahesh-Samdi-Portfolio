@@ -1,4 +1,3 @@
-import { Button, Glass, Input, Modal, Select, TabBar, Toolbar } from "glisse";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import styles from "./App.module.css";
 import {
@@ -448,9 +447,7 @@ function useTheme(): [ThemeMode, () => void] {
   return [current, toggle];
 }
 
-// No icons here: Glisse treats a toolbar item's label as its accessible
-// name and tooltip when an icon is present, so text-only items render the
-// visible label instead.
+// Text-only items: the visible label is the accessible name.
 const navItems = [
   { label: "About", href: "#about" },
   { label: "Tech Stack", href: "#tech-stack" },
@@ -485,15 +482,34 @@ const HEADING_FOR_SECTION: Record<string, string> = {
   contact: "contact-heading",
 };
 
+let focusToken = 0;
+
 function focusSection(sectionId: string) {
   const headingId = HEADING_FOR_SECTION[sectionId];
   if (!headingId) return;
-  // Defer to the next frame: the anchor activation (scroll + focus reset
-  // to the target section) runs after click handlers, so an immediate
-  // heading focus is always undone and focus lands on <body>.
-  requestAnimationFrame(() => {
-    document.getElementById(headingId)?.focus({ preventScroll: true });
-  });
+  const el = document.getElementById(headingId);
+  if (!el) return;
+  const token = ++focusToken;
+  // Focus once the anchor scroll brings the heading into view: focusing
+  // mid-animation cancels the smooth scroll in WebKit (the heading
+  // never arrives), and an immediate focus is undone by the anchor's
+  // own focus reset everywhere else. Poll per frame until the heading
+  // is on screen; never focus on a timer (under load a timer can fire
+  // mid-scroll and cancel it). Give up silently after 10s so an
+  // interrupted scroll does not steal focus later.
+  let done = false;
+  const deadline = performance.now() + 10_000;
+  const check = () => {
+    if (done || token !== focusToken) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top >= 0 && rect.top < window.innerHeight) {
+      done = true;
+      el.focus({ preventScroll: true });
+    } else if (performance.now() < deadline) {
+      requestAnimationFrame(check);
+    }
+  };
+  requestAnimationFrame(check);
 }
 
 // Active-section tracking lives in a tiny external store so a section
@@ -587,10 +603,9 @@ function Header() {
     };
   }, []);
 
-  // Glisse drops `pressed` on href toolbar items (it renders plain anchors),
-  // so mark the current section with aria-current here instead.
+  // Mark the current section with aria-current on the header anchors.
   useEffect(() => {
-    headerRef.current?.querySelectorAll(".lg-toolbar-item").forEach((item) => {
+    headerRef.current?.querySelectorAll('a[href^="#"]').forEach((item) => {
       if (item.getAttribute("href") === `#${activeTab}`) {
         item.setAttribute("aria-current", "true");
       } else {
@@ -600,34 +615,37 @@ function Header() {
   }, [activeTab]);
 
   return (
-    <header ref={headerRef} className={styles.headerWrap} data-glisse-refraction="off">
-      <nav aria-label="Primary">
-        <Toolbar
-          className={styles.toolbar}
-          items={[
+    <header ref={headerRef} className={styles.headerWrap}>
+      <nav aria-label="Primary" className={styles.toolbar}>
+        <a
+          href="#top"
+          className={styles.brandLink}
+          aria-label={`${site.name} — back to top`}
+          onClick={() => focusSection("top")}
+        >
+          {site.name}
+        </a>
+        <span className={styles.toolbarSpacer} aria-hidden="true" />
+        <div className={styles.navGroup}>
+          {navItems.map((item) => (
             <a
-              key="title"
-              href="#top"
-              className={`lg-toolbar-title ${styles.brandLink}`}
-              aria-label={`${site.name} — back to top`}
-              onClick={() => focusSection("top")}
+              key={item.href}
+              href={item.href}
+              className={styles.navItem}
+              onClick={() => focusSection(item.href.slice(1))}
             >
-              <span className="lg-toolbar-title-text">{site.name}</span>
-            </a>,
-            "spacer",
-            navItems.map((item) => ({
-              ...item,
-              onSelect: () => focusSection(item.href.slice(1)),
-            })),
-            <Button
-              key="theme"
-              className={styles.themeToggle}
-              icon={theme === "dark" ? <SunIcon /> : <MoonIcon />}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              onClick={toggleTheme}
-            />,
-          ]}
-        />
+              {item.label}
+            </a>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.themeToggle}`}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          onClick={toggleTheme}
+        >
+          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+        </button>
       </nav>
     </header>
   );
@@ -635,27 +653,40 @@ function Header() {
 
 function SectionTabBar() {
   const activeTab = useActiveSection();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  // Touch devices get no tab-lens refraction (see the coarse-pointer
-  // blur note in App.module.css): setting it at mount lets Glisse
-  // refit once, before scrolling, instead of repainting the lens
-  // canvas (WebKit) or SVG lens (Chromium) on every scroll frame.
+  const activeIndex = tabItems.findIndex((item) => item.value === activeTab);
+  const barRef = useRef<HTMLElement>(null);
+  // Set from an effect, not the style prop: a custom property in the
+  // SSR style attribute hydration-mismatches (React #418).
   useEffect(() => {
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      wrapRef.current?.setAttribute("data-glisse-refraction", "off");
-    }
-  }, []);
+    barRef.current?.style.setProperty("--tab-index", String(activeIndex));
+  }, [activeIndex]);
   return (
-    <div ref={wrapRef} className={styles.tabBarWrap}>
-      <TabBar
+    <div className={styles.tabBarWrap}>
+      <nav
+        ref={barRef}
         aria-label="Sections"
-        items={tabItems}
-        value={activeTab}
-        onValueChange={(value) => {
-          setActiveSection(value);
-          focusSection(value);
-        }}
-      />
+        className={styles.tabBar}
+        data-idle={activeIndex < 0 || undefined}
+      >
+        <span className={styles.tabIndicator} aria-hidden="true" />
+        {tabItems.map((item) => (
+          <a
+            key={item.value}
+            href={item.href}
+            className={styles.tab}
+            aria-current={activeTab === item.value ? "page" : undefined}
+            onClick={() => {
+              setActiveSection(item.value);
+              focusSection(item.value);
+            }}
+          >
+            <span className={styles.tabIcon} aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className={styles.tabLabel}>{item.label}</span>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }
@@ -839,7 +870,7 @@ function HeroQuoteCard() {
   }, [quoteIndex, quoteChars, visible]);
 
   return (
-    <Glass ref={cardRef} className={styles.quoteCard}>
+    <div ref={cardRef} className={styles.quoteCard}>
       <blockquote className={styles.heroQuote} aria-hidden="true">
         {/* One template string: split JSX text nodes ("{" + slice + "}")
             hydrate differently when the slice is empty on the server. */}
@@ -852,7 +883,7 @@ function HeroQuoteCard() {
         <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
         <footer>{`— ${heroQuotes[quoteIndex]!.attribution}`}</footer>
       </blockquote>
-    </Glass>
+    </div>
   );
 }
 
@@ -871,6 +902,20 @@ export default function App() {
 
   // A pending mailto must not fire after the modal closes or the app unmounts.
   useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
+
+  // Native dialog mirrors messageOpen; Esc and backdrop clicks fire
+  // onClose below, which clears a pending mailto and syncs state back.
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (messageOpen && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>('[name="name"]')?.focus();
+    } else if (!messageOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [messageOpen]);
 
   const copyText = async (text: string, label: string) => {
     let msg: string;
@@ -955,13 +1000,8 @@ export default function App() {
       <SectionTabBar />
       <main id="content" tabIndex={-1} className={styles.main}>
         <div className={styles.shell}>
-          <section
-            id="top"
-            className={styles.hero}
-            data-glisse-backdrop=""
-            aria-labelledby="hero-heading"
-          >
-            <Glass className={styles.heroGlass}>
+          <section id="top" className={styles.hero} aria-labelledby="hero-heading">
+            <div className={styles.heroGlass}>
               <img
                 className={styles.heroPortrait}
                 src={site.portrait}
@@ -979,7 +1019,7 @@ export default function App() {
                 <p className={styles.heroRole}>{site.role}</p>
                 <p className={styles.availability}>{site.availability}</p>
               </div>
-            </Glass>
+            </div>
             <HeroQuoteCard />
             <div className={styles.heroCta}>
               <a
@@ -1001,13 +1041,8 @@ export default function App() {
             </div>
           </section>
 
-          <section
-            id="about"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="about-heading"
-          >
-            <Glass className={styles.aboutCard}>
+          <section id="about" className={styles.section} aria-labelledby="about-heading">
+            <div className={styles.aboutCard}>
               <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
                 About
               </h2>
@@ -1026,16 +1061,11 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-            </Glass>
+            </div>
           </section>
 
-          <section
-            id="tech-stack"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="tech-stack-heading"
-          >
-            <Glass className={styles.aboutCard}>
+          <section id="tech-stack" className={styles.section} aria-labelledby="tech-stack-heading">
+            <div className={styles.aboutCard}>
               <h2 id="tech-stack-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Tech Stack
               </h2>
@@ -1059,16 +1089,11 @@ export default function App() {
                   );
                 })}
               </div>
-            </Glass>
+            </div>
           </section>
 
-          <section
-            id="projects"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="projects-heading"
-          >
-            <Glass className={styles.aboutCard}>
+          <section id="projects" className={styles.section} aria-labelledby="projects-heading">
+            <div className={styles.aboutCard}>
               <h2 id="projects-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Projects
               </h2>
@@ -1137,16 +1162,11 @@ export default function App() {
                   ))}
                 </ol>
               )}
-            </Glass>
+            </div>
           </section>
 
-          <section
-            id="education"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="education-heading"
-          >
-            <Glass className={styles.aboutCard}>
+          <section id="education" className={styles.section} aria-labelledby="education-heading">
+            <div className={styles.aboutCard}>
               <h2 id="education-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Education
               </h2>
@@ -1157,16 +1177,11 @@ export default function App() {
                   </li>
                 ))}
               </ol>
-            </Glass>
+            </div>
           </section>
 
-          <section
-            id="experience"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="experience-heading"
-          >
-            <Glass className={styles.aboutCard}>
+          <section id="experience" className={styles.section} aria-labelledby="experience-heading">
+            <div className={styles.aboutCard}>
               <h2 id="experience-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Experience
               </h2>
@@ -1177,16 +1192,15 @@ export default function App() {
                   </li>
                 ))}
               </ol>
-            </Glass>
+            </div>
           </section>
 
           <section
             id="certifications"
             className={styles.section}
-            data-glisse-backdrop=""
             aria-labelledby="certifications-heading"
           >
-            <Glass className={styles.aboutCard}>
+            <div className={styles.aboutCard}>
               <h2 id="certifications-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Certifications and learning
               </h2>
@@ -1202,16 +1216,11 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-            </Glass>
+            </div>
           </section>
 
-          <section
-            id="contact"
-            className={styles.section}
-            data-glisse-backdrop=""
-            aria-labelledby="contact-heading"
-          >
-            <Glass className={styles.aboutCard}>
+          <section id="contact" className={styles.section} aria-labelledby="contact-heading">
+            <div className={styles.aboutCard}>
               <h2 id="contact-heading" tabIndex={-1} className={styles.sectionTitle}>
                 Contact
               </h2>
@@ -1254,9 +1263,9 @@ export default function App() {
                 ))}
               </div>
               <div className={styles.contactActions}>
-                <Button
-                  variant="filled"
-                  size="lg"
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnFilled}`}
                   onClick={() => {
                     setMessageStatus("");
                     setSubmitted(false);
@@ -1265,17 +1274,19 @@ export default function App() {
                   }}
                 >
                   Send a message
-                </Button>
-                <Button
-                  size="lg"
+                </button>
+                <button
+                  type="button"
+                  className={styles.btn}
                   onClick={() => {
                     void copyText(contact.email, "Email address");
                   }}
                 >
                   Copy email
-                </Button>
-                <Button
-                  size="lg"
+                </button>
+                <button
+                  type="button"
+                  className={styles.btn}
                   onClick={() => {
                     void copyText(
                       `${window.location.origin}${window.location.pathname}#contact`,
@@ -1284,19 +1295,19 @@ export default function App() {
                   }}
                 >
                   Copy link
-                </Button>
+                </button>
               </div>
               <p role="status" className={copyStatus ? styles.copyStatus : "visually-hidden"}>
                 {copyStatus}
               </p>
-            </Glass>
+            </div>
           </section>
         </div>
       </main>
 
       <div className={styles.shell}>
-        <footer className={styles.footer} data-glisse-backdrop="">
-          <Glass className={styles.footerCard}>
+        <footer className={styles.footer}>
+          <div className={styles.footerCard}>
             <div className={styles.footerGrid}>
               <div>
                 <p className={styles.footerName}>{site.name}</p>
@@ -1394,140 +1405,188 @@ export default function App() {
                 <ArrowUpIcon />
               </a>
             </div>
-          </Glass>
+          </div>
         </footer>
       </div>
 
-      <Modal
-        open={messageOpen}
-        onOpenChange={(open) => {
-          if (!open) window.clearTimeout(mailtoTimer.current);
-          setMessageOpen(open);
+      <dialog
+        ref={dialogRef}
+        className={styles.modalDialog}
+        aria-labelledby="message-title"
+        onClose={() => {
+          window.clearTimeout(mailtoTimer.current);
+          setMessageOpen(false);
         }}
-        title="Send a message"
-        footer={
-          <div className={styles.modalFooter}>
-            <p
-              id="message-status"
-              tabIndex={-1}
-              role="status"
-              className={messageStatus ? styles.formStatus : "visually-hidden"}
-            >
-              {messageStatus}
-            </p>
-            <Button variant="filled" type="submit" form="contact-form" disabled={submitted}>
-              Compose email
-            </Button>
-          </div>
-        }
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
       >
-        <form id="contact-form" className={styles.contactForm} onSubmit={submitMessage} noValidate>
-          <p className={styles.modalIntro}>
-            {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
+        <div className={styles.modalBar}>
+          <h2 id="message-title" className={styles.modalTitle}>
+            Send a message
+          </h2>
+          <button
+            type="button"
+            className={styles.modalClose}
+            aria-label="Close dialog"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <svg
+              width="1rem"
+              height="1rem"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div className={styles.modalScroll}>
+          <form
+            id="contact-form"
+            className={styles.contactForm}
+            onSubmit={submitMessage}
+            noValidate
+          >
+            <p className={styles.modalIntro}>
+              {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
+            </p>
+            <label className={styles.formField}>
+              <span>
+                Name
+                <span className={styles.requiredMark} aria-hidden="true">
+                  *
+                </span>
+              </span>
+              <input
+                className={styles.fieldControl}
+                name="name"
+                aria-label="Name"
+                aria-invalid={invalidField === "name" || undefined}
+                aria-describedby={invalidField === "name" ? "message-status" : undefined}
+                autoComplete="name"
+                value={draftName}
+                onChange={(event) => editDraft(setDraftName, "name")(event.target.value)}
+                required
+              />
+            </label>
+            <label className={styles.formField}>
+              <span>
+                Email
+                <span className={styles.requiredMark} aria-hidden="true">
+                  *
+                </span>
+              </span>
+              <input
+                className={styles.fieldControl}
+                name="email"
+                type="email"
+                inputMode="email"
+                spellCheck={false}
+                aria-label="Email"
+                aria-invalid={invalidField === "email" || undefined}
+                aria-describedby={invalidField === "email" ? "message-status" : undefined}
+                autoComplete="email"
+                value={draftEmail}
+                onChange={(event) => editDraft(setDraftEmail, "email")(event.target.value)}
+                required
+              />
+            </label>
+            <label className={styles.formField}>
+              <span>Topic</span>
+              <select
+                className={`${styles.fieldControl} ${styles.selectControl}`}
+                name="topic"
+                aria-label="Topic"
+                value={topic}
+                onChange={(event) => {
+                  setTopic(event.target.value);
+                  setSubmitted(false);
+                  setMessageStatus("");
+                  window.clearTimeout(mailtoTimer.current);
+                }}
+              >
+                {topicItems.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.formField}>
+              <span>
+                Subject
+                <span className={styles.requiredMark} aria-hidden="true">
+                  *
+                </span>
+              </span>
+              <input
+                className={styles.fieldControl}
+                name="subject"
+                aria-label="Subject"
+                aria-invalid={invalidField === "subject" || undefined}
+                maxLength={MAX_SUBJECT_LENGTH}
+                aria-describedby={
+                  invalidField === "subject" ? "subject-hint message-status" : "subject-hint"
+                }
+                value={draftSubject}
+                onChange={(event) => editDraft(setDraftSubject, "subject")(event.target.value)}
+                required
+              />
+            </label>
+            <p id="subject-hint" className={styles.fieldHint}>
+              {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
+            </p>
+            <label className={styles.formField}>
+              <span>
+                Message
+                <span className={styles.requiredMark} aria-hidden="true">
+                  *
+                </span>
+              </span>
+              <textarea
+                name="message"
+                className={styles.textarea}
+                rows={6}
+                maxLength={MAX_MESSAGE_LENGTH}
+                aria-invalid={invalidField === "message" || undefined}
+                aria-describedby={
+                  invalidField === "message" ? "message-hint message-status" : "message-hint"
+                }
+                value={draftMessage}
+                onChange={(event) => editDraft(setDraftMessage, "message")(event.target.value)}
+                required
+              />
+            </label>
+            <p id="message-hint" className={styles.fieldHint}>
+              {`Keep it under ${MAX_MESSAGE_LENGTH} characters so nothing gets cut off.`}
+            </p>
+          </form>
+        </div>
+        <div className={styles.modalFooter}>
+          <p
+            id="message-status"
+            tabIndex={-1}
+            role="status"
+            className={messageStatus ? styles.formStatus : "visually-hidden"}
+          >
+            {messageStatus}
           </p>
-          <label className={styles.formField}>
-            <span>
-              Name{" "}
-              <span className={styles.requiredMark} aria-hidden="true">
-                *
-              </span>
-            </span>
-            <Input
-              name="name"
-              aria-label="Name"
-              aria-invalid={invalidField === "name" || undefined}
-              aria-describedby={invalidField === "name" ? "message-status" : undefined}
-              autoComplete="name"
-              value={draftName}
-              onValueChange={editDraft(setDraftName, "name")}
-              required
-            />
-          </label>
-          <label className={styles.formField}>
-            <span>
-              Email{" "}
-              <span className={styles.requiredMark} aria-hidden="true">
-                *
-              </span>
-            </span>
-            <Input
-              name="email"
-              type="email"
-              inputMode="email"
-              spellCheck={false}
-              aria-label="Email"
-              aria-invalid={invalidField === "email" || undefined}
-              aria-describedby={invalidField === "email" ? "message-status" : undefined}
-              autoComplete="email"
-              value={draftEmail}
-              onValueChange={editDraft(setDraftEmail, "email")}
-              required
-            />
-          </label>
-          <label className={styles.formField}>
-            <span>Topic</span>
-            <Select
-              name="topic"
-              aria-label="Topic"
-              items={topicItems}
-              value={topic}
-              onValueChange={(value) => {
-                setTopic(value);
-                setSubmitted(false);
-                setMessageStatus("");
-                window.clearTimeout(mailtoTimer.current);
-              }}
-            />
-          </label>
-          <label className={styles.formField}>
-            <span>
-              Subject{" "}
-              <span className={styles.requiredMark} aria-hidden="true">
-                *
-              </span>
-            </span>
-            <Input
-              name="subject"
-              aria-label="Subject"
-              aria-invalid={invalidField === "subject" || undefined}
-              maxLength={MAX_SUBJECT_LENGTH}
-              aria-describedby={
-                invalidField === "subject" ? "subject-hint message-status" : "subject-hint"
-              }
-              value={draftSubject}
-              onValueChange={editDraft(setDraftSubject, "subject")}
-              required
-            />
-          </label>
-          <p id="subject-hint" className={styles.fieldHint}>
-            {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
-          </p>
-          <label className={styles.formField}>
-            <span>
-              Message{" "}
-              <span className={styles.requiredMark} aria-hidden="true">
-                *
-              </span>
-            </span>
-            <textarea
-              name="message"
-              className={styles.textarea}
-              rows={6}
-              maxLength={MAX_MESSAGE_LENGTH}
-              aria-invalid={invalidField === "message" || undefined}
-              aria-describedby={
-                invalidField === "message" ? "message-hint message-status" : "message-hint"
-              }
-              value={draftMessage}
-              onChange={(event) => editDraft(setDraftMessage, "message")(event.target.value)}
-              required
-            />
-          </label>
-          <p id="message-hint" className={styles.fieldHint}>
-            {`Keep it under ${MAX_MESSAGE_LENGTH} characters so nothing gets cut off.`}
-          </p>
-        </form>
-      </Modal>
+          <button
+            type="submit"
+            form="contact-form"
+            disabled={submitted}
+            className={`${styles.btn} ${styles.btnFilled}`}
+          >
+            Compose email
+          </button>
+        </div>
+      </dialog>
     </>
   );
 }

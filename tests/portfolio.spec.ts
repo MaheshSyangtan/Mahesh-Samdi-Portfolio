@@ -182,18 +182,18 @@ test("reduced motion disables smooth scrolling", async ({ page }) => {
   expect(behavior).toBe("auto");
 });
 
-// The build blanks Glisse's embedded CSS string (vite.config.ts), so the
-// linked stylesheet is the only copy. The empty marker style node is what
-// stops Glisse injecting its own at runtime; if either side breaks, glass
-// loses its positioning and this fails.
-test("glass styles load from the linked stylesheet", async ({ page }) => {
+// Surfaces are plain elements styled by the linked stylesheet (no
+// runtime style injection); if the sheet fails to load, the card tint
+// disappears and this fails. The locator matches the CSS-module class
+// by substring because Vite hashes the full name.
+test("card glass styles load from the linked stylesheet", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#glisse-styles")).toHaveCount(1);
-  const position = await page
-    .locator(".lg-glass")
+  await expect(page.locator("#glisse-styles")).toHaveCount(0);
+  const background = await page
+    .locator('[class*="aboutCard"]')
     .first()
-    .evaluate((el) => getComputedStyle(el).position);
-  expect(position).toBe("relative");
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(background).not.toBe("rgba(0, 0, 0, 0)");
 });
 
 test("message modal composes an email through the form", async ({ page }) => {
