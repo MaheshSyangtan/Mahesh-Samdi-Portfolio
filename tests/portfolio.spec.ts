@@ -259,6 +259,15 @@ test("SEO head data and crawler files point at the production domain", async ({ 
   expect(llms).toContain("https://github.com/MaheshSyangtan");
 });
 
+test("hero font is preloaded from the built HTML", async ({ page }) => {
+  const html = await (await page.request.get("/")).text();
+  const href = html.match(
+    /<link rel="preload" as="font" type="font\/woff2" crossorigin href="([^"]+\.woff2)"/,
+  )?.[1];
+  expect(href).toContain("caveat-600-quotes");
+  expect((await page.request.get(href!)).status()).toBe(200);
+});
+
 test("custom 404 page links back home", async ({ page }) => {
   const response = await page.request.get("/404.html");
   expect(response.status()).toBe(200);
