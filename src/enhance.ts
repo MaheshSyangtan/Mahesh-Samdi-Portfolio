@@ -1,5 +1,5 @@
 import styles from "./App.module.css";
-import { heroQuotes } from "./content.ts";
+import { contact, heroQuotes } from "./content.ts";
 import { buildContactHref } from "./mailto.ts";
 
 type ThemeMode = "light" | "dark";
@@ -69,7 +69,12 @@ function systemTheme(): ThemeMode {
 }
 
 function resolvedTheme(): ThemeMode {
-  return storedTheme() ?? systemTheme();
+  const stored = storedTheme();
+  if (stored) return stored;
+  // Storage can fail; paintTheme still records the applied theme on <html>.
+  const applied = document.documentElement.dataset.theme;
+  if (applied === "light" || applied === "dark") return applied;
+  return systemTheme();
 }
 
 function paintTheme(mode: ThemeMode): void {
@@ -99,7 +104,7 @@ function applyTheme(button: HTMLButtonElement | null, mode: ThemeMode): void {
 }
 
 function setupTheme(): void {
-  const button = document.querySelector<HTMLButtonElement>("header button");
+  const button = document.querySelector<HTMLButtonElement>("#theme-toggle");
   syncThemeButton(button, resolvedTheme());
   button?.addEventListener("click", () => {
     const next: ThemeMode = resolvedTheme() === "dark" ? "light" : "dark";
@@ -117,7 +122,8 @@ function setupTheme(): void {
   });
   window.addEventListener("storage", (event) => {
     if (event.key !== "color-scheme") return;
-    const next = resolvedTheme();
+    const next =
+      event.newValue === "light" || event.newValue === "dark" ? event.newValue : systemTheme();
     paintTheme(next);
     syncThemeButton(button, next);
   });
@@ -288,32 +294,22 @@ function setupQuote(): void {
 }
 
 function setupContact(): void {
-  const dialog = [...document.querySelectorAll<HTMLDialogElement>("dialog")].find((item) =>
-    item.querySelector("#contact-form"),
-  );
+  const dialog = document.getElementById("message-dialog") as HTMLDialogElement | null;
   const form = dialog?.querySelector<HTMLFormElement>("#contact-form");
   if (!dialog || !form) return;
 
   const compose = dialog.querySelector<HTMLButtonElement>('button[form="contact-form"]');
   const footer = compose?.parentElement;
-  const openButton = [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-    (button) => button.textContent?.trim() === "Send a message",
-  );
+  const openButton = document.getElementById("open-message") as HTMLButtonElement | null;
   const closeButton = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close dialog"]');
-  const nameInput = form.elements.namedItem("name") as HTMLInputElement;
-  const emailInput = form.elements.namedItem("email") as HTMLInputElement;
-  const subjectInput = form.elements.namedItem("subject") as HTMLInputElement;
-  const messageInput = form.elements.namedItem("message") as HTMLTextAreaElement;
-  const topicSelect = form.elements.namedItem("topic") as HTMLSelectElement;
-  const contactSection = document.getElementById("contact");
-  const contactButtons = [...(contactSection?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
-  const copyStatus = contactSection?.querySelector<HTMLParagraphElement>('p[role="status"]');
-  const contactEmail =
-    document
-      .querySelector<HTMLAnchorElement>('#contact a[href^="mailto:"]')
-      ?.getAttribute("href")
-      ?.replace(/^mailto:/, "")
-      .split("?")[0] ?? "";
+  const nameInput = form.querySelector<HTMLInputElement>('[name="name"]');
+  const emailInput = form.querySelector<HTMLInputElement>('[name="email"]');
+  const subjectInput = form.querySelector<HTMLInputElement>('[name="subject"]');
+  const messageInput = form.querySelector<HTMLTextAreaElement>('[name="message"]');
+  const topicSelect = form.querySelector<HTMLSelectElement>('[name="topic"]');
+  if (!nameInput || !emailInput || !subjectInput || !messageInput || !topicSelect) return;
+  const copyStatus = document.getElementById("copy-status") as HTMLParagraphElement | null;
+  const contactEmail = contact.email;
 
   let mailtoTimer: number | undefined;
   let status = dialog.querySelector<HTMLParagraphElement>("#message-status");
@@ -473,8 +469,8 @@ function setupContact(): void {
     });
   };
 
-  const copyEmail = contactButtons.find((button) => button.textContent?.trim() === "Copy email");
-  const copyLink = contactButtons.find((button) => button.textContent?.trim() === "Copy link");
+  const copyEmail = document.getElementById("copy-email");
+  const copyLink = document.getElementById("copy-link");
   copyEmail?.addEventListener("click", () => {
     void copyText(contactEmail, "Email address");
   });
@@ -487,14 +483,11 @@ function setupContact(): void {
 }
 
 function setupLeaveConfirm(): void {
-  const dialog = [...document.querySelectorAll<HTMLDialogElement>("dialog")].find((item) =>
-    item.querySelector("#leave-title"),
-  );
+  const dialog = document.getElementById("leave-dialog") as HTMLDialogElement | null;
   if (!dialog) return;
   const text = dialog.querySelector<HTMLParagraphElement>("#leave-text");
-  const buttons = [...dialog.querySelectorAll<HTMLButtonElement>("button")];
-  const cancel = buttons.find((button) => button.textContent?.trim() === "Cancel");
-  const proceed = buttons.find((button) => button.textContent?.trim() === "Proceed");
+  const cancel = dialog.querySelector<HTMLButtonElement>("#leave-cancel");
+  const proceed = dialog.querySelector<HTMLButtonElement>("#leave-proceed");
   let pending: HTMLAnchorElement | null = null;
 
   document.addEventListener("click", (event) => {
@@ -554,9 +547,19 @@ function setupLeaveConfirm(): void {
   });
 }
 
-setupTheme();
-setupInternalAnchors(setupActiveSection());
-setupHeaderScroll();
-setupQuote();
-setupContact();
-setupLeaveConfirm();
+function runSetup(name: string, setup: () => void): void {
+  try {
+    setup();
+  } catch (error) {
+    console.error(`[enhance] ${name} failed`, error);
+  }
+}
+
+runSetup("theme", setupTheme);
+runSetup("active section", () => {
+  setupInternalAnchors(setupActiveSection());
+});
+runSetup("header scroll", setupHeaderScroll);
+runSetup("quote", setupQuote);
+runSetup("contact", setupContact);
+runSetup("leave confirm", setupLeaveConfirm);

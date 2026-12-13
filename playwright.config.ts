@@ -18,5 +18,7 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    // Coarse pointer + touch: exercises the phone-only CSS branches.
+    { name: "mobile-chromium", use: { ...devices["Pixel 5"] } },
   ],
 });

@@ -11,7 +11,7 @@
   /* Filled controls need white text at 4.5:1 in both schemes; #0066cc
      gives 5.57:1 where the dark text accent #2997ff only gives 3.02:1. */
   --accent-fill: #0066cc;
-  --on-accent: light-dark(#ffffff, #ffffff);
+  --on-accent: #ffffff;
   --line: light-dark(#d9d9de, #2e2e36);
   /* Header bottom incl. top padding (measured 44px title row); 60px at laptop+. */
   --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
@@ -230,30 +230,18 @@ img {
   border: 0;
 }
 
-@media (max-width: 26.75rem) {
-  :root {
-    /* Same single-row header as base: the title ellipsizes instead of
-       wrapping, so the old taller wrapped-toolbar step is gone. */
-    --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
-  }
-}
-
 @media (width < 64rem) {
   html {
     scroll-padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
   }
 }
 
-/* Tablet (640px+): wider page padding, roomier sections. */
+/* Tablet (640px+): roomier sections. */
 @media (min-width: 40rem) {
   :root {
-    --page-pad: var(--space-4);
     --section-pad: var(--space-8);
-    --heading-gap: var(--space-2);
-    --card-pad: var(--space-3);
     --btn-h: 2.75rem;
     --input-h: 2.75rem;
-    --header-height: calc(2.75rem + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -262,7 +250,6 @@ img {
   :root {
     --page-pad: var(--space-5);
     --section-pad: var(--space-12);
-    --heading-gap: var(--space-2);
     --card-pad: var(--space-4);
     --grid-gap: var(--space-4);
     --container-max: 60rem;

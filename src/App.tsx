@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import type { ReactNode } from "react";
 import styles from "./App.module.css";
 import {
   bio,
@@ -16,11 +16,9 @@ import {
   type Hobby,
   type SkillGroup,
 } from "./content.ts";
-import { buildContactHref, MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH } from "./mailto.ts";
+import { MAX_MESSAGE_LENGTH, MAX_SUBJECT_LENGTH } from "./mailto.ts";
 
-type ThemeMode = "light" | "dark";
-
-function StrokeIcon({ children }: { children: React.ReactNode }) {
+function StrokeIcon({ children }: { children: ReactNode }) {
   return (
     <svg
       width="1em"
@@ -71,15 +69,6 @@ function MailIcon() {
     <StrokeIcon>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3.5 7 8.5 6 8.5-6" />
-    </StrokeIcon>
-  );
-}
-
-function SunIcon() {
-  return (
-    <StrokeIcon>
-      <circle cx="12" cy="12" r="3.6" />
-      <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />
     </StrokeIcon>
   );
 }
@@ -353,100 +342,6 @@ function skillSlug(title: string): string {
     .replaceAll(/^-+|-+$/g, "");
 }
 
-// Two-state theme toggle: icon shows the opposite theme; clicking flips
-// to it. Stored choice wins; with none stored it follows the OS scheme
-// (light default) and the first click stores the opposite.
-function resolvedTheme(): ThemeMode {
-  try {
-    const stored = localStorage.getItem("color-scheme");
-    if (stored === "light" || stored === "dark") return stored;
-  } catch {
-    const attr = document.documentElement.dataset.theme;
-    if (attr === "light" || attr === "dark") return attr;
-  }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function paintTheme(mode: ThemeMode) {
-  const root = document.documentElement;
-  root.dataset.theme = mode;
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-  if (meta) meta.content = mode;
-}
-
-function applyTheme(mode: ThemeMode) {
-  try {
-    localStorage.setItem("color-scheme", mode);
-  } catch {
-    // Storage can be unavailable (private mode, blocked cookies). The theme
-    // still applies for this page view via paintTheme below.
-  }
-  paintTheme(mode);
-}
-
-function subscribeToTheme(onStoreChange: () => void): () => void {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key !== "color-scheme") return;
-    paintTheme(
-      event.newValue === "light" || event.newValue === "dark" ? event.newValue : resolvedTheme(),
-    );
-    onStoreChange();
-  };
-  const onScheme = (event: MediaQueryListEvent) => {
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem("color-scheme");
-    } catch {
-      stored = null;
-    }
-    if (stored !== "light" && stored !== "dark") {
-      paintTheme(event.matches ? "dark" : "light");
-      onStoreChange();
-    }
-  };
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", onScheme);
-  window.addEventListener("storage", onStorage);
-  window.addEventListener("color-scheme-change", onStoreChange);
-  return () => {
-    media.removeEventListener("change", onScheme);
-    window.removeEventListener("storage", onStorage);
-    window.removeEventListener("color-scheme-change", onStoreChange);
-  };
-}
-
-function getCurrentTheme(): ThemeMode {
-  return resolvedTheme();
-}
-
-function useTheme(): [ThemeMode, () => void] {
-  const current = useSyncExternalStore(
-    subscribeToTheme,
-    getCurrentTheme,
-    () => "light" as ThemeMode,
-  );
-
-  const toggle = () => {
-    const next = current === "dark" ? "light" : "dark";
-    const update = () => {
-      applyTheme(next);
-      window.dispatchEvent(new Event("color-scheme-change"));
-    };
-    // Cross-fade between snapshot images (composited on the GPU) instead of
-    // transitioning colors on every element: glass/backdrop-filter surfaces
-    // never repaint per frame, so the switch cannot lag or freeze the page.
-    // Unsupported browsers and reduced motion keep the instant switch.
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || typeof document.startViewTransition !== "function") {
-      update();
-      return;
-    }
-    document.startViewTransition(update);
-  };
-
-  return [current, toggle];
-}
-
 // Text-only items: the visible label is the accessible name.
 const navItems = [
   { label: "About", href: "#about" },
@@ -471,180 +366,28 @@ const topicItems = [
   { value: "Other", label: "Other" },
 ];
 
-const HEADING_FOR_SECTION: Record<string, string> = {
-  top: "hero-heading",
-  about: "about-heading",
-  "tech-stack": "tech-stack-heading",
-  projects: "projects-heading",
-  education: "education-heading",
-  experience: "experience-heading",
-  certifications: "certifications-heading",
-  contact: "contact-heading",
-};
-
-let focusToken = 0;
-
-function focusSection(sectionId: string) {
-  const headingId = HEADING_FOR_SECTION[sectionId];
-  if (!headingId) return;
-  const el = document.getElementById(headingId);
-  if (!el) return;
-  const token = ++focusToken;
-  // Focus once the anchor scroll brings the heading into view: focusing
-  // mid-animation cancels the smooth scroll in WebKit (the heading
-  // never arrives), and an immediate focus is undone by the anchor's
-  // own focus reset everywhere else. Poll per frame until the heading
-  // is on screen; never focus on a timer (under load a timer can fire
-  // mid-scroll and cancel it). Give up silently after 10s so an
-  // interrupted scroll does not steal focus later.
-  let done = false;
-  const deadline = performance.now() + 10_000;
-  const check = () => {
-    if (done || token !== focusToken) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top >= 0 && rect.top < window.innerHeight) {
-      done = true;
-      el.focus({ preventScroll: true });
-    } else if (performance.now() < deadline) {
-      requestAnimationFrame(check);
-    }
-  };
-  requestAnimationFrame(check);
-}
-
-// Active-section tracking lives in a tiny external store so a section
-// crossing re-renders only the header and tab bar that display it, not the
-// whole page tree. The observer installs on first subscription (client
-// only); server snapshot is "top", matching the previous useState default.
-const SECTION_IDS = [
-  "top",
-  "about",
-  "tech-stack",
-  "projects",
-  "education",
-  "experience",
-  "certifications",
-  "contact",
-];
-let activeSection = "top";
-const activeSectionListeners = new Set<() => void>();
-let activeObserver: IntersectionObserver | null = null;
-
-function setActiveSection(id: string) {
-  if (id === activeSection) return;
-  activeSection = id;
-  activeSectionListeners.forEach((listener) => listener());
-}
-
-function subscribeActiveSection(onChange: () => void): () => void {
-  activeSectionListeners.add(onChange);
-  if (!activeObserver && typeof IntersectionObserver !== "undefined") {
-    activeObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    for (const id of SECTION_IDS) {
-      const element = document.getElementById(id);
-      if (element) activeObserver.observe(element);
-    }
-  }
-  return () => {
-    activeSectionListeners.delete(onChange);
-  };
-}
-
-function useActiveSection(): string {
-  return useSyncExternalStore(
-    subscribeActiveSection,
-    () => activeSection,
-    () => "top",
-  );
-}
-
 function Header() {
-  const [theme, toggleTheme] = useTheme();
-  const activeTab = useActiveSection();
-  const headerRef = useRef<HTMLElement>(null);
-
-  // Hide the fixed header on scroll down, show it again on scroll up or
-  // near the top. Keyboard focus inside always reveals it (see CSS).
-  // The threshold check runs per scroll event (cheap), but the class change
-  // is applied at most once per frame and directly on the DOM, so scrolling
-  // never schedules a React render.
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let raf = 0;
-    let pending: boolean | null = null;
-    const apply = () => {
-      raf = 0;
-      if (pending === null) return;
-      headerRef.current?.classList.toggle(styles.headerWrapHidden, pending);
-      pending = null;
-    };
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY) < 4) {
-        lastY = y;
-        return;
-      }
-      if (y > lastY && y > 96) pending = true;
-      else if (y < lastY) pending = false;
-      lastY = y;
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // Mark the current section with aria-current on the header anchors.
-  useEffect(() => {
-    headerRef.current?.querySelectorAll('a[href^="#"]').forEach((item) => {
-      if (item.getAttribute("href") === `#${activeTab}`) {
-        item.setAttribute("aria-current", "true");
-      } else {
-        item.removeAttribute("aria-current");
-      }
-    });
-  }, [activeTab]);
-
   return (
-    <header ref={headerRef} className={styles.headerWrap}>
+    <header className={styles.headerWrap}>
       <nav aria-label="Primary" className={styles.toolbar}>
-        <a
-          href="#top"
-          className={styles.brandLink}
-          aria-label={`${site.name} — back to top`}
-          onClick={() => focusSection("top")}
-        >
+        <a href="#top" className={styles.brandLink} aria-label={`${site.name} — back to top`}>
           {site.name}
         </a>
         <span className={styles.toolbarSpacer} aria-hidden="true" />
         <div className={styles.navGroup}>
           {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={styles.navItem}
-              onClick={() => focusSection(item.href.slice(1))}
-            >
+            <a key={item.href} href={item.href} className={styles.navItem}>
               {item.label}
             </a>
           ))}
         </div>
         <button
           type="button"
+          id="theme-toggle"
           className={`${styles.btn} ${styles.themeToggle}`}
-          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-          onClick={toggleTheme}
+          aria-label="Switch to dark theme"
         >
-          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          <MoonIcon />
         </button>
       </nav>
     </header>
@@ -652,33 +395,16 @@ function Header() {
 }
 
 function SectionTabBar() {
-  const activeTab = useActiveSection();
-  const activeIndex = tabItems.findIndex((item) => item.value === activeTab);
-  const barRef = useRef<HTMLElement>(null);
-  // Set from an effect, not the style prop: a custom property in the
-  // SSR style attribute hydration-mismatches (React #418).
-  useEffect(() => {
-    barRef.current?.style.setProperty("--tab-index", String(activeIndex));
-  }, [activeIndex]);
   return (
     <div className={styles.tabBarWrap}>
-      <nav
-        ref={barRef}
-        aria-label="Sections"
-        className={styles.tabBar}
-        data-idle={activeIndex < 0 || undefined}
-      >
+      <nav aria-label="Sections" className={styles.tabBar}>
         <span className={styles.tabIndicator} aria-hidden="true" />
         {tabItems.map((item) => (
           <a
             key={item.value}
             href={item.href}
             className={styles.tab}
-            aria-current={activeTab === item.value ? "page" : undefined}
-            onClick={() => {
-              setActiveSection(item.value);
-              focusSection(item.value);
-            }}
+            aria-current={item.value === "top" ? "page" : undefined}
           >
             <span className={styles.tabIcon} aria-hidden="true">
               {item.icon}
@@ -821,241 +547,22 @@ function TodoNote({ children }: { children: string }) {
   );
 }
 
-// Quote typewriter owns its state so each 45ms tick re-renders only this
-// card, not the whole page.
 function HeroQuoteCard() {
-  const [quoteIndex, setQuoteIndex] = useState(0);
-  // The first quote renders complete so the prerendered page never shows an
-  // empty quote; the effect below types only after a rotation.
-  const [quoteChars, setQuoteChars] = useState(() => (heroQuotes[0]?.text.length ?? 0) + 2);
-  const cardRef = useRef<HTMLDivElement>(null);
-  // Pause the 45ms re-render ticks while the card is scrolled off-screen;
-  // they otherwise run (and repaint this card) for the whole session.
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? true), {
-      threshold: 0,
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Typewriter: reveal the quote character by character, hold, advance.
-  // Reduced motion shows the full quote. Ticks are not gated on
-  // document.hidden: a dropped tick never rescheduled, freezing the quote
-  // permanently (browsers already throttle timers while hidden).
-  useEffect(() => {
-    if (heroQuotes.length < 2 || !visible) return;
-    const full = heroQuotes[quoteIndex]!.text.length + 2;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      if (quoteChars !== full) {
-        const timer = window.setTimeout(() => setQuoteChars(full), 0);
-        return () => window.clearTimeout(timer);
-      }
-      return;
-    }
-    if (quoteChars < full) {
-      const timer = window.setTimeout(() => setQuoteChars((n) => n + 1), 45);
-      return () => window.clearTimeout(timer);
-    }
-    const timer = window.setTimeout(() => {
-      setQuoteIndex((i) => (i + 1) % heroQuotes.length);
-      setQuoteChars(0);
-    }, 6000);
-    return () => window.clearTimeout(timer);
-  }, [quoteIndex, quoteChars, visible]);
-
+  const quote = heroQuotes[0]!;
   return (
-    <div ref={cardRef} className={styles.quoteCard}>
+    <div className={styles.quoteCard}>
       <blockquote className={styles.heroQuote} aria-hidden="true">
-        {/* One template string: split JSX text nodes ("{" + slice + "}")
-            hydrate differently when the slice is empty on the server. */}
-        <p>{`“${heroQuotes[quoteIndex]!.text.slice(0, Math.max(0, quoteChars - 1))}”`}</p>
+        <p>{`“${quote.text}”`}</p>
       </blockquote>
-      <footer className={styles.heroQuoteAttribution}>
-        {`— ${heroQuotes[quoteIndex]!.attribution}`}
-      </footer>
+      <footer className={styles.heroQuoteAttribution}>{`— ${quote.attribution}`}</footer>
       <blockquote className="visually-hidden" aria-live="off">
-        <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
+        <p>{`“${quote.text}”`}</p>
       </blockquote>
     </div>
   );
 }
 
 export default function App() {
-  const [messageOpen, setMessageOpen] = useState(false);
-  const [messageStatus, setMessageStatus] = useState("");
-  const [topic, setTopic] = useState("Security challenge");
-  const [draftName, setDraftName] = useState("");
-  const [draftEmail, setDraftEmail] = useState("");
-  const [draftSubject, setDraftSubject] = useState("");
-  const [draftMessage, setDraftMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [invalidField, setInvalidField] = useState("");
-  const [copyStatus, setCopyStatus] = useState("");
-  const [leaveTarget, setLeaveTarget] = useState<{ href: string; host: string } | null>(null);
-  const mailtoTimer = useRef<number | undefined>(undefined);
-  const leaveDialogRef = useRef<HTMLDialogElement>(null);
-  const leaveAnchorRef = useRef<HTMLAnchorElement | null>(null);
-
-  // A pending mailto must not fire after the modal closes or the app unmounts.
-  useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
-
-  // Native dialog mirrors messageOpen; Esc and backdrop clicks fire
-  // onClose below, which clears a pending mailto and syncs state back.
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (messageOpen && !dialog.open) {
-      dialog.showModal();
-      dialog.querySelector<HTMLElement>('[name="name"]')?.focus();
-    } else if (!messageOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [messageOpen]);
-
-  // External links ask first. The listener runs on the document so every
-  // external anchor (header, cards, footer, injected content) is covered.
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        leaveDialogRef.current?.open
-      ) {
-        return;
-      }
-      const anchor =
-        event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
-      if (!anchor || anchor.dataset.leaveConfirmed === "true") return;
-      let url: URL;
-      try {
-        url = new URL(anchor.href);
-      } catch {
-        return;
-      }
-      if (
-        (url.protocol !== "http:" && url.protocol !== "https:") ||
-        url.origin === window.location.origin
-      ) {
-        return;
-      }
-      event.preventDefault();
-      leaveAnchorRef.current = anchor;
-      setLeaveTarget({ href: url.href, host: url.hostname.replace(/^www\./, "") });
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
-
-  useEffect(() => {
-    const dialog = leaveDialogRef.current;
-    if (!dialog) return;
-    if (leaveTarget && !dialog.open) dialog.showModal();
-    else if (!leaveTarget && dialog.open) dialog.close();
-  }, [leaveTarget]);
-
-  const confirmLeave = () => {
-    const anchor = leaveAnchorRef.current;
-    const target = leaveTarget;
-    leaveDialogRef.current?.close();
-    if (!target) return;
-    if (anchor?.isConnected) {
-      // Replay the original click so href, target and rel stay intact; the
-      // flag lets this one through the listener above.
-      anchor.dataset.leaveConfirmed = "true";
-      anchor.click();
-      delete anchor.dataset.leaveConfirmed;
-    } else {
-      window.open(target.href, "_blank", "noopener,noreferrer");
-    }
-  };
-
-  const copyText = async (text: string, label: string) => {
-    let msg: string;
-    try {
-      await navigator.clipboard.writeText(text);
-      msg = `${label} copied.`;
-    } catch {
-      msg = `Copy failed. Copy this manually: ${text}`;
-    }
-    // Clear first so a repeat click re-announces the identical string.
-    setCopyStatus("");
-    requestAnimationFrame(() => setCopyStatus(msg));
-  };
-
-  const editDraft = (setter: (value: string) => void) => (value: string) => {
-    setter(value);
-    setSubmitted(false);
-    setInvalidField("");
-    setMessageStatus("");
-    window.clearTimeout(mailtoTimer.current);
-  };
-
-  // The error sits directly under its field; the footer keeps the success
-  // status. One element renders in one place, so nothing is announced twice.
-  const fieldError = (field: string) =>
-    invalidField === field ? (
-      <span id={`${field}-error`} className={styles.fieldError} role="alert">
-        {messageStatus}
-      </span>
-    ) : null;
-
-  const submitMessage = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    // Native `required` accepts a whitespace-only value, so trim-check here:
-    // name the first empty field, mark it invalid, and move focus to it.
-    const requiredFields = [
-      { name: "name", label: "Name", value: draftName },
-      { name: "email", label: "Email", value: draftEmail },
-      { name: "subject", label: "Subject", value: draftSubject },
-      { name: "message", label: "Message", value: draftMessage },
-    ];
-    const badEmail = (value: string) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-    const invalid = requiredFields.find(
-      (field) => field.value.trim() === "" || (field.name === "email" && badEmail(field.value)),
-    );
-    if (invalid) {
-      setInvalidField(invalid.name);
-      setMessageStatus(
-        invalid.value.trim() === ""
-          ? `${invalid.label} is required.`
-          : "Enter a valid email address.",
-      );
-      document.querySelector<HTMLElement>(`#contact-form [name="${invalid.name}"]`)?.focus();
-      return;
-    }
-    setInvalidField("");
-    const href = buildContactHref({
-      email: contact.email,
-      topic,
-      name: draftName,
-      fromEmail: draftEmail,
-      subject: draftSubject,
-      message: draftMessage,
-    });
-    setSubmitted(true);
-    setMessageStatus(
-      `Opening your email app with this message ready to send. If nothing opens, email ${contact.email} directly. Edit a field to compose again.`,
-    );
-    // The Compose button disables on submit; keep focus on the status instead
-    // of dropping it to <body>. Defer the mailto jump a beat so the status
-    // renders (and is announced) before the email app takes focus.
-    document.getElementById("message-status")?.focus({ preventScroll: true });
-    mailtoTimer.current = window.setTimeout(() => {
-      window.location.href = href;
-    }, 350);
-  };
-
   return (
     <>
       <div className={styles.liquidBackdrop} data-liquid-backdrop="" aria-hidden="true">
@@ -1094,19 +601,11 @@ export default function App() {
             </div>
             <HeroQuoteCard />
             <div className={styles.heroCta}>
-              <a
-                href="#projects"
-                className={styles.heroCtaLink}
-                onClick={() => focusSection("projects")}
-              >
+              <a href="#projects" className={styles.heroCtaLink}>
                 <FolderIcon />
                 Projects
               </a>
-              <a
-                href="#contact"
-                className={styles.heroCtaLink}
-                onClick={() => focusSection("contact")}
-              >
+              <a href="#contact" className={styles.heroCtaLink}>
                 <MailIcon />
                 Contact
               </a>
@@ -1337,41 +836,19 @@ export default function App() {
               <div className={styles.contactActions}>
                 <button
                   type="button"
+                  id="open-message"
                   className={`${styles.btn} ${styles.btnFilled}`}
-                  onClick={() => {
-                    setMessageStatus("");
-                    setSubmitted(false);
-                    setInvalidField("");
-                    setMessageOpen(true);
-                  }}
                 >
                   Send a message
                 </button>
-                <button
-                  type="button"
-                  className={styles.btn}
-                  onClick={() => {
-                    void copyText(contact.email, "Email address");
-                  }}
-                >
+                <button type="button" id="copy-email" className={styles.btn}>
                   Copy email
                 </button>
-                <button
-                  type="button"
-                  className={styles.btn}
-                  onClick={() => {
-                    void copyText(
-                      `${window.location.origin}${window.location.pathname}#contact`,
-                      "Link to contact section",
-                    );
-                  }}
-                >
+                <button type="button" id="copy-link" className={styles.btn}>
                   Copy link
                 </button>
               </div>
-              <p role="status" className={copyStatus ? styles.copyStatus : "visually-hidden"}>
-                {copyStatus}
-              </p>
+              <p id="copy-status" role="status" className="visually-hidden" />
             </div>
           </section>
         </div>
@@ -1390,44 +867,28 @@ export default function App() {
                 <h3 className={styles.footerHeading}>Navigate</h3>
                 <ul className={styles.footerList}>
                   <li>
-                    <a href="#top" onClick={() => focusSection("top")}>
-                      Home
-                    </a>
+                    <a href="#top">Home</a>
                   </li>
                   <li>
-                    <a href="#about" onClick={() => focusSection("about")}>
-                      About
-                    </a>
+                    <a href="#about">About</a>
                   </li>
                   <li>
-                    <a href="#tech-stack" onClick={() => focusSection("tech-stack")}>
-                      Tech Stack
-                    </a>
+                    <a href="#tech-stack">Tech Stack</a>
                   </li>
                   <li>
-                    <a href="#projects" onClick={() => focusSection("projects")}>
-                      Projects
-                    </a>
+                    <a href="#projects">Projects</a>
                   </li>
                   <li>
-                    <a href="#education" onClick={() => focusSection("education")}>
-                      Education
-                    </a>
+                    <a href="#education">Education</a>
                   </li>
                   <li>
-                    <a href="#experience" onClick={() => focusSection("experience")}>
-                      Experience
-                    </a>
+                    <a href="#experience">Experience</a>
                   </li>
                   <li>
-                    <a href="#certifications" onClick={() => focusSection("certifications")}>
-                      Certifications
-                    </a>
+                    <a href="#certifications">Certifications</a>
                   </li>
                   <li>
-                    <a href="#contact" onClick={() => focusSection("contact")}>
-                      Contact
-                    </a>
+                    <a href="#contact">Contact</a>
                   </li>
                 </ul>
               </nav>
@@ -1468,12 +929,7 @@ export default function App() {
                 </a>
                 .
               </p>
-              <a
-                href="#top"
-                className={styles.backTop}
-                aria-label="Back to top"
-                onClick={() => focusSection("top")}
-              >
+              <a href="#top" className={styles.backTop} aria-label="Back to top">
                 <ArrowUpIcon />
               </a>
             </div>
@@ -1481,28 +937,12 @@ export default function App() {
         </footer>
       </div>
 
-      <dialog
-        ref={dialogRef}
-        className={styles.modalDialog}
-        aria-labelledby="message-title"
-        onClose={() => {
-          window.clearTimeout(mailtoTimer.current);
-          setMessageOpen(false);
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-      >
+      <dialog id="message-dialog" className={styles.modalDialog} aria-labelledby="message-title">
         <div className={styles.modalBar}>
           <h2 id="message-title" className={styles.modalTitle}>
             Send a message
           </h2>
-          <button
-            type="button"
-            className={styles.modalClose}
-            aria-label="Close dialog"
-            onClick={() => dialogRef.current?.close()}
-          >
+          <button type="button" className={styles.modalClose} aria-label="Close dialog">
             <svg
               width="1rem"
               height="1rem"
@@ -1519,12 +959,7 @@ export default function App() {
           </button>
         </div>
         <div className={styles.modalScroll}>
-          <form
-            id="contact-form"
-            className={styles.contactForm}
-            onSubmit={submitMessage}
-            noValidate
-          >
+          <form id="contact-form" className={styles.contactForm} noValidate>
             <p className={styles.modalIntro}>
               {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
             </p>
@@ -1539,14 +974,9 @@ export default function App() {
                 className={styles.fieldControl}
                 name="name"
                 aria-label="Name"
-                aria-invalid={invalidField === "name" || undefined}
-                aria-describedby={invalidField === "name" ? "name-error" : undefined}
                 autoComplete="name"
-                value={draftName}
-                onChange={(event) => editDraft(setDraftName)(event.target.value)}
                 required
               />
-              {fieldError("name")}
             </label>
             <label className={styles.formField}>
               <span>
@@ -1562,14 +992,9 @@ export default function App() {
                 inputMode="email"
                 spellCheck={false}
                 aria-label="Email"
-                aria-invalid={invalidField === "email" || undefined}
-                aria-describedby={invalidField === "email" ? "email-error" : undefined}
                 autoComplete="email"
-                value={draftEmail}
-                onChange={(event) => editDraft(setDraftEmail)(event.target.value)}
                 required
               />
-              {fieldError("email")}
             </label>
             <label className={styles.formField}>
               <span>Topic</span>
@@ -1577,13 +1002,7 @@ export default function App() {
                 className={`${styles.fieldControl} ${styles.selectControl}`}
                 name="topic"
                 aria-label="Topic"
-                value={topic}
-                onChange={(event) => {
-                  setTopic(event.target.value);
-                  setSubmitted(false);
-                  setMessageStatus("");
-                  window.clearTimeout(mailtoTimer.current);
-                }}
+                defaultValue={topicItems[0]?.value}
               >
                 {topicItems.map((item) => (
                   <option key={item.value} value={item.value}>
@@ -1603,16 +1022,10 @@ export default function App() {
                 className={styles.fieldControl}
                 name="subject"
                 aria-label="Subject"
-                aria-invalid={invalidField === "subject" || undefined}
                 maxLength={MAX_SUBJECT_LENGTH}
-                aria-describedby={
-                  invalidField === "subject" ? "subject-hint subject-error" : "subject-hint"
-                }
-                value={draftSubject}
-                onChange={(event) => editDraft(setDraftSubject)(event.target.value)}
+                aria-describedby="subject-hint"
                 required
               />
-              {fieldError("subject")}
             </label>
             <p id="subject-hint" className={`${styles.fieldHint} ${styles.subjectHint}`}>
               {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
@@ -1630,15 +1043,9 @@ export default function App() {
                 rows={6}
                 maxLength={MAX_MESSAGE_LENGTH}
                 aria-label="Message"
-                aria-invalid={invalidField === "message" || undefined}
-                aria-describedby={
-                  invalidField === "message" ? "message-hint message-error" : "message-hint"
-                }
-                value={draftMessage}
-                onChange={(event) => editDraft(setDraftMessage)(event.target.value)}
+                aria-describedby="message-hint"
                 required
               />
-              {fieldError("message")}
             </label>
             <p id="message-hint" className={styles.fieldHint}>
               {`Keep it under ${MAX_MESSAGE_LENGTH} characters so nothing gets cut off.`}
@@ -1646,40 +1053,18 @@ export default function App() {
           </form>
         </div>
         <div className={styles.modalFooter}>
-          {invalidField ? null : (
-            <p
-              id="message-status"
-              tabIndex={-1}
-              role="status"
-              className={messageStatus ? styles.formStatus : "visually-hidden"}
-            >
-              {messageStatus}
-            </p>
-          )}
-          <button
-            type="submit"
-            form="contact-form"
-            disabled={submitted}
-            className={`${styles.btn} ${styles.btnFilled}`}
-          >
+          <p id="message-status" tabIndex={-1} role="status" className="visually-hidden" />
+          <button type="submit" form="contact-form" className={`${styles.btn} ${styles.btnFilled}`}>
             Compose email
           </button>
         </div>
       </dialog>
 
       <dialog
-        ref={leaveDialogRef}
+        id="leave-dialog"
         className={styles.modalDialog}
         aria-labelledby="leave-title"
         aria-describedby="leave-text"
-        onClose={() => {
-          setLeaveTarget(null);
-          leaveAnchorRef.current?.focus({ preventScroll: true });
-          leaveAnchorRef.current = null;
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
       >
         <div className={styles.modalBar}>
           <h2 id="leave-title" className={styles.modalTitle}>
@@ -1687,23 +1072,13 @@ export default function App() {
           </h2>
         </div>
         <div className={styles.modalScroll}>
-          <p id="leave-text" className={styles.modalIntro}>
-            {leaveTarget ? `You're about to open ${leaveTarget.host}. Continue?` : ""}
-          </p>
+          <p id="leave-text" className={styles.modalIntro} />
         </div>
         <div className={`${styles.modalFooter} ${styles.confirmFooter}`}>
-          <button
-            type="button"
-            className={styles.btn}
-            onClick={() => leaveDialogRef.current?.close()}
-          >
+          <button type="button" id="leave-cancel" className={styles.btn}>
             Cancel
           </button>
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnFilled}`}
-            onClick={confirmLeave}
-          >
+          <button type="button" id="leave-proceed" className={`${styles.btn} ${styles.btnFilled}`}>
             Proceed
           </button>
         </div>

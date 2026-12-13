@@ -1,13 +1,28 @@
 import { spawn, spawnSync } from "node:child_process";
 import { mkdir, readFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { chromium } from "@playwright/test";
 
-const port = 4173;
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const address = probe.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      probe.close((error) => (error ? reject(error) : resolve(port)));
+    });
+  });
+}
+
+const port = await freePort();
 const url = `http://127.0.0.1:${port}/`;
 
-const server = spawn("bunx", ["vite", "preview", "--host", "127.0.0.1", "--port", String(port)], {
-  stdio: "ignore",
-});
+const server = spawn(
+  "bunx",
+  ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
+  { stdio: "ignore" },
+);
 
 async function waitForServer() {
   for (let attempt = 0; attempt < 60; attempt++) {

@@ -156,21 +156,27 @@ test("contact mailto encodes subject and body", async () => {
   expect(href).toContain("Name%3A%20Test%20Visitor");
 });
 
-test("external links respond", async ({ page }) => {
-  await page.goto("/");
-  const hrefs = await page
-    .locator("a[href^='http']")
-    .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
-  // LinkedIn serves a bot wall to automated requests, so it is excluded.
-  // Google Share redirects to a Search page that hangs automated requests
-  // until the test times out (curl and browsers get a 200), so it is too.
-  const unique = [...new Set(hrefs)].filter(
-    (href) => !href.includes("linkedin.com") && !href.includes("share.google"),
-  );
-  for (const href of unique) {
-    const response = await page.request.get(href, { timeout: 20_000 });
-    expect(response.status(), href).toBeLessThan(400);
-  }
+test.describe("external links", () => {
+  // Third-party sites go down; retry before calling this a regression.
+  test.describe.configure({ retries: 2 });
+
+  test("external links respond", async ({ page }) => {
+    test.slow();
+    await page.goto("/");
+    const hrefs = await page
+      .locator("a[href^='http']")
+      .evaluateAll((anchors) => anchors.map((anchor) => (anchor as HTMLAnchorElement).href));
+    // LinkedIn serves a bot wall to automated requests, so it is excluded.
+    // Google Share redirects to a Search page that hangs automated requests
+    // until the test times out (curl and browsers get a 200), so it is too.
+    const unique = [...new Set(hrefs)].filter(
+      (href) => !href.includes("linkedin.com") && !href.includes("share.google"),
+    );
+    for (const href of unique) {
+      const response = await page.request.get(href, { timeout: 20_000 });
+      expect(response.status(), href).toBeLessThan(400);
+    }
+  });
 });
 
 test("reduced motion disables smooth scrolling", async ({ page }) => {
@@ -303,9 +309,11 @@ test("copy actions report through inline status", async ({ page }) => {
 test("mobile tab bar navigates to sections", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
-  // The footer also has a Contact link; the TabBar link is last in the DOM.
-  await page.locator('a[href="#contact"]').last().click();
+  const tabBar = page.getByRole("navigation", { name: "Sections" });
+  const contactTab = tabBar.getByRole("link", { name: "Contact" });
+  await contactTab.click();
   await expect(page.locator("#contact-heading")).toBeInViewport();
+  await expect(contactTab).toHaveAttribute("aria-current", "page");
 });
 
 test("footer has navigation, connect links, and copyright", async ({ page }) => {
@@ -368,6 +376,8 @@ test("external links ask before leaving", async ({ page }) => {
     a.href = "https://example.com/";
     a.target = "_blank";
     a.textContent = "External test";
+    // Clear of the fixed header and tab bar so the click is not intercepted.
+    a.style.cssText = "position: fixed; top: 50%; left: 50%; z-index: 1000;";
     document.body.append(a);
   });
   await page

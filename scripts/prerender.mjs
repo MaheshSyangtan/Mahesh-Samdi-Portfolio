@@ -12,6 +12,15 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+// Function replacements keep `$&` and similar sequences in content literal,
+// and a missing match fails the build instead of shipping stale metadata.
+function replaceOnce(html, matcher, replacement) {
+  if (html.search(matcher) === -1) {
+    throw new Error(`Prerender: no match for ${String(matcher)}`);
+  }
+  return html.replace(matcher, replacement);
+}
+
 const template = await readFile(templatePath, "utf8");
 const { metadata, render, structuredData, llmsTxt } =
   await import("../dist-server/entry-server.js");
@@ -21,13 +30,22 @@ if (!template.includes("<!--ssr-outlet-->")) {
   throw new Error("Prerender template is missing <!--ssr-outlet-->");
 }
 
-let html = template.replace("<!--ssr-outlet-->", () => appHtml);
-html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(metadata.title)}</title>`);
-html = html.replace(
-  /<meta name="description" content="[^"]*" \/>/,
-  `<meta name="description" content="${escapeHtml(metadata.description)}" />`,
+let html = replaceOnce(template, "<!--ssr-outlet-->", () => appHtml);
+html = replaceOnce(
+  html,
+  /<title>[^<]*<\/title>/,
+  () => `<title>${escapeHtml(metadata.title)}</title>`,
 );
-html = html.replace('<html lang="en">', `<html lang="${escapeHtml(metadata.language)}">`);
+html = replaceOnce(
+  html,
+  /<meta name="description" content="[^"]*" \/>/,
+  () => `<meta name="description" content="${escapeHtml(metadata.description)}" />`,
+);
+html = replaceOnce(
+  html,
+  '<html lang="en">',
+  () => `<html lang="${escapeHtml(metadata.language)}">`,
+);
 
 const siteUrl = metadata.siteUrl.replace(/\/$/, "");
 const headTags = [
@@ -64,7 +82,7 @@ const jsonLd = JSON.stringify(structuredData)
   .replaceAll("\u2028", "\\u2028")
   .replaceAll("\u2029", "\\u2029");
 headTags.push(`<script type="application/ld+json">${jsonLd}</script>`);
-html = html.replace("</head>", `    ${headTags.join("\n    ")}\n  </head>`);
+html = replaceOnce(html, "</head>", () => `    ${headTags.join("\n    ")}\n  </head>`);
 
 await writeFile(templatePath, html);
 console.log("Prerendered dist/index.html");

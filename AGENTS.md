@@ -21,7 +21,7 @@ Read `README.md` and `DESIGN.md` first. `DESIGN.md` mirrors the tokens in `src/g
   - Current-section state is applied via `aria-current` in `Header` and `SectionTabBar` (`App.tsx`); the tab bar pill indicator is pure CSS (`--tab-index` transform).
   - Control heights/fonts come from `--btn-h` / `--input-h` / `--text-*` tokens; set them via tokens, not font overrides on inner elements.
 - `--header-height` values are measured, not derived (see DESIGN.md). Any toolbar change invalidates them — re-measure at 320 / 430 / 768 / 1024px before committing.
-- Fonts: system stack only for UI (`--font-sans`). Never bundle a webfont for UI text (SF is Apple-licensed; zero font-loading cost is deliberate). The sole exception is the subset Caveat WOFF2 for the hero quote (`public/caveat-600.woff2`, `font-display: swap`).
+- Fonts: system stack only for UI (`--font-sans`). Never bundle a webfont for UI text (SF is Apple-licensed; zero font-loading cost is deliberate). The sole exception is the subset Caveat WOFF2 for the hero quote (`assets/caveat-600-quotes.woff2`, `font-display: swap`).
 
 ## Verify before calling anything done
 
@@ -32,7 +32,7 @@ bun run build          # includes perf budget
 bun run typecheck      # bun check
 bun run lint           # oxlint
 bun run format:check   # oxfmt --check (run bun run format if it fails)
-bun run test:e2e       # Playwright, 81 tests, 3 browsers
+bun run test:e2e       # Playwright, all browser projects
 ```
 
 Playwright gotchas (both hit in practice): the runner wipes `test-results/` at startup, and a stale preview server on port 4173 makes runs test old builds — kill anything listening on 4173 or run with `CI=1` to force a fresh build+server. One test ("external links respond") hits live third-party URLs and flakes on network errors; rerun it once before treating it as a regression.

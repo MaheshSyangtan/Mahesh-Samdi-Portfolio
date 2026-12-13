@@ -1,5 +1,4 @@
-import babel from "@rolldown/plugin-babel";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 // The hero font URL is content-hashed, so the preload cannot be written by
@@ -28,5 +27,5 @@ function preloadHeroFont(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), preloadHeroFont()],
+  plugins: [react(), preloadHeroFont()],
 });

@@ -58,12 +58,12 @@ Cloudflare Pages, project `mahesh-portfolio`, production branch `main`. Deploy f
 bun run deploy
 ```
 
-This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `bunx wrangler login` or a Cloudflare API token; deployment is manual from a local checkout. Response headers (immutable caching for `/assets/*`, enforced Content-Security-Policy) live in `public/_headers`. There is no database or server state. Rollback: rebuild the previous commit and deploy again, or roll back in the Cloudflare Pages dashboard.
+This checks that the checkout is a clean `main`, runs typecheck, lint and the build, then uploads `dist/` with `wrangler pages deploy`. It needs `bunx wrangler login` or a Cloudflare API token; deployment is manual from a local checkout. Response headers (immutable caching for `/assets/*`, enforced Content-Security-Policy) live in `public/_headers`. There is no database or server state. Rollback: rebuild the previous commit and deploy again, or roll back in the Cloudflare Pages dashboard.
 
 ## ⚡ Performance
 
-- Static by construction: full HTML prerendered at build time, then enhanced by a 5.2 KB gzip vanilla script (no React in the browser). No server runtime, no data fetching, no third-party requests.
-- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,202 / 6,436 / 8,849 B; HTML includes the JSON-LD structured-data graph).
+- Static by construction: full HTML prerendered at build time, then enhanced by a 5.4 KB gzip vanilla script (no React in the browser). No server runtime, no data fetching, no third-party requests.
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,424 / 6,419 / 8,894 B; HTML includes the JSON-LD structured-data graph).
 - No UI library: controls are native elements (`button`, `dialog`, `input`, `select`, anchors) styled in `src/App.module.css`, so there is no per-frame lens repaint machinery behind the glass (the previous library ran canvas/SVG lens loops; removed 2026-12-10).
 - Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 100, LCP 0.8s, TBT 20ms, CLS 0. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 
