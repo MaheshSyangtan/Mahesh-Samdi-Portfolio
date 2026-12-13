@@ -228,11 +228,11 @@ test("backdrop is static with no cursor effect", async ({ page }) => {
   ).toBe("");
 });
 
-test("loading overlay clears after the app loads", async ({ page }) => {
+test("no loading overlay blocks the prerendered content", async ({ page }) => {
   const html = await (await page.request.get("/")).text();
-  expect(html).toContain('id="loader"');
+  expect(html).not.toContain('id="loader"');
   await page.goto("/");
-  await expect(page.locator("#loader")).toBeHidden();
+  await expect(page.locator("#loader")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Mahesh Syangtan" })).toBeVisible();
 });
 
