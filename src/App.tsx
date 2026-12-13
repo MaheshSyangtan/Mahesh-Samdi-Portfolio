@@ -617,11 +617,13 @@ export default function App() {
               <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
                 About
               </h2>
-              {bio.map((paragraph) => (
-                <p key={paragraph} className={styles.bioParagraph}>
-                  {paragraph}
-                </p>
-              ))}
+              <div className={styles.flatCard}>
+                {bio.map((paragraph) => (
+                  <p key={paragraph} className={styles.bioParagraph}>
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
               <ul className={styles.focusList} aria-label="Hobbies">
                 {hobbies.map((hobby) => (
                   <li key={hobby.label} className={styles.hobbyItem}>

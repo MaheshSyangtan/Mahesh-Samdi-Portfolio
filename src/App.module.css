@@ -789,6 +789,10 @@
   text-align: start;
 }
 
+.bioParagraph:last-child {
+  margin-bottom: 0;
+}
+
 /* Every section is one centered card. Inner cards are flat
    (no nested glass) and borderless; their tint keeps them reading as cards. */
 .aboutCard {
