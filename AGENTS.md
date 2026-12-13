@@ -14,7 +14,7 @@ Read `README.md` and `DESIGN.md` first. `DESIGN.md` mirrors the tokens in `src/g
 
 ## How this repo works (verified mechanics)
 
-- Single page: `src/App.tsx` (all components inline), `src/content.ts` (facts), `src/mailto.ts` (contact href builder), `src/App.module.css` (layout), `src/global.css` (tokens + base), `src/main.tsx` (hydration), `src/entry-server.tsx` (prerender).
+- Single page: `src/App.tsx` (all components inline; React is build-time only), `src/content.ts` (facts), `src/mailto.ts` (contact href builder), `src/App.module.css` (layout), `src/global.css` (tokens + base), `src/enhance.ts` (vanilla interactions), `src/main.ts` (client entry), `src/entry-server.tsx` (prerender).
 - Build (`bun run build`, in order): client build → SSR build → `scripts/prerender.mjs` (static HTML; title/meta/sitemap generated from `content.ts` — the TODO placeholders in `index.html` are intentional and replaced there) → `scripts/check-perf-budget.mjs` (gzip budgets, fails the build).
 - Glass notes that look like bugs but are load-bearing:
   - UI components are native elements styled in `App.module.css` (no UI library since 2026-12-10). Large in-page cards use the `--glass` tint with NO backdrop blur (their backdrop is only the aurora gradients); fixed toolbar/tab bar and the modal keep CSS backdrop blur, where sharp content scrolls behind. Coarse pointers drop the fixed bars to `--backdrop-blur: 8px`. Do not re-add blur to the big cards without a weak-GPU scroll profile.

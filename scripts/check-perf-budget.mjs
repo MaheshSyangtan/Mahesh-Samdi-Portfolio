@@ -15,12 +15,15 @@
 // (126,000 -> 92,000; 14,100 -> 7,500); HTML rose to 9,209 B (native
 // dialog/tab markup replaces generated wrappers), limit 9,200 ->
 // 9,400.
+// 2026-12-13: React moved to build-time only. The browser ships one
+// vanilla enhancement chunk (5,202 B), so the JS limit tightened
+// 92,000 -> 12,000 to keep the lightweight client from regressing.
 
 import { readdir, readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 const BUDGETS = [
-  { label: "JS (all chunks, gzip)", limit: 92_000 },
+  { label: "JS (all chunks, gzip)", limit: 12_000 },
   { label: "CSS (all files, gzip)", limit: 7_500 },
   { label: "HTML (prerendered, gzip)", limit: 9_400 },
 ];

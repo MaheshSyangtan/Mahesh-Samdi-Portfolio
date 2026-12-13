@@ -825,9 +825,9 @@ function TodoNote({ children }: { children: string }) {
 // card, not the whole page.
 function HeroQuoteCard() {
   const [quoteIndex, setQuoteIndex] = useState(0);
-  // Reduced motion is checked once at first render (client-only effect below
-  // syncs the full quote); SSR always starts at 0 like the client.
-  const [quoteChars, setQuoteChars] = useState(0);
+  // The first quote renders complete so the prerendered page never shows an
+  // empty quote; the effect below types only after a rotation.
+  const [quoteChars, setQuoteChars] = useState(() => (heroQuotes[0]?.text.length ?? 0) + 2);
   const cardRef = useRef<HTMLDivElement>(null);
   // Pause the 45ms re-render ticks while the card is scrolled off-screen;
   // they otherwise run (and repaint this card) for the whole session.

@@ -82,8 +82,8 @@ export const site = {
   name: "Mahesh Syangtan",
   role: "Cybersecurity, Artist, Teacher",
   availability: "Open to internships and learning opportunities",
-  // Fixed value (not computed at render) so prerendered HTML and hydration
-  // always agree. Update it each January.
+  // Fixed value (not computed at render) so the prerendered HTML is stable.
+  // Update it each January.
   copyrightYear: 2026,
   // Site designed and built by Bisu Ghalan; credited in the footer only,
   // kept small so the spotlight stays on Mahesh.

@@ -1,6 +1,6 @@
 # ⚡ Mahesh Syangtan — Portfolio
 
-Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with React and Vite (native elements + CSS, no UI library), prerendered to static HTML.
+Single-page portfolio for Mahesh Syangtan, a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects. Built with Vite (native elements + CSS, no UI library): React prerenders the static HTML at build time, and a small vanilla script handles the interactions in the browser.
 
 Live: https://maheshsyangtan.com.np
 
@@ -17,14 +17,14 @@ bun run dev
 
 ## ✅ Checks
 
-| Command                | Purpose                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `bun run build`        | Client build → SSR build → prerender → perf budget                                                           |
-| `bun run typecheck`    | `bun check` (strict TypeScript)                                                                              |
-| `bun run lint`         | oxlint                                                                                                       |
-| `bun run format:check` | oxfmt check (run `bun run format` to fix)                                                                    |
-| `bun run test:e2e`     | Playwright, 81 tests, Chromium/Firefox/WebKit (first run: `bunx playwright install chromium firefox webkit`) |
-| `bun run lighthouse`   | Build + mobile-throttled Lighthouse against local preview                                                    |
+| Command                | Purpose                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| `bun run build`        | Client build → SSR build → prerender → perf budget                                                       |
+| `bun run typecheck`    | `bun check` (strict TypeScript)                                                                          |
+| `bun run lint`         | oxlint                                                                                                   |
+| `bun run format:check` | oxfmt check (run `bun run format` to fix)                                                                |
+| `bun run test:e2e`     | Playwright suite, Chromium/Firefox/WebKit (first run: `bunx playwright install chromium firefox webkit`) |
+| `bun run lighthouse`   | Build + mobile-throttled Lighthouse against local preview                                                |
 
 ## 🎨 Design system
 
@@ -37,7 +37,8 @@ Token values live in `:root` in `src/global.css`; `DESIGN.md` mirrors them (toke
 - `src/mailto.ts` — contact href builder
 - `src/App.module.css` — layout and component styles
 - `src/global.css` — tokens and base styles
-- `src/main.tsx`, `src/entry-server.tsx` — hydration and prerender entry points
+- `src/main.ts`, `src/enhance.ts` — client entry and vanilla interaction layer
+- `src/entry-server.tsx` — prerender entry point
 - `scripts/` — prerender, perf budget, Lighthouse
 
 ## ✏️ Editing content
@@ -61,10 +62,10 @@ This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `
 
 ## ⚡ Performance
 
-- Static by construction: full HTML prerendered at build time, then hydrated. No server runtime, no data fetching, no third-party requests.
-- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤92,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 83,916 / 6,284 / 9,209 B; HTML includes the JSON-LD structured-data graph).
+- Static by construction: full HTML prerendered at build time, then enhanced by a 5.2 KB gzip vanilla script (no React in the browser). No server runtime, no data fetching, no third-party requests.
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,202 / 6,436 / 8,849 B; HTML includes the JSON-LD structured-data graph).
 - No UI library: controls are native elements (`button`, `dialog`, `input`, `select`, anchors) styled in `src/App.module.css`, so there is no per-frame lens repaint machinery behind the glass (the previous library ran canvas/SVG lens loops; removed 2026-12-10).
-- Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 89, LCP 2.3s, TBT 340ms, CLS 0.007. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
+- Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 100, LCP 0.8s, TBT 20ms, CLS 0. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 
 ## 📝 Remaining TODOs
 
@@ -79,4 +80,4 @@ This runs the build and uploads `dist/` with `wrangler pages deploy`. It needs `
 - React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
 - Prerendering uses `scripts/prerender.mjs` with `react-dom/server` instead of an SSG dependency.
 - Ambient backdrop: five static gradient fields behind the glass, over the static `body` gradients in `src/global.css`. An animated drift was tried and reverted (every glass surface repainted its blur per frame); a `blur()` filter was likewise removed (WebKit software rasterization timed out under load).
-- Bundle: React + the site's own code only (no UI library since 2026-12-10; the previous library shipped every component in one JS/CSS file plus lens repaint loops, and needed build-time CSS blanking/purging workarounds, all removed with it). Client JS splits into cache-stable chunks (entry, `react-vendor`); the SSR/prerender build stays single-file. If field Core Web Vitals are still poor, the next step is dropping React itself for static HTML + a small vanilla script.
+- Bundle: the browser gets one vanilla JS chunk (5.2 KB gzip) and one stylesheet; React and ReactDOM are build-time dependencies used only by the prerender step. No UI library since 2026-12-10 (the previous one shipped every component in one JS/CSS file plus lens repaint loops, and needed build-time CSS blanking/purging workarounds, all removed with it).
