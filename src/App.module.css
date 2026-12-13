@@ -506,7 +506,6 @@
 .projectCard {
   height: 100%;
   padding: calc(var(--card-pad) + var(--space-2));
-  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   color: var(--ink);
@@ -770,7 +769,6 @@
   background-color: var(--glass);
   box-shadow:
     inset 0 1px 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.07)),
-    inset 0 0 0 1px var(--line),
     0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
 }
 
@@ -801,7 +799,6 @@
 .skillGroup,
 .flatCard {
   padding: var(--space-4);
-  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
 }

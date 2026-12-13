@@ -16,7 +16,7 @@
 // dialog/tab markup replaces generated wrappers), limit 9,200 ->
 // 9,400.
 // 2026-12-13: React moved to build-time only. The browser ships one
-// vanilla enhancement chunk (5,424 B), so the JS limit tightened
+// vanilla enhancement chunk (5,420 B), so the JS limit tightened
 // 92,000 -> 12,000 to keep the lightweight client from regressing.
 
 import { readdir, readFile } from "node:fs/promises";

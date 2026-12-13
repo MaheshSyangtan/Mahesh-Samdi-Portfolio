@@ -37,7 +37,7 @@ Semantic tokens built on the scale:
 | `--heading-gap` | 8      | 8      | 8      | 8       |
 | `--section-pad` | 24     | 32     | 48     | 48      |
 
-Card variants derive from `--card-pad` (`+ --space-2` projects; flat inner cards use `--space-4`). Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
+Card variants derive from `--card-pad` (`+ --space-2` projects; flat inner cards use `--space-4`). Cards and sub-cards are borderless: separation comes from the glass tint and shadow. Form fields keep a fixed 16px rhythm (`margin-bottom` on `.formField`, hints pulled up 8px) at every width.
 
 ## Typography
 
