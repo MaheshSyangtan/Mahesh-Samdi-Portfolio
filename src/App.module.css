@@ -1413,6 +1413,10 @@
   resize: vertical;
 }
 
+.confirmFooter {
+  justify-content: flex-end;
+}
+
 .modalFooter {
   display: flex;
   align-items: center;

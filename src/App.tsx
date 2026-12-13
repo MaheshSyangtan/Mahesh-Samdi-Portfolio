@@ -897,7 +897,10 @@ export default function App() {
   const [submitted, setSubmitted] = useState(false);
   const [invalidField, setInvalidField] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [leaveTarget, setLeaveTarget] = useState<{ href: string; host: string } | null>(null);
   const mailtoTimer = useRef<number | undefined>(undefined);
+  const leaveDialogRef = useRef<HTMLDialogElement>(null);
+  const leaveAnchorRef = useRef<HTMLAnchorElement | null>(null);
 
   // A pending mailto must not fire after the modal closes or the app unmounts.
   useEffect(() => () => window.clearTimeout(mailtoTimer.current), []);
@@ -915,6 +918,67 @@ export default function App() {
       dialog.close();
     }
   }, [messageOpen]);
+
+  // External links ask first. The listener runs on the document so every
+  // external anchor (header, cards, footer, injected content) is covered.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        leaveDialogRef.current?.open
+      ) {
+        return;
+      }
+      const anchor =
+        event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!anchor || anchor.dataset.leaveConfirmed === "true") return;
+      let url: URL;
+      try {
+        url = new URL(anchor.href);
+      } catch {
+        return;
+      }
+      if (
+        (url.protocol !== "http:" && url.protocol !== "https:") ||
+        url.origin === window.location.origin
+      ) {
+        return;
+      }
+      event.preventDefault();
+      leaveAnchorRef.current = anchor;
+      setLeaveTarget({ href: url.href, host: url.hostname.replace(/^www\./, "") });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  useEffect(() => {
+    const dialog = leaveDialogRef.current;
+    if (!dialog) return;
+    if (leaveTarget && !dialog.open) dialog.showModal();
+    else if (!leaveTarget && dialog.open) dialog.close();
+  }, [leaveTarget]);
+
+  const confirmLeave = () => {
+    const anchor = leaveAnchorRef.current;
+    const target = leaveTarget;
+    leaveDialogRef.current?.close();
+    if (!target) return;
+    if (anchor?.isConnected) {
+      // Replay the original click so href, target and rel stay intact; the
+      // flag lets this one through the listener above.
+      anchor.dataset.leaveConfirmed = "true";
+      anchor.click();
+      delete anchor.dataset.leaveConfirmed;
+    } else {
+      window.open(target.href, "_blank", "noopener,noreferrer");
+    }
+  };
 
   const copyText = async (text: string, label: string) => {
     let msg: string;
@@ -1599,6 +1663,48 @@ export default function App() {
             className={`${styles.btn} ${styles.btnFilled}`}
           >
             Compose email
+          </button>
+        </div>
+      </dialog>
+
+      <dialog
+        ref={leaveDialogRef}
+        className={styles.modalDialog}
+        aria-labelledby="leave-title"
+        aria-describedby="leave-text"
+        onClose={() => {
+          setLeaveTarget(null);
+          leaveAnchorRef.current?.focus({ preventScroll: true });
+          leaveAnchorRef.current = null;
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className={styles.modalBar}>
+          <h2 id="leave-title" className={styles.modalTitle}>
+            Leave this site?
+          </h2>
+        </div>
+        <div className={styles.modalScroll}>
+          <p id="leave-text" className={styles.modalIntro}>
+            {leaveTarget ? `You're about to open ${leaveTarget.host}. Continue?` : ""}
+          </p>
+        </div>
+        <div className={`${styles.modalFooter} ${styles.confirmFooter}`}>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => leaveDialogRef.current?.close()}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnFilled}`}
+            onClick={confirmLeave}
+          >
+            Proceed
           </button>
         </div>
       </dialog>

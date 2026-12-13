@@ -336,6 +336,45 @@ test("phone bottom sheet fills the width and errors render inline", async ({ pag
   await expect(dialog.locator("#message-status")).toHaveCount(0);
 });
 
+test("external links ask before leaving", async ({ page }) => {
+  await page.goto("/");
+  const dialog = page.getByRole("dialog", { name: "Leave this site?" });
+  const bisu = page.locator('footer a[href="https://bisu.com.np/"]').first();
+
+  await bisu.click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("bisu.com.np");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+
+  await bisu.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  // Proceed replays the original link (target=_blank preserved).
+  await page.evaluate(() => {
+    const a = document.createElement("a");
+    a.id = "external-test";
+    a.href = "https://example.com/";
+    a.target = "_blank";
+    a.textContent = "External test";
+    document.body.append(a);
+  });
+  await page
+    .context()
+    .route("https://example.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<title>ok</title>" }),
+    );
+  await page.locator("#external-test").click();
+  await expect(dialog).toBeVisible();
+  const popupPromise = page.waitForEvent("popup");
+  await dialog.getByRole("button", { name: "Proceed" }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL(/example\.com/);
+  await popup.close();
+});
+
 test("every in-page anchor has a matching target id", async ({ page }) => {
   await page.goto("/");
   const hashes = await page

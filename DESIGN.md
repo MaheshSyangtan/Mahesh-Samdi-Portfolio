@@ -87,6 +87,7 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 - Skill/contact grids: wrapping flex (short last row stretches to full width — grid `auto-fit` cannot do this). Columns: skills 1/2/3/4, contact 1/2/3. Equal heights per row via stretch + `height: 100%` glass.
 - Timeline/certifications: grid 1 → 2 columns at tablet (certifications have two entries, so two-across fills the row at every larger width). Equal heights per row.
 - Footer: 1 / 2 / 4-track grid (brand block spans 2 tracks from tablet up), bottom row wraps, back-to-top pill. The footer Navigate list carries every section (including Tech Stack and Certifications, which the header and tab bar omit), so all sections are link-reachable at every breakpoint.
+- External links: a native confirm dialog ("Leave this site?") shows the destination host and asks before opening. In-page anchors and `mailto:` links bypass it; modifier-click (new tab/window) is left to the browser.
 - Contact form (modal): one column on mobile/tablet; Name|Email and Topic|Subject pair on laptop+, intro/hints/message span. Submit is full-width only in the phone bottom sheet.
 - Modal: bottom sheet below 640px (100% width, 24px top radius, safe-area bottom pad, `100dvh` cap), 560px tablet, 640px laptop+. Body scrolls internally; footer stays pinned.
 - Loader: inline overlay in `index.html` (name + indeterminate bar, `aria-hidden`) shown until hydration, then faded and removed by `main.tsx`; a CSS animation hides it after 2.2s if JS never runs.
