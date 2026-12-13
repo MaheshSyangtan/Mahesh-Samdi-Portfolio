@@ -247,8 +247,16 @@ function setupQuote(): void {
     const quote = heroQuotes[index];
     if (!quote) return;
     visibleQuote.textContent = `“${quote.text.slice(0, Math.max(0, chars - 1))}”`;
-    if (attribution) attribution.textContent = `— ${quote.attribution}`;
-    if (hiddenQuote) hiddenQuote.textContent = `“${quote.text}”`;
+    const attributionText = `— ${quote.attribution}`;
+    if (attribution && attribution.textContent !== attributionText) {
+      attribution.textContent = attributionText;
+    }
+    // The hidden copy is exposed to assistive tech; update it once per quote,
+    // not on every 45ms typing tick.
+    const fullQuote = `“${quote.text}”`;
+    if (hiddenQuote && hiddenQuote.textContent !== fullQuote) {
+      hiddenQuote.textContent = fullQuote;
+    }
   };
 
   const stop = () => {
@@ -325,7 +333,7 @@ function setupContact(): void {
   const clearErrors = () => {
     for (const error of dialog.querySelectorAll('[id$="-error"]')) error.remove();
     for (const field of [nameInput, emailInput, subjectInput, messageInput]) {
-      field.removeAttribute("aria-invalid");
+      field.setAttribute("aria-invalid", "false");
       const fieldName = field.getAttribute("name");
       if (fieldName === "subject") field.setAttribute("aria-describedby", "subject-hint");
       else if (fieldName === "message") field.setAttribute("aria-describedby", "message-hint");

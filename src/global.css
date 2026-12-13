@@ -183,6 +183,15 @@ button {
   cursor: pointer;
 }
 
+/* Removes the double-tap zoom delay on controls; pinch zoom still works. */
+a,
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
 button:disabled,
 a[aria-disabled="true"] {
   cursor: not-allowed;

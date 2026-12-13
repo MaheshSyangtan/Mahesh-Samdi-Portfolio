@@ -63,7 +63,7 @@ This checks that the checkout is a clean `main`, runs typecheck, lint and the bu
 ## ⚡ Performance
 
 - Static by construction: full HTML prerendered at build time, then enhanced by a 5.4 KB gzip vanilla script (no React in the browser). No server runtime, no data fetching, no third-party requests.
-- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,422 / 6,405 / 8,885 B; HTML includes the JSON-LD structured-data graph).
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,444 / 6,561 / 8,962 B; HTML includes the JSON-LD structured-data graph).
 - No UI library: controls are native elements (`button`, `dialog`, `input`, `select`, anchors) styled in `src/App.module.css`, so there is no per-frame lens repaint machinery behind the glass (the previous library ran canvas/SVG lens loops; removed 2026-12-10).
 - Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 100, LCP 0.8s, TBT 20ms, CLS 0. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 

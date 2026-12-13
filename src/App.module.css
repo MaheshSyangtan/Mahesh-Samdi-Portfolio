@@ -412,6 +412,9 @@
   font-weight: 600;
   line-height: 1.35;
   margin: 0;
+  /* Two lines at every width above the phone step, so typing and rotation
+     never resize the card. */
+  min-height: calc(1.35em * 2);
   text-align: center;
 }
 
@@ -507,6 +510,7 @@
   padding: calc(var(--card-pad) + var(--space-2));
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.3));
   color: var(--ink);
 }
 
@@ -611,6 +615,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.3));
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 2rem;
@@ -745,7 +750,7 @@
 .bioParagraph {
   font-size: var(--text-body);
   margin: 0 auto 1.25rem;
-  text-align: center;
+  text-align: start;
 }
 
 /* Every section is one centered card. Inner cards are flat
@@ -769,7 +774,8 @@
   background-color: var(--glass);
   box-shadow:
     inset 0 1px 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.07)),
-    0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
+    0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.4)),
+    0 12px 32px light-dark(rgb(25 25 35 / 0.08), rgb(0 0 0 / 0.35));
 }
 
 /* Touch devices: the fixed toolbar and tab bar stay on screen while
@@ -800,6 +806,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--surface) 55%, transparent);
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.3));
 }
 
 .flatCard {
@@ -1217,6 +1224,7 @@
 .modalDialog {
   border: 0;
   padding: 0;
+  overscroll-behavior: contain;
   width: min(35rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   border-radius: var(--radius-panel);
@@ -1490,5 +1498,22 @@
      typing never pushes the card taller mid-rotation. */
   .heroQuote p {
     min-height: calc(1.35em * 3);
+  }
+}
+
+/* Borderless cards lose their edge when the platform drops author colours.
+   Restore a boundary only for users who ask for more contrast. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .heroGlass,
+  .quoteCard,
+  .aboutCard,
+  .footerCard,
+  .projectCard,
+  .skillGroup,
+  .flatCard,
+  .footerBottom,
+  .hobbyItem,
+  .skillList li {
+    outline: 1px solid var(--ink);
   }
 }

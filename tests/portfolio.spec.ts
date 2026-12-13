@@ -202,6 +202,17 @@ test("card glass styles load from the linked stylesheet", async ({ page }) => {
   expect(background).not.toBe("rgba(0, 0, 0, 0)");
 });
 
+test("forced colors restore card boundaries", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "forced-colors emulation is Chromium-only here");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const outline = await page
+    .locator('[class*="aboutCard"]')
+    .first()
+    .evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).toBe("solid");
+});
+
 test("message modal composes an email through the form", async ({ page }) => {
   await page.goto("/");
   // WebKit unloads the page for the deferred mailto jump; abort it so the
@@ -245,6 +256,7 @@ test("no loading overlay blocks the prerendered content", async ({ page }) => {
 test("SEO head data and crawler files point at the production domain", async ({ page }) => {
   const html = await (await page.request.get("/")).text();
   expect(html).toContain('<link rel="canonical" href="https://maheshsyangtan.com.np/" />');
+  expect(html).toContain('<meta name="text-scale" content="scale" />');
   expect(html).not.toContain("pages.dev");
   const ldJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   expect(ldJson).toBeTruthy();
@@ -277,7 +289,9 @@ test("hero font is preloaded from the built HTML", async ({ page }) => {
 test("custom 404 page links back home", async ({ page }) => {
   const response = await page.request.get("/404.html");
   expect(response.status()).toBe(200);
-  expect(await response.text()).toContain("Page not found");
+  const body = await response.text();
+  expect(body).toContain("Page not found");
+  expect(body).toContain('<meta name="text-scale" content="scale" />');
   await page.goto("/404.html");
   await page.getByRole("link", { name: /home/i }).click();
   await expect(page.getByRole("heading", { name: "Mahesh Syangtan" })).toBeVisible();
@@ -311,6 +325,7 @@ test("mobile tab bar navigates to sections", async ({ page }) => {
   await page.goto("/");
   const tabBar = page.getByRole("navigation", { name: "Sections" });
   const contactTab = tabBar.getByRole("link", { name: "Contact" });
+  expect(await contactTab.evaluate((el) => getComputedStyle(el).touchAction)).toBe("manipulation");
   await contactTab.click();
   await expect(page.locator("#contact-heading")).toBeInViewport();
   await expect(contactTab).toHaveAttribute("aria-current", "page");
@@ -345,8 +360,10 @@ test("phone bottom sheet fills the width and errors render inline", async ({ pag
   // max-width left a 38px strip.
   expect(box?.width ?? 0).toBeGreaterThan(360 - 20);
 
-  await dialog.getByRole("button", { name: "Compose email" }).click();
   const name = dialog.getByLabel("Name", { exact: true });
+  await expect(name).toHaveAttribute("id", "contact-name");
+  await expect(name).toHaveAttribute("aria-invalid", "false");
+  await dialog.getByRole("button", { name: "Compose email" }).click();
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toHaveAttribute("aria-describedby", "name-error");
   await expect(dialog.locator("#name-error")).toHaveText("Name is required.");

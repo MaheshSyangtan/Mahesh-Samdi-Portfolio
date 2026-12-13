@@ -96,7 +96,7 @@ At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)
 
 ## States and accessibility floor
 
-Every interactive element needs hover, `:focus-visible`, and `:active` feedback where relevant; buttons, links and cards carry theirs in `App.module.css`. Disabled state exists only on the modal Compose button (after submit). Touch targets ≥44px on coarse pointers; inputs ≥16px text (no iOS focus zoom); semantic landmarks + labelled navs; skip link first; `prefers-reduced-motion` kills smooth scroll and transitions (`global.css`); mesh blobs are static shapes. Tested contrast: text on solid surfaces and on dark glass at 75% alpha.
+Every interactive element needs hover, `:focus-visible`, and `:active` feedback where relevant; buttons, links and cards carry theirs in `App.module.css`. Disabled state exists only on the modal Compose button (after submit). Touch targets ≥44px on coarse pointers; inputs ≥16px text (no iOS focus zoom); semantic landmarks + labelled navs; skip link first; `prefers-reduced-motion` kills smooth scroll and transitions (`global.css`); mesh blobs are static shapes. Long prose is start-aligned; centered text is reserved for short notes and quotes. OS text scaling is opted in with `text-scale`, and `prefers-contrast: more` / forced-colors users get card outlines. Tested contrast: text on solid surfaces and on dark glass at 75% alpha.
 
 ## Performance
 

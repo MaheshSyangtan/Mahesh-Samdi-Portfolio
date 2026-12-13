@@ -963,7 +963,7 @@ export default function App() {
             <p className={styles.modalIntro}>
               {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
             </p>
-            <label className={styles.formField}>
+            <label className={styles.formField} htmlFor="contact-name">
               <span>
                 Name
                 <span className={styles.requiredMark} aria-hidden="true">
@@ -971,14 +971,16 @@ export default function App() {
                 </span>
               </span>
               <input
+                id="contact-name"
                 className={styles.fieldControl}
                 name="name"
                 aria-label="Name"
+                aria-invalid={false}
                 autoComplete="name"
                 required
               />
             </label>
-            <label className={styles.formField}>
+            <label className={styles.formField} htmlFor="contact-email">
               <span>
                 Email
                 <span className={styles.requiredMark} aria-hidden="true">
@@ -986,19 +988,22 @@ export default function App() {
                 </span>
               </span>
               <input
+                id="contact-email"
                 className={styles.fieldControl}
                 name="email"
                 type="email"
                 inputMode="email"
                 spellCheck={false}
                 aria-label="Email"
+                aria-invalid={false}
                 autoComplete="email"
                 required
               />
             </label>
-            <label className={styles.formField}>
+            <label className={styles.formField} htmlFor="contact-topic">
               <span>Topic</span>
               <select
+                id="contact-topic"
                 className={`${styles.fieldControl} ${styles.selectControl}`}
                 name="topic"
                 aria-label="Topic"
@@ -1011,7 +1016,7 @@ export default function App() {
                 ))}
               </select>
             </label>
-            <label className={styles.formField}>
+            <label className={styles.formField} htmlFor="contact-subject">
               <span>
                 Subject
                 <span className={styles.requiredMark} aria-hidden="true">
@@ -1019,9 +1024,11 @@ export default function App() {
                 </span>
               </span>
               <input
+                id="contact-subject"
                 className={styles.fieldControl}
                 name="subject"
                 aria-label="Subject"
+                aria-invalid={false}
                 maxLength={MAX_SUBJECT_LENGTH}
                 aria-describedby="subject-hint"
                 required
@@ -1030,7 +1037,7 @@ export default function App() {
             <p id="subject-hint" className={`${styles.fieldHint} ${styles.subjectHint}`}>
               {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
             </p>
-            <label className={styles.formField}>
+            <label className={styles.formField} htmlFor="contact-message">
               <span>
                 Message
                 <span className={styles.requiredMark} aria-hidden="true">
@@ -1038,11 +1045,13 @@ export default function App() {
                 </span>
               </span>
               <textarea
+                id="contact-message"
                 name="message"
                 className={styles.textarea}
                 rows={6}
                 maxLength={MAX_MESSAGE_LENGTH}
                 aria-label="Message"
+                aria-invalid={false}
                 aria-describedby="message-hint"
                 required
               />
