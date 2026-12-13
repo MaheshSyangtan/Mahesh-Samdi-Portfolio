@@ -77,7 +77,7 @@ Glass: `--glass` grey `rgb(236 236 240)` at 56% / dark `rgb(38 38 46)` at 75% al
 | Inputs (`--input-h`, 16px text)  | 48     | 44     | 40      |
 | Header (measured, incl. top pad) | 44     | 44     | 60      |
 
-At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, the brand link, the theme toggle, hero CTAs, the modal close, and the back-to-top button keep 44px hit areas at every width (invisible `::after` ring where the visual pill is 32px, or ~18px brand text). Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
+At laptop width the 40px heights apply to fine pointers only; `(pointer: coarse)` restores the 44px token floor. Toolbar items, the brand link, the theme toggle, hero CTAs and the modal close keep 44px hit areas at every width (invisible `::after` ring where the visual pill is 32px, or ~18px brand text). The back-to-top button is a 44px filled accent circle at the bottom right of the footer. Icons: 20px inline (headings, links), 24px in navigation and icon chips (tab bar, back-to-top, contact discs). Contact icons are 48px filled discs; the hero portrait is a circular image.
 
 ## Components and behavior
 

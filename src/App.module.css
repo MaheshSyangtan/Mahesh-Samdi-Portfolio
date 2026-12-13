@@ -1135,35 +1135,32 @@
 }
 
 .backTop {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: var(--space-8);
-  height: var(--space-8);
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--accent-strong);
-  font-size: 1.5rem;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 1.25rem;
+  box-shadow:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4)),
+    0 8px 20px light-dark(rgb(0 102 204 / 0.28), rgb(0 0 0 / 0.45));
   transition:
-    color 0.2s ease,
+    background-color 0.2s ease,
     transform 0.2s ease;
 }
 
-.backTop::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-}
-
 .backTop:hover {
-  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-fill) 92%, white);
+  color: var(--on-accent);
+  transform: translateY(-2px);
 }
 
 .backTop:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
 .tabBarWrap {
