@@ -610,6 +610,27 @@
   color: var(--accent-strong);
 }
 
+/* Portrait/narrow footer: the eight Navigate links in one column made the
+   footer about as tall as the rest of the page. Two columns keep 44px targets. */
+@media (width < 64rem) {
+  .footerGrid nav .footerList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+}
+
+@media (width < 40rem) {
+  /* Email keeps the full row; GitHub and LinkedIn share the next one. */
+  .footerGrid > div:last-child .footerList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+
+  .footerGrid > div:last-child .footerList li:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .footerBottom {
   margin-top: var(--space-5);
   padding: var(--space-3) var(--space-4);
@@ -625,6 +646,21 @@
 
 .footerBottom p {
   margin: 0;
+}
+
+@media (width < 40rem) {
+  /* Keep the back-to-top control beside the text rows instead of on its own. */
+  .footerBottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+
+  .footerBottom .backTop {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 .projectList {
@@ -1470,9 +1506,10 @@
   }
 
   /* The footer sits outside <main>, so it needs the same clearance from the
-     fixed TabBar or its last row hides under the bar at max scroll. */
+     fixed TabBar or its last row hides under the bar at max scroll. The bar
+     is ~68px tall including its offset; 80px leaves a small gap. */
   .footer {
-    padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--space-24) - var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
 
   .navGroup {
