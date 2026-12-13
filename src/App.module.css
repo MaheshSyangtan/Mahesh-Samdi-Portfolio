@@ -492,7 +492,6 @@
 
 .section {
   padding-block: calc(var(--section-pad) / 2);
-  border-top: 1px solid var(--line);
 }
 
 .sectionTitle {
@@ -608,9 +607,10 @@
 }
 
 .footerBottom {
-  border-top: 1px solid var(--line);
   margin-top: var(--space-5);
-  padding-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 2rem;
@@ -749,7 +749,7 @@
 }
 
 /* Every section is one centered card. Inner cards are flat
-   (no nested glass) with hairline boxes so they still read as cards. */
+   (no nested glass) and borderless; their tint keeps them reading as cards. */
 .aboutCard {
   padding: clamp(1rem, 2vw, 1.5rem);
   border-radius: var(--radius-panel);
@@ -759,9 +759,9 @@
 /* Large in-page cards: translucent tint over the aurora, no backdrop
    blur. Their backdrop is only the soft gradients, so blur would be
    invisible while forcing a re-blur of viewport-tall surfaces every
-   scroll frame (the lag this replaced). Hairline edge + top light
-   stand in for the old painted rim. Fixed chrome (toolbar, tab bar)
-   keeps real backdrop blur, where sharp content scrolls behind it. */
+   scroll frame (the lag this replaced). A top light stands in for the
+   old painted rim. Fixed chrome (toolbar, tab bar) keeps real backdrop
+   blur, where sharp content scrolls behind it. */
 .heroGlass,
 .quoteCard,
 .aboutCard,
@@ -793,7 +793,6 @@
   justify-content: center;
   padding-top: var(--space-4);
   margin-top: var(--space-6);
-  border-top: 1px solid var(--line);
 }
 
 .skillGroup,
@@ -822,6 +821,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
 .hobbyIcon {
@@ -887,12 +889,9 @@
 }
 
 .skillList li {
-  padding-block: 0.3rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.skillList li:last-child {
-  border-bottom: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .timeline {
