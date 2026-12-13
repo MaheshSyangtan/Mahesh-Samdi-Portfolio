@@ -48,6 +48,9 @@
   --text-body: 1rem;
   --text-small: 0.875rem;
   --text-caption: 0.75rem;
+  /* 58ch renders 70-72 characters for this system stack (70ch rendered
+     79-93), keeping body text inside the 45-75 character range. */
+  --measure: 58ch;
 
   /* Apple system type: SF Pro on Apple devices via -apple-system,
      Segoe UI on Windows. No webfont is bundled (SF is Apple-licensed). */
@@ -98,7 +101,15 @@ html {
   scroll-padding-top: calc(var(--header-height) + 1rem);
   overflow-x: hidden;
   overflow-x: clip;
+  scrollbar-gutter: stable;
   scrollbar-color: light-dark(#86868b, #73737a) var(--bg);
+}
+
+/* The contact dialog is modal, but the page behind it still scrolls on a
+   wheel over the backdrop. Lock the root while it is open; the stable
+   gutter above keeps the removal of the scrollbar from shifting content. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
@@ -154,7 +165,7 @@ h4 {
 }
 
 p {
-  max-width: 70ch;
+  max-width: var(--measure);
   text-wrap: pretty;
 }
 

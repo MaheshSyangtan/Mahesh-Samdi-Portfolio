@@ -41,7 +41,7 @@ Card variants derive from `--card-pad` (`+ --space-2` projects; flat inner cards
 
 ## Typography
 
-Font: `--font-sans` system stack. Headings: weight 700, line-height 1.2, `letter-spacing: -0.02em`, `text-wrap: balance` (display/hero tighter: 1.05 / -0.028em). Body: `--text-body` 16px, line-height 1.5, `text-wrap: pretty`, measure capped at 70ch.
+Font: `--font-sans` system stack. Headings: weight 700, line-height 1.2, `letter-spacing: -0.02em`, `text-wrap: balance` (display/hero tighter: 1.05 / -0.028em). Body: `--text-body` 16px, line-height 1.5, `text-wrap: pretty`, measure capped at `--measure` 58ch (70-72 rendered characters; 70ch rendered 79-93).
 
 | Token            | Mobile | Tablet | Laptop | Desktop | Used by                                           |
 | ---------------- | ------ | ------ | ------ | ------- | ------------------------------------------------- |

@@ -881,7 +881,6 @@ function HeroQuoteCard() {
       </footer>
       <blockquote className="visually-hidden" aria-live="off">
         <p>{`“${heroQuotes[quoteIndex]!.text}”`}</p>
-        <footer>{`— ${heroQuotes[quoteIndex]!.attribution}`}</footer>
       </blockquote>
     </div>
   );
@@ -930,13 +929,22 @@ export default function App() {
     requestAnimationFrame(() => setCopyStatus(msg));
   };
 
-  const editDraft = (setter: (value: string) => void, field: string) => (value: string) => {
+  const editDraft = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     setSubmitted(false);
-    if (invalidField === field) setInvalidField("");
+    setInvalidField("");
     setMessageStatus("");
     window.clearTimeout(mailtoTimer.current);
   };
+
+  // The error sits directly under its field; the footer keeps the success
+  // status. One element renders in one place, so nothing is announced twice.
+  const fieldError = (field: string) =>
+    invalidField === field ? (
+      <span id={`${field}-error`} className={styles.fieldError} role="alert">
+        {messageStatus}
+      </span>
+    ) : null;
 
   const submitMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1468,12 +1476,13 @@ export default function App() {
                 name="name"
                 aria-label="Name"
                 aria-invalid={invalidField === "name" || undefined}
-                aria-describedby={invalidField === "name" ? "message-status" : undefined}
+                aria-describedby={invalidField === "name" ? "name-error" : undefined}
                 autoComplete="name"
                 value={draftName}
-                onChange={(event) => editDraft(setDraftName, "name")(event.target.value)}
+                onChange={(event) => editDraft(setDraftName)(event.target.value)}
                 required
               />
+              {fieldError("name")}
             </label>
             <label className={styles.formField}>
               <span>
@@ -1490,12 +1499,13 @@ export default function App() {
                 spellCheck={false}
                 aria-label="Email"
                 aria-invalid={invalidField === "email" || undefined}
-                aria-describedby={invalidField === "email" ? "message-status" : undefined}
+                aria-describedby={invalidField === "email" ? "email-error" : undefined}
                 autoComplete="email"
                 value={draftEmail}
-                onChange={(event) => editDraft(setDraftEmail, "email")(event.target.value)}
+                onChange={(event) => editDraft(setDraftEmail)(event.target.value)}
                 required
               />
+              {fieldError("email")}
             </label>
             <label className={styles.formField}>
               <span>Topic</span>
@@ -1532,14 +1542,15 @@ export default function App() {
                 aria-invalid={invalidField === "subject" || undefined}
                 maxLength={MAX_SUBJECT_LENGTH}
                 aria-describedby={
-                  invalidField === "subject" ? "subject-hint message-status" : "subject-hint"
+                  invalidField === "subject" ? "subject-hint subject-error" : "subject-hint"
                 }
                 value={draftSubject}
-                onChange={(event) => editDraft(setDraftSubject, "subject")(event.target.value)}
+                onChange={(event) => editDraft(setDraftSubject)(event.target.value)}
                 required
               />
+              {fieldError("subject")}
             </label>
-            <p id="subject-hint" className={styles.fieldHint}>
+            <p id="subject-hint" className={`${styles.fieldHint} ${styles.subjectHint}`}>
               {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
             </p>
             <label className={styles.formField}>
@@ -1554,14 +1565,16 @@ export default function App() {
                 className={styles.textarea}
                 rows={6}
                 maxLength={MAX_MESSAGE_LENGTH}
+                aria-label="Message"
                 aria-invalid={invalidField === "message" || undefined}
                 aria-describedby={
-                  invalidField === "message" ? "message-hint message-status" : "message-hint"
+                  invalidField === "message" ? "message-hint message-error" : "message-hint"
                 }
                 value={draftMessage}
-                onChange={(event) => editDraft(setDraftMessage, "message")(event.target.value)}
+                onChange={(event) => editDraft(setDraftMessage)(event.target.value)}
                 required
               />
+              {fieldError("message")}
             </label>
             <p id="message-hint" className={styles.fieldHint}>
               {`Keep it under ${MAX_MESSAGE_LENGTH} characters so nothing gets cut off.`}
@@ -1569,14 +1582,16 @@ export default function App() {
           </form>
         </div>
         <div className={styles.modalFooter}>
-          <p
-            id="message-status"
-            tabIndex={-1}
-            role="status"
-            className={messageStatus ? styles.formStatus : "visually-hidden"}
-          >
-            {messageStatus}
-          </p>
+          {invalidField ? null : (
+            <p
+              id="message-status"
+              tabIndex={-1}
+              role="status"
+              className={messageStatus ? styles.formStatus : "visually-hidden"}
+            >
+              {messageStatus}
+            </p>
+          )}
           <button
             type="submit"
             form="contact-form"

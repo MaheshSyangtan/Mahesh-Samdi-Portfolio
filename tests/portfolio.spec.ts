@@ -314,6 +314,28 @@ test("footer has navigation, connect links, and copyright", async ({ page }) => 
   await expect(footer.getByRole("link", { name: "Back to top" })).toHaveAttribute("href", "#top");
 });
 
+test("phone bottom sheet fills the width and errors render inline", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Send a message" }).click();
+  const dialog = page.getByRole("dialog", { name: "Send a message" });
+  await expect(dialog).toBeVisible();
+  // Wait out the 0.3s open animation (scale 0.98) before measuring.
+  await page.waitForTimeout(350);
+  const box = await dialog.boundingBox();
+  expect(box?.x ?? -1).toBeLessThan(1);
+  // Allow a classic scrollbar gutter (Chromium reserves ~15px); the old UA
+  // max-width left a 38px strip.
+  expect(box?.width ?? 0).toBeGreaterThan(360 - 20);
+
+  await dialog.getByRole("button", { name: "Compose email" }).click();
+  const name = dialog.getByLabel("Name", { exact: true });
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toHaveAttribute("aria-describedby", "name-error");
+  await expect(dialog.locator("#name-error")).toHaveText("Name is required.");
+  await expect(dialog.locator("#message-status")).toHaveCount(0);
+});
+
 test("every in-page anchor has a matching target id", async ({ page }) => {
   await page.goto("/");
   const hashes = await page
