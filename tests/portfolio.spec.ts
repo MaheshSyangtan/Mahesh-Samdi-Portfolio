@@ -272,6 +272,9 @@ test("SEO head data and crawler files point at the production domain", async ({ 
   const person = graph.find((node) => node["@type"] === "Person") as
     | {
         name?: string;
+        givenName?: string;
+        familyName?: string;
+        jobTitle?: string;
         url?: string;
         sameAs?: string[];
         knowsLanguage?: string;
@@ -279,6 +282,12 @@ test("SEO head data and crawler files point at the production domain", async ({ 
       }
     | undefined;
   expect(person).toMatchObject({ name: "Mahesh Syangtan", url: "https://maheshsyangtan.com.np/" });
+  expect(person).toMatchObject({
+    givenName: "Mahesh",
+    familyName: "Syangtan",
+    jobTitle: "Cybersecurity Student",
+  });
+  expect(html).toContain("Cybersecurity Student in Kathmandu, Nepal");
   expect(person?.sameAs).toContain("https://github.com/MaheshSyangtan");
   expect(person?.knowsLanguage).toBe("en");
   expect(person?.affiliation?.url).toContain("licnepal.edu.np");
@@ -288,6 +297,9 @@ test("SEO head data and crawler files point at the production domain", async ({ 
   const robots = await (await page.request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap: https://maheshsyangtan.com.np/sitemap.xml");
   expect(robots).toContain("GPTBot");
+  expect(robots).toContain("Claude-SearchBot");
+  expect(robots).toContain("Claude-User");
+  expect(robots).toContain("Applebot");
   const llms = await (await page.request.get("/llms.txt")).text();
   expect(llms).toContain("# Mahesh Syangtan");
   expect(llms).toContain("https://github.com/MaheshSyangtan");

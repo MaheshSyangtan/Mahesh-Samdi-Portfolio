@@ -89,9 +89,9 @@ export const site = {
   // kept small so the spotlight stays on Mahesh.
   credit: "Bisu Ghalan",
   creditHref: "https://bisu.com.np/",
-  title: "Mahesh Syangtan | Cybersecurity Student",
+  title: "Mahesh Syangtan | Cybersecurity Student in Kathmandu, Nepal",
   description:
-    "Mahesh Syangtan is a cybersecurity student learning penetration testing, application security, cloud security, and GRC through study, labs, and practice projects.",
+    "Mahesh Syangtan is a Kathmandu-based cybersecurity student learning penetration testing, app security, cloud security, and GRC through labs and practice projects.",
   // Production URL (Cloudflare Pages custom domain).
   siteUrl: "https://maheshsyangtan.com.np",
   ogImage: "/og.jpg",
@@ -126,7 +126,7 @@ export const heroQuotes: { text: string; attribution: string }[] = [
 ];
 
 export const bio: string[] = [
-  "I'm a cybersecurity student learning through my BCS.CSNT degree, hands-on labs, and practice projects. I'm building foundations across offensive and defensive security, cloud security, and GRC, one lab and project at a time.",
+  "I'm Mahesh Syangtan, a cybersecurity student based in Kathmandu, Nepal, learning through my BCS.CSNT degree, hands-on labs, and practice projects. I'm building foundations across offensive and defensive security, cloud security, and GRC, one lab and project at a time.",
   "I learn by practicing: setting up labs, trying security tools, and building small projects to understand how attacks and defenses actually work. I'm looking for chances to keep learning and gain real-world experience through internships and collaboration.",
   "Outside the labs, I'm a trained barista who loves making and enjoying coffee, and I spend time on arts and sketches.",
 ];

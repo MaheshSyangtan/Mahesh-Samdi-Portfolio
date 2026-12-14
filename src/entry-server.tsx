@@ -51,6 +51,10 @@ export const structuredData = {
       "@type": "Person",
       "@id": personId,
       name: site.name,
+      givenName: firstName,
+      familyName: familyParts.join(" "),
+      // Mirrors site.title/site.description ("Cybersecurity Student").
+      jobTitle: "Cybersecurity Student",
       description: site.description,
       url: `${siteUrl}/`,
       image: site.portrait.startsWith("http") ? site.portrait : `${siteUrl}${site.portrait}`,
