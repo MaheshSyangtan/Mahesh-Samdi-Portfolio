@@ -5,14 +5,18 @@ import { readFile } from "node:fs/promises";
 test("CSP hash matches every inline script", async () => {
   const headers = await readFile("public/_headers", "utf8");
   const hashes = [...headers.matchAll(/'sha256-([^']+)'/g)].map((match) => match[1]!);
-  expect(hashes).toHaveLength(1);
+  // Theme bootstrap (both pages) + analytics stub (index.html only).
+  expect(hashes).toHaveLength(2);
 
-  for (const file of ["index.html", "public/404.html"]) {
+  const inlineScripts: Record<string, number> = { "index.html": 2, "public/404.html": 1 };
+  for (const [file, count] of Object.entries(inlineScripts)) {
     const html = await readFile(file, "utf8");
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]!);
-    expect(scripts, file).toHaveLength(1);
-    const hash = createHash("sha256").update(scripts[0]!).digest("base64");
-    expect(hash, file).toBe(hashes[0]);
+    expect(scripts, file).toHaveLength(count);
+    for (const script of scripts) {
+      const hash = createHash("sha256").update(script).digest("base64");
+      expect(hashes, file).toContain(hash);
+    }
   }
 });
 

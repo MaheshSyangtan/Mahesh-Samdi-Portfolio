@@ -257,6 +257,7 @@ test("SEO head data and crawler files point at the production domain", async ({ 
   const html = await (await page.request.get("/")).text();
   expect(html).toContain('<link rel="canonical" href="https://maheshsyangtan.com.np/" />');
   expect(html).toContain('<meta name="text-scale" content="scale" />');
+  expect(html).toContain("https://www.googletagmanager.com/gtm.js?id=GTM-P53RQSN2");
   expect(html).toContain('<meta property="og:type" content="profile" />');
   expect(html).toContain('<meta property="profile:first_name" content="Mahesh" />');
   expect(html).toContain('<meta property="profile:last_name" content="Syangtan" />');

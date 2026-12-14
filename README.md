@@ -62,8 +62,8 @@ This checks that the checkout is a clean `main`, runs typecheck, lint and the bu
 
 ## ⚡ Performance
 
-- Static by construction: full HTML prerendered at build time, then enhanced by a 5.4 KB gzip vanilla script (no React in the browser). No server runtime, no data fetching, no third-party requests.
-- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,443 / 6,658 / 8,962 B; HTML includes the JSON-LD structured-data graph).
+- Static by construction: full HTML prerendered at build time, then enhanced by a 5.4 KB gzip vanilla script (no React in the browser). No server runtime, no data fetching. Analytics is the one third-party request: Google Tag Manager (`gtm.js`, container `GTM-P53RQSN2`) loaded async from `index.html`, with matching CSP allowances in `public/_headers`.
+- Budgets in `scripts/check-perf-budget.mjs` fail the build: JS ≤12,000 B, CSS ≤7,500 B, HTML ≤9,400 B gzip (measured 5,435 / 6,635 / 9,213 B; HTML includes the JSON-LD structured-data graph and the analytics stub).
 - No UI library: controls are native elements (`button`, `dialog`, `input`, `select`, anchors) styled in `src/App.module.css`, so there is no per-frame lens repaint machinery behind the glass (the previous library ran canvas/SVG lens loops; removed 2026-12-10).
 - Latest quiet-machine Lighthouse run (local preview, mobile throttling): Performance 100, LCP 0.8s, TBT 20ms, CLS 0. Scores drop under machine load; re-run `bun run lighthouse` before quoting them.
 
