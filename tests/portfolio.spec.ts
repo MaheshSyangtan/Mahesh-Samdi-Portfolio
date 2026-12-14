@@ -257,15 +257,30 @@ test("SEO head data and crawler files point at the production domain", async ({ 
   const html = await (await page.request.get("/")).text();
   expect(html).toContain('<link rel="canonical" href="https://maheshsyangtan.com.np/" />');
   expect(html).toContain('<meta name="text-scale" content="scale" />');
+  expect(html).toContain('<meta property="og:type" content="profile" />');
+  expect(html).toContain('<meta property="profile:first_name" content="Mahesh" />');
+  expect(html).toContain('<meta property="profile:last_name" content="Syangtan" />');
+  expect(html).toContain('<meta property="og:locale" content="en_NP" />');
+  expect(html).toContain('<meta property="og:image:width" content="1200" />');
+  expect(html).toContain('<meta property="og:image:height" content="630" />');
+  expect(html).toContain('<meta property="og:image:type" content="image/jpeg" />');
   expect(html).not.toContain("pages.dev");
   const ldJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   expect(ldJson).toBeTruthy();
   const graph = JSON.parse(ldJson ?? "{}")["@graph"] as { "@type": string }[];
   const person = graph.find((node) => node["@type"] === "Person") as
-    | { name?: string; url?: string; sameAs?: string[] }
+    | {
+        name?: string;
+        url?: string;
+        sameAs?: string[];
+        knowsLanguage?: string;
+        affiliation?: { name?: string; url?: string };
+      }
     | undefined;
   expect(person).toMatchObject({ name: "Mahesh Syangtan", url: "https://maheshsyangtan.com.np/" });
   expect(person?.sameAs).toContain("https://github.com/MaheshSyangtan");
+  expect(person?.knowsLanguage).toBe("en");
+  expect(person?.affiliation?.url).toContain("licnepal.edu.np");
 
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("<loc>https://maheshsyangtan.com.np/</loc>");
@@ -275,6 +290,9 @@ test("SEO head data and crawler files point at the production domain", async ({ 
   const llms = await (await page.request.get("/llms.txt")).text();
   expect(llms).toContain("# Mahesh Syangtan");
   expect(llms).toContain("https://github.com/MaheshSyangtan");
+  expect(llms).toContain("https://licnepal.edu.np/");
+  expect(llms).toContain("https://arabicacoffee.com.np/");
+  expect(llms).toContain("Durbarmarg, Kathmandu");
 });
 
 test("hero font is preloaded from the built HTML", async ({ page }) => {

@@ -49,13 +49,21 @@ html = replaceOnce(
 
 const siteUrl = metadata.siteUrl.replace(/\/$/, "");
 const headTags = [
-  '<meta property="og:type" content="website" />',
+  '<meta property="og:type" content="profile" />',
   `<meta property="og:site_name" content="${escapeHtml(metadata.name)}" />`,
   `<meta property="og:locale" content="${escapeHtml(metadata.locale)}" />`,
   `<meta name="author" content="${escapeHtml(metadata.name)}" />`,
   `<meta property="og:title" content="${escapeHtml(metadata.title)}" />`,
   `<meta property="og:description" content="${escapeHtml(metadata.description)}" />`,
 ];
+if (metadata.firstName) {
+  headTags.push(
+    `<meta property="profile:first_name" content="${escapeHtml(metadata.firstName)}" />`,
+  );
+}
+if (metadata.lastName) {
+  headTags.push(`<meta property="profile:last_name" content="${escapeHtml(metadata.lastName)}" />`);
+}
 if (siteUrl) {
   headTags.push(`<link rel="canonical" href="${escapeHtml(siteUrl)}/" />`);
   headTags.push(`<meta property="og:url" content="${escapeHtml(siteUrl)}/" />`);
@@ -65,6 +73,17 @@ if (metadata.ogImage) {
     ? metadata.ogImage
     : `${siteUrl}${metadata.ogImage.startsWith("/") ? "" : "/"}${metadata.ogImage}`;
   headTags.push(`<meta property="og:image" content="${escapeHtml(ogImage)}" />`);
+  if (metadata.ogImageWidth) {
+    headTags.push(`<meta property="og:image:width" content="${metadata.ogImageWidth}" />`);
+  }
+  if (metadata.ogImageHeight) {
+    headTags.push(`<meta property="og:image:height" content="${metadata.ogImageHeight}" />`);
+  }
+  if (metadata.ogImageType) {
+    headTags.push(
+      `<meta property="og:image:type" content="${escapeHtml(metadata.ogImageType)}" />`,
+    );
+  }
   headTags.push(`<meta property="og:image:alt" content="${escapeHtml(metadata.title)}" />`);
   headTags.push('<meta name="twitter:card" content="summary_large_image" />');
   headTags.push(`<meta name="twitter:title" content="${escapeHtml(metadata.title)}" />`);

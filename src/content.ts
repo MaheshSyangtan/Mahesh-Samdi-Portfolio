@@ -95,6 +95,10 @@ export const site = {
   // Production URL (Cloudflare Pages custom domain).
   siteUrl: "https://maheshsyangtan.com.np",
   ogImage: "/og.jpg",
+  // public/og.jpg is a 1200x630 JPEG (verified against the file).
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageType: "image/jpeg",
   portrait: portraitUrl,
   // Displayed at clamp(8rem, 28vw, 14rem) CSS px (see .heroPortrait), so
   // sizes mirrors that clamp: 128px floor, 28vw mid-range, 224px cap.
@@ -104,6 +108,8 @@ export const site = {
   portraitWidth: 800,
   portraitHeight: 800,
   language: "en",
+  // Open Graph locale: English as used in Nepal (.com.np domain, Kathmandu).
+  locale: "en_NP",
 };
 
 // Buddha quotes rotating in the hero card (owner-chosen, widely attributed).

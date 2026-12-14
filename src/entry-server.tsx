@@ -11,15 +11,22 @@ import {
   skillGroups,
 } from "./content.ts";
 
+const [firstName, ...familyParts] = site.name.split(" ");
+
 export const metadata = {
   title: site.title,
   name: site.name,
   description: site.description,
   siteUrl: site.siteUrl,
   ogImage: site.ogImage,
+  ogImageWidth: site.ogImageWidth,
+  ogImageHeight: site.ogImageHeight,
+  ogImageType: site.ogImageType,
   language: site.language,
-  // Open Graph locale for the site's language (content.ts `language`).
-  locale: site.language === "en" ? "en_US" : site.language,
+  locale: site.locale,
+  // Open Graph profile type (og:type=profile) name parts, from `name`.
+  firstName,
+  lastName: familyParts.join(" "),
 };
 
 const siteUrl = site.siteUrl.replace(/\/$/, "");
@@ -48,6 +55,7 @@ export const structuredData = {
       url: `${siteUrl}/`,
       image: site.portrait.startsWith("http") ? site.portrait : `${siteUrl}${site.portrait}`,
       email: `mailto:${contact.email}`,
+      knowsLanguage: site.language,
       // Subjects named in site.description; skills from skillGroups.
       knowsAbout: [
         "Penetration testing",
@@ -56,11 +64,20 @@ export const structuredData = {
         "GRC",
         ...skillGroups.flatMap((group) => group.items),
       ],
-      // Current institution (education[0], period "Nov 2025 – Present").
-      affiliation: { "@type": "Organization", name: education[0]?.organisation },
+      // Current institution (education[0], period "Nov 2025 – Present");
+      // its website links the entity when content.ts lists one.
+      affiliation: {
+        "@type": "Organization",
+        name: education[0]?.organisation,
+        ...(education[0]?.website ? { url: education[0].website } : {}),
+      },
       // Completed education (education[1], 2022 – 2024).
       alumniOf: education[1]
-        ? { "@type": "Organization", name: education[1].organisation }
+        ? {
+            "@type": "Organization",
+            name: education[1].organisation,
+            ...(education[1].website ? { url: education[1].website } : {}),
+          }
         : undefined,
       // From education[0].location in content.ts ("Kathmandu, Nepal").
       address: {
@@ -122,10 +139,10 @@ ${projects
 ## Education
 
 ${education
-  .map(
-    (item) =>
-      `- ${item.title}, ${item.organisation} (${item.period}), ${item.location}${item.summary ? ` — ${item.summary}` : ""}`,
-  )
+  .map((item) => {
+    const org = item.website ? `[${item.organisation}](${item.website})` : item.organisation;
+    return `- ${item.title}, ${org} (${item.period}), ${item.location}${item.summary ? ` — ${item.summary}` : ""}`;
+  })
   .join("\n")}
 
 ## Experience
@@ -134,7 +151,9 @@ ${experience
   .map((item) => {
     const detail = item.description ?? item.summary ?? "";
     const duties = item.duties?.length ? ` Duties: ${item.duties.join("; ")}.` : "";
-    return `- ${item.title}, ${item.organisation} (${item.period})${detail ? ` — ${detail}` : ""}${duties}`;
+    const org = item.website ? `[${item.organisation}](${item.website})` : item.organisation;
+    const where = item.location ? `, ${item.location}` : "";
+    return `- ${item.title}, ${org} (${item.period})${where}${detail ? ` — ${detail}` : ""}${duties}`;
   })
   .join("\n")}
 
