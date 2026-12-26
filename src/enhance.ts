@@ -329,6 +329,7 @@ function setupContact(): void {
   if (!dialog || !form) return;
 
   const compose = dialog.querySelector<HTMLButtonElement>('button[form="contact-form"]');
+  const copyMessage = dialog.querySelector<HTMLButtonElement>("#copy-message");
   const openButton = document.getElementById("open-message") as HTMLButtonElement | null;
   const closeButton = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close dialog"]');
   const nameInput = form.querySelector<HTMLInputElement>('[name="name"]');
@@ -341,6 +342,7 @@ function setupContact(): void {
   const contactEmail = contact.email;
 
   let mailtoTimer: number | undefined;
+  let lastMessage = "";
   const status = dialog.querySelector<HTMLOutputElement>("#message-status");
 
   const fieldFor = (field: string): HTMLInputElement | HTMLTextAreaElement | null => {
@@ -407,6 +409,8 @@ function setupContact(): void {
     clearErrors();
     clearStatus();
     stopMailto();
+    lastMessage = "";
+    if (copyMessage) copyMessage.hidden = true;
     if (compose) compose.disabled = false;
   };
 
@@ -425,6 +429,8 @@ function setupContact(): void {
     stopMailto();
     clearErrors();
     clearStatus();
+    lastMessage = "";
+    if (copyMessage) copyMessage.hidden = true;
     if (compose) compose.disabled = false;
   };
   for (const field of [nameInput, emailInput, subjectInput, messageInput]) {
@@ -472,12 +478,24 @@ function setupContact(): void {
       subject: subjectInput.value,
       message: messageInput.value,
     });
+    lastMessage = `To: ${contactEmail}\nSubject: [${topicSelect.value}] ${subjectInput.value}\n\nName: ${nameInput.value}\nEmail: ${emailInput.value}\n\n${messageInput.value}`;
+    if (copyMessage) copyMessage.hidden = false;
     showStatus(
-      `Opening your email app with this message ready to send. If nothing opens, email ${contactEmail} directly. Edit a field to compose again.`,
+      `Opening your email app with this message ready to send. If nothing opens, email ${contactEmail} directly or copy the message below.`,
     );
     mailtoTimer = window.setTimeout(() => {
       window.location.href = href;
     }, 350);
+  });
+
+  copyMessage?.addEventListener("click", async () => {
+    if (!lastMessage) return;
+    try {
+      await navigator.clipboard.writeText(lastMessage);
+      showStatus("Message copied. Paste it into your email app.");
+    } catch {
+      showStatus(`Copy failed. Email ${contactEmail} directly instead.`);
+    }
   });
 
   const copyText = async (text: string, label: string) => {

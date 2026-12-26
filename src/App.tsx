@@ -1060,6 +1060,9 @@ export default function App() {
         </div>
         <div className={styles.modalFooter}>
           <output id="message-status" tabIndex={-1} className="visually-hidden" />
+          <button type="button" id="copy-message" className={styles.btn} hidden>
+            Copy message
+          </button>
           <button type="submit" form="contact-form" className={`${styles.btn} ${styles.btnFilled}`}>
             Compose email
           </button>
