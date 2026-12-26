@@ -40,15 +40,33 @@ function focusSection(sectionId: string): void {
   if (!heading) return;
   const token = ++focusToken;
   let done = false;
+  const cleanup = () => {
+    window.removeEventListener("wheel", cancel);
+    window.removeEventListener("touchstart", cancel);
+    window.removeEventListener("pointerdown", cancel);
+  };
+  const cancel = () => {
+    done = true;
+    cleanup();
+  };
+  window.addEventListener("wheel", cancel, { passive: true, once: true });
+  window.addEventListener("touchstart", cancel, { passive: true, once: true });
+  window.addEventListener("pointerdown", cancel, { passive: true, once: true });
   const deadline = performance.now() + 10_000;
   const check = () => {
-    if (done || token !== focusToken) return;
+    if (done || token !== focusToken) {
+      cleanup();
+      return;
+    }
     const rect = heading.getBoundingClientRect();
     if (rect.top >= 0 && rect.top < window.innerHeight) {
       done = true;
+      cleanup();
       heading.focus({ preventScroll: true });
     } else if (performance.now() < deadline) {
       requestAnimationFrame(check);
+    } else {
+      cleanup();
     }
   };
   requestAnimationFrame(check);
@@ -81,6 +99,10 @@ function paintTheme(mode: ThemeMode): void {
   document.documentElement.dataset.theme = mode;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (meta) meta.content = mode;
+  const themeColor = mode === "dark" ? "#0a0a0f" : "#e9e9ed";
+  for (const tag of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    tag.content = themeColor;
+  }
 }
 
 function syncThemeButton(button: HTMLButtonElement | null, mode: ThemeMode): void {
@@ -238,7 +260,7 @@ function setupQuote(): void {
   if (!visibleQuote || !card || heroQuotes.length === 0) return;
 
   let index = 0;
-  let chars = (heroQuotes[0]?.text.length ?? 0) + 2;
+  let chars = heroQuotes[0]?.text.length ?? 0;
   let timer: number | undefined;
   let onScreen = true;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -246,7 +268,7 @@ function setupQuote(): void {
   const render = () => {
     const quote = heroQuotes[index];
     if (!quote) return;
-    visibleQuote.textContent = `“${quote.text.slice(0, Math.max(0, chars - 1))}”`;
+    visibleQuote.textContent = `“${quote.text.slice(0, chars)}”`;
     const attributionText = `— ${quote.attribution}`;
     if (attribution && attribution.textContent !== attributionText) {
       attribution.textContent = attributionText;
@@ -270,7 +292,7 @@ function setupQuote(): void {
     stop();
     const quote = heroQuotes[index];
     if (!quote || !onScreen || heroQuotes.length < 2) return;
-    const full = quote.text.length + 2;
+    const full = quote.text.length;
     if (reduced) {
       chars = full;
       render();
@@ -283,7 +305,7 @@ function setupQuote(): void {
     } else {
       timer = window.setTimeout(() => {
         index = (index + 1) % heroQuotes.length;
-        chars = 0;
+        chars = 1;
         render();
         tick();
       }, 6000);
@@ -526,7 +548,7 @@ function setupLeaveConfirm(): void {
     event.preventDefault();
     pending = anchor;
     if (text)
-      text.textContent = `You're about to open ${url.hostname.replace(/^www\./, "")}. Continue?`;
+      text.textContent = `You’re about to open ${url.hostname.replace(/^www\./, "")}. Continue?`;
     dialog.showModal();
   });
 
