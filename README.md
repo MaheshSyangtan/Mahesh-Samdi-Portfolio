@@ -6,11 +6,11 @@ Live: https://maheshsyangtan.com.np
 
 ## 🚀 Local setup
 
-Requirements: Node.js 26.8.1 (see `.nvmrc`) and Bun 1.4.5 (pinned in `package.json`).
+Requirements: Node.js 26.8.1 (see `.nvmrc`) and Bun 1.5.0 (pinned in `package.json`).
 
 ```sh
 nvm install
-curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
+curl -fsSL https://bun.sh/install | bash -s "bun-v1.5.0"
 bun install
 bun run dev
 ```
@@ -21,8 +21,8 @@ bun run dev
 | ---------------------- | -------------------------------------------------------------------------------------------------------- |
 | `bun run build`        | Client build → SSR build → prerender → perf budget                                                       |
 | `bun run typecheck`    | `bun check` (strict TypeScript)                                                                          |
-| `bun run lint`         | oxlint                                                                                                   |
-| `bun run format:check` | oxfmt check (run `bun run format` to fix)                                                                |
+| `bun run lint`         | `bun lint` (native linter, configured in `bunfig.toml`)                                                  |
+| `bun run format:check` | `bun fmt --check` (native formatter; run `bun run format` to fix)                                        |
 | `bun run test:e2e`     | Playwright suite, Chromium/Firefox/WebKit (first run: `bunx playwright install chromium firefox webkit`) |
 | `bun run lighthouse`   | Build + mobile-throttled Lighthouse against local preview                                                |
 
@@ -76,7 +76,7 @@ This checks that the checkout is a clean `main`, runs typecheck, lint and the bu
 ## 🛠 Toolchain notes
 
 - Bun is the package manager; `bun.lock` is committed and pinned versions are exact in `package.json`. Bump deliberately, rerun all checks, and commit the lockfile.
-- Oxc provides linting (`oxlint`, `.oxlintrc.json`) and formatting (`oxfmt`, `.oxfmtrc.jsonc`).
+- Bun provides package management, script execution, type checking (`bun check`), linting (`bun lint`), and formatting (`bun fmt`), configured in `bunfig.toml`.
 - React Compiler is enabled through `@vitejs/plugin-react` v6 with `reactCompilerPreset()` from `@rolldown/plugin-babel`.
 - Prerendering uses `scripts/prerender.mjs` with `react-dom/server` instead of an SSG dependency.
 - Ambient backdrop: five static gradient fields behind the glass, over the static `body` gradients in `src/global.css`. An animated drift was tried and reverted (every glass surface repainted its blur per frame); a `blur()` filter was likewise removed (WebKit software rasterization timed out under load).

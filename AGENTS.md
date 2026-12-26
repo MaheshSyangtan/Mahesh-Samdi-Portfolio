@@ -30,8 +30,8 @@ Run all of these; report failures honestly, including flakes:
 ```sh
 bun run build          # includes perf budget
 bun run typecheck      # bun check
-bun run lint           # oxlint
-bun run format:check   # oxfmt --check (run bun run format if it fails)
+bun run lint           # bun lint
+bun run format:check   # bun fmt --check (run bun run format if it fails)
 bun run test:e2e       # Playwright, all browser projects
 ```
 

@@ -5,37 +5,34 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs && node scripts/check-perf-budget.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && bun scripts/prerender.mjs && bun scripts/check-perf-budget.mjs",
     "preview": "vite preview",
-    "lint": "oxlint .",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check .",
+    "lint": "bun lint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "typecheck": "bun check",
     "test:e2e": "playwright test",
-    "lighthouse": "bun run build && node scripts/lighthouse.mjs",
-    "perf:budget": "node scripts/check-perf-budget.mjs",
-    "deploy": "node scripts/check-deploy.mjs && bun run typecheck && bun run lint && bun run build && wrangler pages deploy dist --project-name=mahesh-portfolio --branch=main --force"
+    "lighthouse": "bun run build && bun scripts/lighthouse.mjs",
+    "perf:budget": "bun scripts/check-perf-budget.mjs",
+    "deploy": "bun scripts/check-deploy.mjs && bun run typecheck && bun run lint && bun run build && wrangler pages deploy dist --project-name=mahesh-portfolio --branch=main --force"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
-    "lighthouse": "13.7.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.1",
-    "wrangler": "4.171.1"
+    "@vitejs/plugin-react": "6.4.0",
+    "lighthouse": "13.9.1",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
   },
   "engines": {
-    "bun": ">=1.4.5",
+    "bun": ">=1.5.0",
     "node": ">=26.8.1"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.5.0"
 }

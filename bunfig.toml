@@ -1,0 +1,19 @@
+[lint]
+plugins = ["react", "typescript", "unicorn", "import"]
+
+[lint.categories]
+correctness = "error"
+
+[lint.rules]
+"eqeqeq" = "error"
+"react/self-closing-comp" = "error"
+"jsx-a11y/control-has-associated-label" = "off"
+"jsx-a11y/prefer-tag-over-role" = "off"
+
+[fmt]
+printWidth = 100
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = false
+trailingComma = "all"
