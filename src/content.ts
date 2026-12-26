@@ -126,9 +126,9 @@ export const heroQuotes: { text: string; attribution: string }[] = [
 ];
 
 export const bio: string[] = [
-  "I'm Mahesh Syangtan, a cybersecurity student in Kathmandu, Nepal, pursuing a BCS.CSNT (Hons) degree while building hands-on fundamentals through labs and practice projects.",
+  "I’m Mahesh Syangtan, a cybersecurity student in Kathmandu, Nepal, pursuing a BCS.CSNT (Hons) degree while building hands-on fundamentals through labs and small practice projects.",
   "I learn by doing — setting up lab environments, trying security tools, and building small projects to understand how attacks and defenses work in practice.",
-  "Away from the labs, I'm a trained barista with a love for coffee, and I spend time on arts and sketching.",
+  "Away from the labs, I’m a trained barista with a love for coffee, and I spend time on arts and sketching.",
 ];
 
 export const aboutFacts: { label: string; value: string }[] = [

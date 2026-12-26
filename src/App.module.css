@@ -794,16 +794,23 @@
   }
 }
 
-.aboutBio {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.aboutBio,
+.aboutFactsCard {
+  padding: calc(var(--card-pad) + var(--space-2));
 }
 
 .bioParagraph {
   font-size: var(--text-body);
-  margin: 0 0 var(--space-4);
+  line-height: 1.6;
+  margin: 0 0 var(--space-3);
+  max-width: var(--measure);
+  color: var(--ink);
   text-align: start;
+}
+
+.bioLead {
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .bioParagraph:last-child {
@@ -813,7 +820,7 @@
 .factList {
   display: grid;
   gap: var(--space-3);
-  margin: 0;
+  margin: var(--space-2) 0 0;
 }
 
 .factItem {
@@ -821,21 +828,44 @@
   gap: var(--space-1);
 }
 
+.factItem + .factItem {
+  padding-top: var(--space-3);
+  border-top: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+}
+
 .factItem dt {
-  font-size: var(--text-small);
-  font-weight: 600;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 .factItem dd {
   margin: 0;
-  font-weight: 600;
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
 
 .hobbiesCard {
   margin-top: var(--grid-gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.hobbiesCard .stackLabel {
+  margin: 0;
+  flex: none;
+}
+
+.aboutCard .hobbiesCard .focusList {
+  margin-top: 0;
 }
 
 /* Every section is one centered card. Inner cards are flat

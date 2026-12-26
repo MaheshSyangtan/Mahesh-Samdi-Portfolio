@@ -620,13 +620,21 @@ export default function App() {
               </h2>
               <div className={styles.aboutGrid}>
                 <div className={`${styles.flatCard} ${styles.aboutBio}`}>
-                  {bio.map((paragraph) => (
-                    <p key={paragraph} className={styles.bioParagraph}>
+                  <h3 className={styles.stackLabel}>Background</h3>
+                  {bio.map((paragraph, index) => (
+                    <p
+                      key={paragraph}
+                      className={
+                        index === 0
+                          ? `${styles.bioParagraph} ${styles.bioLead}`
+                          : styles.bioParagraph
+                      }
+                    >
                       {paragraph}
                     </p>
                   ))}
                 </div>
-                <div className={styles.flatCard}>
+                <div className={`${styles.flatCard} ${styles.aboutFactsCard}`}>
                   <h3 className={styles.stackLabel}>At a glance</h3>
                   <dl className={styles.factList}>
                     {aboutFacts.map((fact) => (
