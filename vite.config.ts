@@ -26,6 +26,28 @@ function preloadHeroFont(): Plugin {
   };
 }
 
+function devSsrPrerender(): Plugin {
+  return {
+    name: "dev-ssr-prerender",
+    apply: "serve",
+    transformIndexHtml: {
+      order: "pre",
+      async handler(html, ctx) {
+        if (!ctx.server) return html;
+        const { render } = (await ctx.server.ssrLoadModule("/src/entry-server.tsx")) as {
+          render: () => string;
+        };
+        return html.replace("<!--ssr-outlet-->", render());
+      },
+    },
+    handleHotUpdate({ file, server }) {
+      if (file.endsWith(".tsx") || file.endsWith("content.ts")) {
+        server.ws.send({ type: "full-reload" });
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), preloadHeroFont()],
+  plugins: [react(), preloadHeroFont(), devSsrPrerender()],
 });
