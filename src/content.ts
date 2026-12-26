@@ -126,9 +126,16 @@ export const heroQuotes: { text: string; attribution: string }[] = [
 ];
 
 export const bio: string[] = [
-  "I'm Mahesh Syangtan, a cybersecurity student based in Kathmandu, Nepal, learning through my BCS.CSNT degree, hands-on labs, and practice projects. I'm building foundations across offensive and defensive security, cloud security, and GRC, one lab and project at a time.",
-  "I learn by practicing: setting up labs, trying security tools, and building small projects to understand how attacks and defenses actually work. I'm looking for chances to keep learning and gain real-world experience through internships and collaboration.",
-  "Outside the labs, I'm a trained barista who loves making and enjoying coffee, and I spend time on arts and sketches.",
+  "I'm Mahesh Syangtan, a cybersecurity student in Kathmandu, Nepal, pursuing a BCS.CSNT (Hons) degree while building hands-on fundamentals through labs and practice projects.",
+  "I learn by doing — setting up lab environments, trying security tools, and building small projects to understand how attacks and defenses work in practice.",
+  "Away from the labs, I'm a trained barista with a love for coffee, and I spend time on arts and sketching.",
+];
+
+export const aboutFacts: { label: string; value: string }[] = [
+  { label: "Location", value: "Kathmandu, Nepal" },
+  { label: "Degree", value: "BCS.CSNT (Hons), Lincoln International College" },
+  { label: "Focus", value: "Offensive & defensive security, cloud security, GRC" },
+  { label: "Looking for", value: "Internships and collaboration" },
 ];
 
 export interface Hobby {

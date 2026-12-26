@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./App.module.css";
 import {
+  aboutFacts,
   bio,
   certifications,
   contact,
@@ -617,23 +618,41 @@ export default function App() {
               <h2 id="about-heading" tabIndex={-1} className={styles.sectionTitle}>
                 About
               </h2>
-              <div className={styles.flatCard}>
-                {bio.map((paragraph) => (
-                  <p key={paragraph} className={styles.bioParagraph}>
-                    {paragraph}
-                  </p>
-                ))}
+              <div className={styles.aboutGrid}>
+                <div className={`${styles.flatCard} ${styles.aboutBio}`}>
+                  {bio.map((paragraph) => (
+                    <p key={paragraph} className={styles.bioParagraph}>
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+                <div className={styles.flatCard}>
+                  <h3 className={styles.stackLabel}>At a glance</h3>
+                  <dl className={styles.factList}>
+                    {aboutFacts.map((fact) => (
+                      <div key={fact.label} className={styles.factItem}>
+                        <dt>{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </div>
-              <ul className={styles.focusList} aria-label="Hobbies">
-                {hobbies.map((hobby) => (
-                  <li key={hobby.label} className={styles.hobbyItem}>
-                    <span className={styles.hobbyIcon} aria-hidden="true">
-                      <HobbyIcon icon={hobby.icon} />
-                    </span>
-                    {hobby.label}
-                  </li>
-                ))}
-              </ul>
+              <div className={`${styles.flatCard} ${styles.hobbiesCard}`}>
+                <h3 className={styles.stackLabel} id="hobbies-heading">
+                  Outside the labs
+                </h3>
+                <ul className={styles.focusList} aria-labelledby="hobbies-heading">
+                  {hobbies.map((hobby) => (
+                    <li key={hobby.label} className={styles.hobbyItem}>
+                      <span className={styles.hobbyIcon} aria-hidden="true">
+                        <HobbyIcon icon={hobby.icon} />
+                      </span>
+                      {hobby.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </section>
 

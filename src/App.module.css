@@ -783,14 +783,59 @@
   font-weight: 600;
 }
 
+.aboutGrid {
+  display: grid;
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 64rem) {
+  .aboutGrid {
+    grid-template-columns: 1.45fr 1fr;
+  }
+}
+
+.aboutBio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .bioParagraph {
   font-size: var(--text-body);
-  margin: 0 auto 1.25rem;
+  margin: 0 0 var(--space-4);
   text-align: start;
 }
 
 .bioParagraph:last-child {
   margin-bottom: 0;
+}
+
+.factList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.factItem {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.factItem dt {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.factItem dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.hobbiesCard {
+  margin-top: var(--grid-gap);
 }
 
 /* Every section is one centered card. Inner cards are flat
@@ -836,9 +881,7 @@
 }
 
 .aboutCard .focusList {
-  justify-content: center;
-  padding-top: var(--space-4);
-  margin-top: var(--space-6);
+  margin-top: var(--space-2);
 }
 
 .skillGroup,
@@ -856,30 +899,33 @@
 .focusList {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
+  font-size: var(--text-small);
   font-weight: 600;
-  color: var(--accent-strong);
+  color: var(--ink);
 }
 
 .hobbyItem {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .hobbyIcon {
   display: inline-flex;
-  font-size: 1.25rem;
+  color: var(--accent-strong);
+  font-size: 1.125rem;
 }
 
 /* Grid children holding long content need min-width: 0 or they refuse to
    shrink below their longest word. */
+.aboutGrid > *,
 .skillGrid > div,
 .timelineItem,
 .certItem,
