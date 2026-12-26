@@ -307,7 +307,6 @@ function setupContact(): void {
   if (!dialog || !form) return;
 
   const compose = dialog.querySelector<HTMLButtonElement>('button[form="contact-form"]');
-  const footer = compose?.parentElement;
   const openButton = document.getElementById("open-message") as HTMLButtonElement | null;
   const closeButton = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close dialog"]');
   const nameInput = form.querySelector<HTMLInputElement>('[name="name"]');
@@ -316,11 +315,11 @@ function setupContact(): void {
   const messageInput = form.querySelector<HTMLTextAreaElement>('[name="message"]');
   const topicSelect = form.querySelector<HTMLSelectElement>('[name="topic"]');
   if (!nameInput || !emailInput || !subjectInput || !messageInput || !topicSelect) return;
-  const copyStatus = document.getElementById("copy-status") as HTMLParagraphElement | null;
+  const copyStatus = document.getElementById("copy-status") as HTMLOutputElement | null;
   const contactEmail = contact.email;
 
   let mailtoTimer: number | undefined;
-  let status = dialog.querySelector<HTMLParagraphElement>("#message-status");
+  const status = dialog.querySelector<HTMLOutputElement>("#message-status");
 
   const fieldFor = (field: string): HTMLInputElement | HTMLTextAreaElement | null => {
     if (field === "name") return nameInput;
@@ -341,22 +340,21 @@ function setupContact(): void {
     }
   };
 
-  const removeStatus = () => {
-    status?.remove();
-    status = null;
+  const clearStatus = () => {
+    if (!status) return;
+    status.className = "visually-hidden";
+    status.textContent = "";
   };
 
-  const showError = (fieldName: string, message: string) => {
-    removeStatus();
-    clearErrors();
+  const showError = (fieldName: string, message: string): HTMLElement | null => {
     const field = fieldFor(fieldName);
-    if (!field) return;
+    if (!field) return null;
     const error = document.createElement("span");
     error.id = `${fieldName}-error`;
     error.className = styles.fieldError;
     error.setAttribute("role", "alert");
     error.textContent = message;
-    field.closest("label")?.append(error);
+    field.closest(`.${styles.formField}`)?.append(error);
     field.setAttribute("aria-invalid", "true");
     field.setAttribute(
       "aria-describedby",
@@ -366,21 +364,14 @@ function setupContact(): void {
           ? "message-hint message-error"
           : `${fieldName}-error`,
     );
-    field.focus();
+    return field;
   };
 
   const showStatus = (message: string) => {
-    removeStatus();
-    if (!footer || !compose) return;
-    const element = document.createElement("p");
-    element.id = "message-status";
-    element.tabIndex = -1;
-    element.setAttribute("role", "status");
-    element.className = styles.formStatus;
-    element.textContent = message;
-    footer.insertBefore(element, compose);
-    status = element;
-    element.focus({ preventScroll: true });
+    if (!status) return;
+    status.className = styles.formStatus;
+    status.textContent = message;
+    status.focus({ preventScroll: true });
   };
 
   const stopMailto = () => {
@@ -392,7 +383,7 @@ function setupContact(): void {
 
   const reset = () => {
     clearErrors();
-    removeStatus();
+    clearStatus();
     stopMailto();
     if (compose) compose.disabled = false;
   };
@@ -411,7 +402,7 @@ function setupContact(): void {
   const onEdit = () => {
     stopMailto();
     clearErrors();
-    removeStatus();
+    clearStatus();
     if (compose) compose.disabled = false;
   };
   for (const field of [nameInput, emailInput, subjectInput, messageInput]) {
@@ -427,22 +418,29 @@ function setupContact(): void {
       { name: "subject", label: "Subject", value: subjectInput.value },
       { name: "message", label: "Message", value: messageInput.value },
     ];
-    const invalid = required.find(
+    const invalids = required.filter(
       (field) =>
         field.value.trim() === "" ||
         (field.name === "email" && !EMAIL_PATTERN.test(field.value.trim())),
     );
-    if (invalid) {
-      showError(
-        invalid.name,
-        invalid.value.trim() === ""
-          ? `${invalid.label} is required.`
-          : "Enter a valid email address.",
-      );
+    if (invalids.length > 0) {
+      clearStatus();
+      clearErrors();
+      let firstInvalid: HTMLElement | null = null;
+      for (const invalid of invalids) {
+        const field = showError(
+          invalid.name,
+          invalid.value.trim() === ""
+            ? `${invalid.label} is required.`
+            : "Enter a valid email address.",
+        );
+        if (!firstInvalid && field) firstInvalid = field;
+      }
+      firstInvalid?.focus();
       return;
     }
     clearErrors();
-    removeStatus();
+    clearStatus();
     if (compose) compose.disabled = true;
     const href = buildContactHref({
       email: contactEmail,

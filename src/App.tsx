@@ -850,7 +850,7 @@ export default function App() {
                   Copy link
                 </button>
               </div>
-              <p id="copy-status" role="status" className="visually-hidden" />
+              <output id="copy-status" className="visually-hidden" />
             </div>
           </section>
         </div>
@@ -965,30 +965,29 @@ export default function App() {
             <p className={styles.modalIntro}>
               {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
             </p>
-            <label className={styles.formField} htmlFor="contact-name">
-              <span>
+            <div className={styles.formField}>
+              <label htmlFor="contact-name">
                 Name
                 <span className={styles.requiredMark} aria-hidden="true">
                   *
                 </span>
-              </span>
+              </label>
               <input
                 id="contact-name"
                 className={styles.fieldControl}
                 name="name"
-                aria-label="Name"
                 aria-invalid={false}
                 autoComplete="name"
                 required
               />
-            </label>
-            <label className={styles.formField} htmlFor="contact-email">
-              <span>
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="contact-email">
                 Email
                 <span className={styles.requiredMark} aria-hidden="true">
                   *
                 </span>
-              </span>
+              </label>
               <input
                 id="contact-email"
                 className={styles.fieldControl}
@@ -996,19 +995,17 @@ export default function App() {
                 type="email"
                 inputMode="email"
                 spellCheck={false}
-                aria-label="Email"
                 aria-invalid={false}
                 autoComplete="email"
                 required
               />
-            </label>
-            <label className={styles.formField} htmlFor="contact-topic">
-              <span>Topic</span>
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="contact-topic">Topic</label>
               <select
                 id="contact-topic"
                 className={`${styles.fieldControl} ${styles.selectControl}`}
                 name="topic"
-                aria-label="Topic"
                 defaultValue={topicItems[0]?.value}
               >
                 {topicItems.map((item) => (
@@ -1017,54 +1014,52 @@ export default function App() {
                   </option>
                 ))}
               </select>
-            </label>
-            <label className={styles.formField} htmlFor="contact-subject">
-              <span>
+            </div>
+            <div className={styles.formField}>
+              <label htmlFor="contact-subject">
                 Subject
                 <span className={styles.requiredMark} aria-hidden="true">
                   *
                 </span>
-              </span>
+              </label>
               <input
                 id="contact-subject"
                 className={styles.fieldControl}
                 name="subject"
-                aria-label="Subject"
                 aria-invalid={false}
                 maxLength={MAX_SUBJECT_LENGTH}
                 aria-describedby="subject-hint"
                 required
               />
-            </label>
+            </div>
             <p id="subject-hint" className={`${styles.fieldHint} ${styles.subjectHint}`}>
               {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
             </p>
-            <label className={styles.formField} htmlFor="contact-message">
-              <span>
+            <div className={styles.formField}>
+              <label htmlFor="contact-message">
                 Message
                 <span className={styles.requiredMark} aria-hidden="true">
                   *
                 </span>
-              </span>
+              </label>
               <textarea
                 id="contact-message"
                 name="message"
                 className={styles.textarea}
                 rows={6}
                 maxLength={MAX_MESSAGE_LENGTH}
-                aria-label="Message"
                 aria-invalid={false}
                 aria-describedby="message-hint"
                 required
               />
-            </label>
+            </div>
             <p id="message-hint" className={styles.fieldHint}>
               {`Keep it under ${MAX_MESSAGE_LENGTH} characters so nothing gets cut off.`}
             </p>
           </form>
         </div>
         <div className={styles.modalFooter}>
-          <p id="message-status" tabIndex={-1} role="status" className="visually-hidden" />
+          <output id="message-status" tabIndex={-1} className="visually-hidden" />
           <button type="submit" form="contact-form" className={`${styles.btn} ${styles.btnFilled}`}>
             Compose email
           </button>

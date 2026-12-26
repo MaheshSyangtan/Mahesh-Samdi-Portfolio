@@ -398,7 +398,10 @@ test("phone bottom sheet fills the width and errors render inline", async ({ pag
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toHaveAttribute("aria-describedby", "name-error");
   await expect(dialog.locator("#name-error")).toHaveText("Name is required.");
-  await expect(dialog.locator("#message-status")).toHaveCount(0);
+  await expect(dialog.locator("#email-error")).toHaveText("Email is required.");
+  await expect(dialog.locator("#subject-error")).toHaveText("Subject is required.");
+  await expect(dialog.locator("#message-error")).toHaveText("Message is required.");
+  await expect(dialog.locator("#message-status")).toHaveText("");
 });
 
 test("external links ask before leaving", async ({ page }) => {
