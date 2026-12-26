@@ -127,24 +127,38 @@
 
 .toolbar .brandLink {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-8);
   min-width: 0;
   overflow: hidden;
-  padding-inline: var(--space-1);
+  padding-inline: var(--space-3);
   color: var(--ink);
   font-size: var(--text-small);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-decoration: none;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-group);
+  background-color: var(--glass-field);
+  background-image: var(--glass-sheen-soft);
+  -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  box-shadow: var(--glass-shadow-soft);
+  transition: background-color 0.2s ease;
 }
 
-/* Brand text is ~18px tall; invisible ring brings the hit area to 44px
-   without growing the measured header row (same pattern as theme toggle). */
+.toolbar .brandLink:hover {
+  background-color: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+/* Brand pill is 32px tall on mobile/tablet; invisible ring brings the hit
+   area to 44px without growing the measured header row (same pattern as
+   theme toggle). */
 .toolbar .brandLink::after {
   content: "";
   position: absolute;
-  inset: -13px 0;
+  inset: -6px 0;
 }
 
 .toolbar {
@@ -167,6 +181,7 @@
    bar is the navigation). 48px tall incl. items (60px header bottom
    with top pad; see --header-height). */
 .navGroup {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -174,11 +189,40 @@
   padding-inline: var(--space-1);
   border-radius: var(--radius-group);
   background-color: var(--glass-field);
+  background-image: var(--glass-sheen-soft);
   -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
   backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  box-shadow: var(--glass-shadow-soft);
+}
+
+.navIndicator,
+.tabIndicator {
+  position: absolute;
+  border-radius: var(--radius-control);
+  background-color: color-mix(in srgb, var(--surface) 84%, transparent);
+  background-image: var(--glass-sheen-soft);
   box-shadow:
-    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08)),
-    0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.14)),
+    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06)),
+    0 1px 4px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.4));
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1),
+    width 0.45s cubic-bezier(0.34, 1.25, 0.64, 1),
+    opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.navIndicator {
+  top: var(--space-2);
+  bottom: var(--space-2);
+  left: 0;
+  width: var(--nav-w, 0px);
+  transform: translateX(var(--nav-x, 0px));
+}
+
+.navGroup[data-idle] .navIndicator {
+  opacity: 0;
+  transform: translateX(var(--nav-x, 0px)) scale(0.85);
 }
 
 /* Buttons: pill controls. Default is a faint tint (buttons sit inside
@@ -230,15 +274,38 @@
   min-height: var(--space-8);
   padding: 0;
   border-radius: 999px;
-  /* Visible edge against the toolbar track in both schemes. */
-  border-color: light-dark(rgb(0 0 0 / 0.25), rgb(255 255 255 / 0.35));
+  border-color: transparent;
   background-color: var(--glass-field);
+  background-image: var(--glass-sheen-soft);
   -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
   backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
+  box-shadow: var(--glass-shadow-soft);
 }
 
 .themeToggle:hover {
-  background-color: var(--glass-field);
+  background-color: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .toolbar .brandLink {
+    height: var(--space-12);
+    padding-inline: var(--space-4);
+  }
+
+  .toolbar .brandLink::after {
+    content: none;
+  }
+
+  .themeToggle {
+    width: var(--space-12);
+    min-width: var(--space-12);
+    height: var(--space-12);
+    min-height: var(--space-12);
+  }
+
+  .themeToggle::after {
+    content: none;
+  }
 }
 
 .themeToggle::after {
@@ -254,6 +321,7 @@
 
 .navItem {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   height: var(--space-8);
@@ -264,6 +332,13 @@
   font-weight: 500;
   text-decoration: none;
   border-radius: var(--radius-control);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.navItem:hover {
+  background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
 }
 
 .navItem::after {
@@ -273,8 +348,12 @@
 }
 
 .navItem[aria-current="true"] {
-  background-color: color-mix(in srgb, var(--accent-fill) 16%, transparent);
+  color: var(--accent-strong);
   font-weight: 600;
+}
+
+.navItem[aria-current="true"]:hover {
+  background-color: transparent;
 }
 
 .main {
@@ -1257,33 +1336,24 @@
   padding: var(--space-1);
   border-radius: var(--radius-bar);
   background-color: var(--glass-field);
+  background-image: var(--glass-sheen-soft);
   -webkit-backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
   backdrop-filter: blur(var(--backdrop-blur)) saturate(light-dark(1.95, 1.7));
-  box-shadow:
-    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08)),
-    0 1px 3px light-dark(rgb(0 0 0 / 0.06), transparent);
+  box-shadow: var(--glass-shadow-soft);
 }
 
 .tabIndicator {
-  position: absolute;
   top: var(--space-1);
   bottom: var(--space-1);
   left: var(--space-1);
   width: var(--tab-width);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow:
-    inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07)),
-    0 1px 3px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
   transform: translateX(calc(var(--tab-index, 0) * 100%));
-  transition:
-    transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
-    opacity 0.2s ease;
-  pointer-events: none;
 }
 
 .tabBar[data-idle] .tabIndicator {
   opacity: 0;
+  transform: translateX(calc(var(--tab-index, 0) * 100%)) scale(0.85);
 }
 
 .tab {

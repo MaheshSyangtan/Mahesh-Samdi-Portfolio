@@ -132,9 +132,37 @@ function setupTheme(): void {
     const next: ThemeMode = resolvedTheme() === "dark" ? "light" : "dark";
     const update = () => applyTheme(button, next);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const doc = document as Document & { startViewTransition?: (callback: () => void) => void };
-    if (reduced || !doc.startViewTransition) update();
-    else doc.startViewTransition(update);
+    const doc = document as Document & {
+      startViewTransition?: (callback: () => void) => { ready: Promise<void> };
+    };
+    if (reduced || !doc.startViewTransition) {
+      update();
+      return;
+    }
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    const transition = doc.startViewTransition(update);
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: 380,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        // View transition was skipped or interrupted; theme already applied.
+      });
   });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
     if (storedTheme()) return;
@@ -153,20 +181,38 @@ function setupTheme(): void {
 
 function setupActiveSection(): (id: string) => void {
   const headerLinks = [...document.querySelectorAll<HTMLAnchorElement>('header a[href^="#"]')];
+  const navGroup = document.querySelector<HTMLElement>(`.${styles.navGroup}`);
+  const navLinks = [...(navGroup?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [])];
+  if (navGroup && !navGroup.querySelector(`.${styles.navIndicator}`)) {
+    const bubble = document.createElement("span");
+    bubble.className = styles.navIndicator;
+    bubble.setAttribute("aria-hidden", "true");
+    navGroup.setAttribute("data-idle", "");
+    navGroup.prepend(bubble);
+  }
   const tabBar = document.querySelector<HTMLElement>('nav[aria-label="Sections"]');
   const tabLinks = [...(tabBar?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [])];
   let active = "top";
+
+  const syncNavBubble = () => {
+    if (!navGroup) return;
+    const current = navLinks.find((link) => link.hash === `#${active}`);
+    if (!current || current.offsetWidth === 0) return;
+    navGroup.style.setProperty("--nav-x", `${current.offsetLeft}px`);
+    navGroup.style.setProperty("--nav-w", `${current.offsetWidth}px`);
+    navGroup.removeAttribute("data-idle");
+  };
 
   const render = () => {
     for (const link of headerLinks) {
       if (link.hash === `#${active}`) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     }
+    syncNavBubble();
     const index = tabLinks.findIndex((link) => link.hash === `#${active}`);
-    if (tabBar) {
+    if (tabBar && index >= 0) {
       tabBar.style.setProperty("--tab-index", String(index));
-      if (index < 0) tabBar.setAttribute("data-idle", "");
-      else tabBar.removeAttribute("data-idle");
+      tabBar.removeAttribute("data-idle");
     }
     tabLinks.forEach((link, linkIndex) => {
       if (linkIndex === index) link.setAttribute("aria-current", "page");
@@ -174,6 +220,7 @@ function setupActiveSection(): (id: string) => void {
     });
   };
   render();
+  window.addEventListener("resize", syncNavBubble, { passive: true });
 
   const setActive = (id: string) => {
     if (!SECTION_IDS.includes(id) || id === active) return;

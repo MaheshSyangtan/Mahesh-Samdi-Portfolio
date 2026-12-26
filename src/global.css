@@ -312,12 +312,14 @@ img {
   }
 }
 
-/* Theme switch cross-fade: the old/new root snapshots fade on the
-   compositor (see toggle in App.tsx). No page repaint work per frame. */
+/* Theme switch radial reveal: old snapshot stays solid while the new
+   snapshot expands from the toggle button (see setupTheme in enhance.ts).
+   No muddy cross-fade and no per-element color repaints. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 0.3s;
+    animation: none;
+    mix-blend-mode: normal;
   }
 }
 

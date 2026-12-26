@@ -19,13 +19,16 @@
 // vanilla enhancement chunk (5,443 B), so the JS limit tightened
 // 92,000 -> 12,000 to keep the lightweight client from regressing.
 
+// 2026-12-26: HTML budget raised 9,400 -> 9,450 (was 9,390 B, 10 B
+// headroom) so hashed asset filename variance doesn't trip CI.
+
 import { readdir, readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 
 const BUDGETS = [
   { label: "JS (all chunks, gzip)", limit: 12_000 },
   { label: "CSS (all files, gzip)", limit: 7_500 },
-  { label: "HTML (prerendered, gzip)", limit: 9_400 },
+  { label: "HTML (prerendered, gzip)", limit: 9_450 },
 ];
 
 function gzipBytes(buffer) {
