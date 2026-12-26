@@ -966,11 +966,8 @@ export default function App() {
               {`This opens your email app with the message addressed to ${contact.email}. Fields marked * are required.`}
             </p>
             <div className={styles.formField}>
-              <label htmlFor="contact-name">
+              <label htmlFor="contact-name" className={styles.requiredLabel}>
                 Name
-                <span className={styles.requiredMark} aria-hidden="true">
-                  *
-                </span>
               </label>
               <input
                 id="contact-name"
@@ -982,11 +979,8 @@ export default function App() {
               />
             </div>
             <div className={styles.formField}>
-              <label htmlFor="contact-email">
+              <label htmlFor="contact-email" className={styles.requiredLabel}>
                 Email
-                <span className={styles.requiredMark} aria-hidden="true">
-                  *
-                </span>
               </label>
               <input
                 id="contact-email"
@@ -1016,11 +1010,8 @@ export default function App() {
               </select>
             </div>
             <div className={styles.formField}>
-              <label htmlFor="contact-subject">
+              <label htmlFor="contact-subject" className={styles.requiredLabel}>
                 Subject
-                <span className={styles.requiredMark} aria-hidden="true">
-                  *
-                </span>
               </label>
               <input
                 id="contact-subject"
@@ -1036,11 +1027,8 @@ export default function App() {
               {`Up to ${MAX_SUBJECT_LENGTH} characters.`}
             </p>
             <div className={styles.formField}>
-              <label htmlFor="contact-message">
+              <label htmlFor="contact-message" className={styles.requiredLabel}>
                 Message
-                <span className={styles.requiredMark} aria-hidden="true">
-                  *
-                </span>
               </label>
               <textarea
                 id="contact-message"

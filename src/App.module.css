@@ -1444,7 +1444,8 @@
   }
 }
 
-.requiredMark {
+.requiredLabel::after {
+  content: "*" / "";
   margin-inline-start: var(--space-1);
   color: var(--accent-strong);
 }
